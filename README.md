@@ -1,96 +1,22 @@
-# Isha · Electronic City Sector — Events Page
+# Miracle of Mind Polaroid
 
-A single, self-contained web page that lists all the sector's programs and
-offerings. Visitors can filter by date, category, and center, and open any event
-for full details, venue map links, and registration links.
+A one-page web app: choose a photo and it becomes a 4 x 6 inch Polaroid (1200 x 1800 px, 300 dpi)
+with the Miracle of Mind logo - the same layout as the photo booth's "Classic" style (photo 66% of the sheet).
+Everything happens in the browser; photos are never uploaded anywhere.
 
-The page reads its events **live from a Google Sheet**, so volunteers keep it up
-to date by editing a spreadsheet — no code changes, no redeploy.
+## Put it on GitHub Pages
+1. Create a new repository on github.com (e.g. `mom-polaroid`).
+2. Upload `index.html` and `logo.png` (Add file > Upload files > Commit).
+3. Settings > Pages > Source: "Deploy from a branch", Branch: `main`, folder `/ (root)` > Save.
+4. After a minute the app is at `https://<your-user-name>.github.io/mom-polaroid/`
 
----
+## Use it on iPhone (Safari)
+1. Open the link. Optional: Share > Add to Home Screen, to open it like an app.
+2. Choose photo > pick from Photos or take one with the camera.
+3. If needed, use the slider to move the photo left/right (or up/down) inside the frame.
+4. Save / Print / Share > Save Image (to Photos) or Print. For printing choose 4 x 6 paper.
+   (Or press and hold the picture > Save to Photos.)
 
-## Quick start
-
-1. **Deploy it** — follow [DEPLOY.md](DEPLOY.md). In short: put your published
-   Google Sheet CSV link into `index.html`, then upload `index.html` to GitHub
-   Pages.
-2. **Update events** — edit the Google Sheet. Changes appear on the page within a
-   few minutes (Google caches published sheets briefly).
-
-That's it. Everything below is reference.
-
----
-
-## Files
-
-| File | What it is | Do you upload it? |
-|---|---|---|
-| **`index.html`** | The complete, **self-contained** page — all styles, fonts, and scripts are inlined into this one file. | **Yes — this is the only file the live site needs.** |
-| `events-template.csv` | A starter spreadsheet with the correct column headers and the current events as sample rows. Import it into Google Sheets to get going. | Optional (handy for reference). |
-| `DEPLOY.md` | Step-by-step deploy + sheet-setup guide. | Optional. |
-| `README.md` | This file. | Optional. |
-| `Isha EC Events.dc.html` | The **editable design source** (human-readable). It references `support.js` and the `_ds/` folder. Used only if you want to change the layout/design. | No. |
-| `support.js`, `_ds/` | Supporting files for the design source. | No. |
-
-> **"Bundled" explained:** `index.html` is the compiled output of
-> `Isha EC Events.dc.html`. The build step packed everything into that single
-> file so it works on its own — it does **not** load `support.js`, `_ds/`, or the
-> `.dc.html` source at runtime.
-
----
-
-## How the data works
-
-- The page fetches your published CSV on load and renders those events.
-- **One row per venue.** An event held at several venues = several rows that share
-  the same `event_id`; the page groups them into one event card with multiple
-  locations.
-- If the sheet is ever unreachable, the page falls back to a copy of the events
-  baked into `index.html`, so it never shows up empty. A small indicator under the
-  header tells you whether it's showing **live** or the **saved** list.
-
-### Columns
-
-See the full table in [DEPLOY.md](DEPLOY.md#1-set-up-the-google-sheet). Highlights:
-
-- `event_id`, `title`, `category`, `venue_name`, `center` — required.
-- `category` — one of `Sadhana`, `Program`, `Seva`, `Sangha`.
-- `center` — one of `Singasandra`, `Electronic City`, `Chandapura`, `Begur`,
-  `Sadhguru Sannidhi`, `IYC Coimbatore`, `Online`. Drives the "Where" filter.
-- `date` / `end_date` — accept both `YYYY-MM-DD` and the day-first `DD/MM/YYYY`
-  that Google Sheets uses by default. Leave blank + set `ongoing` = `yes` for
-  always-open offerings.
-- `register_link` — full URL; leave blank to show "Details will be shared soon".
-- `map_link` — **optional.** Leave blank and the page auto-builds a Google Maps
-  search from the venue name + area. Paste a precise pin only to override.
-
-> **Tip — commas in text:** if a `description` (or any field) contains a comma,
-> that's fine when you type it directly into a Google Sheets cell. Only watch out
-> when *importing* a raw CSV — wrap comma-containing fields in double quotes
-> (the starter template already does this).
-
----
-
-## Venue map links
-
-Each venue name in the event detail popup is a clickable link (with a 📍 pin) that
-opens Google Maps:
-
-- **Default:** built automatically from the venue's name + area + center — works
-  with no extra effort.
-- **Override:** put a specific Google Maps URL in the `map_link` column for that
-  row (e.g. a `maps.app.goo.gl/…` share link, or a
-  `https://www.google.com/maps/search/?api=1&query=…` link) and the page uses it
-  instead.
-
----
-
-## Editing the design (advanced)
-
-The look and layout live in `Isha EC Events.dc.html` (plus `support.js` and
-`_ds/`). If you change the design there, you must **re-bundle** it back into
-`index.html` for the live site to reflect the change — editing the `.dc.html`
-alone does not update `index.html`.
-
-For simple content changes (events), you never touch these files — just edit the
-Google Sheet.
+## Notes
+- The bottom ~17 mm of the sheet is left empty on purpose: the Canon cannot print there.
+- The logo is `logo.png` - replace that file (same name) to change it.
