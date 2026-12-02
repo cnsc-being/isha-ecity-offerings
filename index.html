@@ -60,6 +60,12 @@ main{max-width:1080px;margin:-46px auto 0;padding:0 16px calc(30px + env(safe-ar
 /* thumbnails (several photos) */
 #strip{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;max-width:440px;margin:0 auto;scrollbar-width:none}
 #strip::-webkit-scrollbar{display:none}
+/* frame picker */
+.frames{display:flex;gap:10px;justify-content:center;margin:14px auto 0;max-width:440px}
+.frames button{flex:1;max-width:120px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 6px 5px;cursor:pointer;
+  font:inherit;font-size:12px;font-weight:600;color:var(--mute);line-height:1.2}
+.frames button.on{border-color:var(--red);color:var(--red)}
+.frames canvas{width:100%;aspect-ratio:2/3;display:block;border-radius:4px;margin-bottom:5px;background:#f3efee}
 #strip .th{flex:0 0 auto;width:52px;height:78px;border-radius:6px;overflow:hidden;border:2px solid transparent;background:#f3efee;padding:0;cursor:pointer;position:relative}
 #strip .th img{width:100%;height:100%;object-fit:cover;display:block}
 #strip .th.on{border-color:var(--red)}
@@ -93,7 +99,7 @@ footer img{width:28px;height:28px;border-radius:7px;vertical-align:middle;margin
 <section class="hero">
   <img src="icon-192.png" alt="">
   <h1>Your Miracle of Mind Polaroid</h1>
-  <p>Turn photos from your meditation into 4 × 6 inch Polaroids with the Miracle of Mind logo, ready to print and keep.</p>
+  <p>Turn photos from your meditation into 4 × 6 inch Miracle of Mind Polaroids - pick a frame, fit your photo, print and keep.</p>
 </section>
 
 <main>
@@ -105,6 +111,7 @@ footer img{width:28px;height:28px;border-radius:7px;vertical-align:middle;margin
       </div>
       <p class="gesture" id="gesture" hidden>Drag to move · Pinch or scroll to zoom · Double-tap to reset</p>
       <div id="strip" hidden></div>
+      <div class="frames" id="frames" aria-label="Choose a frame"></div>
     </div>
 
     <div class="side">
@@ -114,7 +121,7 @@ footer img{width:28px;height:28px;border-radius:7px;vertical-align:middle;margin
           <label class="chip" for="file">＋ Add photos</label><button class="chip" id="rotate">⟳ Rotate</button>
           <button class="chip" id="reset">Reset</button><button class="chip" id="remove">✕ Remove</button>
         </div>
-        <div class="msgrow">
+        <div class="msgrow" id="msgrow">
           <input id="msg" type="text" maxlength="60" placeholder="Add a message (optional)" autocomplete="off" enterkeyhint="done">
           <button class="chip" id="hand" title="Try another handwriting">✎ Style</button>
         </div>
@@ -150,6 +157,60 @@ if (location.protocol === "file:") {
   document.head.append(sc);
 } else logoImg.src = "logo.png";
 
+/* ---------- frames ---------- */
+// Classic = the booth's layout (photo window + logo + optional message).
+// Artwork frames = a picture laid over the photo; the photo shows through its see-through parts
+// (made once from the original PNGs: the white oval / the white background were turned transparent).
+// The artwork is fitted above the printer's unprintable bottom strip (so no text gets cut off);
+// any gap left at the sides / bottom is filled by continuing the artwork's own edge.
+// hole = [x, y, width, height] of the see-through oval in the artwork's own pixels (photo is placed there);
+// without a hole the photo fills the whole sheet behind the artwork. start = first zoom / height of the face.
+const ART_BOTTOM = H - NO_PRINT_BOTTOM;
+const FRAMES = [
+  { name: "Classic", logo: true, message: true, box: { x: FX, y: FY, w: FW, h: FH } },
+  { name: "Monkey Mind", src: "frames/monkey-mind.webp", hole: [339, 511, 380, 498], start: { s: 1.6, v: 0.42 } },
+  { name: "With Sadhguru", src: "frames/sadhguru-standee.webp" },
+];
+let frameSel = 0;                                   // frame for the next photos (and the empty preview)
+function layoutFrame(f){
+  const a = f.img, s = Math.min(W / a.width, ART_BOTTOM / a.height), dw = a.width * s, dh = a.height * s;
+  f.place = { x: (W - dw) / 2, y: ART_BOTTOM - dh, w: dw, h: dh };
+  if (f.hole) { const [hx, hy, hw, hh] = f.hole, g = 4;   // a few px larger, so no white gap at the oval's edge
+    f.box = { x: f.place.x + hx * s - g, y: f.place.y + hy * s - g, w: hw * s + 2 * g, h: hh * s + 2 * g }; }
+}
+FRAMES.forEach(f => {
+  if (!f.src) return;
+  f.box = { x: 0, y: 0, w: W, h: H };
+  f.img = new Image();
+  f.img.onload = () => { layoutFrame(f); renderFrames(); if (cur >= 0 && src) { clampView(src, view, curBox()); } repaint(); invalidateAll(); };
+});
+// Opened from Finder (file://): same reason as the logo - use the built-in copies from frames-data.js.
+if (location.protocol === "file:") {
+  const sc = document.createElement("script"); sc.src = "frames-data.js";
+  sc.onload = () => FRAMES.forEach(f => f.src && (f.img.src = window.FRAME_DATA[f.src]));
+  sc.onerror = () => FRAMES.forEach(f => f.src && (f.img.src = f.src));
+  document.head.append(sc);
+} else FRAMES.forEach(f => f.src && (f.img.src = f.src));
+const frameOf = i => (i >= 0 && photos[i]) ? photos[i].frame : frameSel;
+const curBox = () => FRAMES[frameOf(cur)].box;
+
+// Draws the artwork over the photo, plus its continued edges where the sheet is wider/taller than the artwork.
+function drawArt(x, f){
+  const a = f.img; if (!a || !a.complete || !a.naturalWidth || !f.place) return;
+  const P = f.place, aw = a.naturalWidth, ah = a.naturalHeight, L = P.x, R = P.x + P.w, B = P.y + P.h;
+  // The edge is continued from a line of pixels a little inside the artwork (the very last pixels are a soft,
+  // half-transparent rim that would turn into streaks when stretched).
+  const e = 8, ex0 = e, ex1 = aw - 1 - e, ey0 = e, ey1 = ah - 1 - e;
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+  if (L > 0.5) { x.drawImage(a, ex0, 0, 1, ah, 0, P.y, L + 1, P.h); x.drawImage(a, ex1, 0, 1, ah, R - 1, P.y, W - R + 1, P.h); }
+  if (P.y > 0.5) x.drawImage(a, 0, ey0, aw, 1, P.x, 0, P.w, P.y + 1);
+  if (B < H - 0.5) {
+    x.drawImage(a, 0, ey1, aw, 1, P.x, B - 1, P.w, H - B + 1);
+    if (L > 0.5) { x.drawImage(a, ex0, ey1, 1, 1, 0, B - 1, L + 1, H - B + 1); x.drawImage(a, ex1, ey1, 1, 1, R - 1, B - 1, W - R + 1, H - B + 1); }
+  }
+  x.drawImage(a, P.x, P.y, P.w, P.h);
+}
+
 // Handwriting styles for the message. size = relative size, so every style looks about equally big.
 const HANDS = [
   { font: "Caveat", weight: 500, size: 1.15 }, { font: "Dancing Script", weight: 500, size: 1.0 },
@@ -162,27 +223,32 @@ const randomHand = (not = -1) => { let i; do i = Math.floor(Math.random() * HAND
 // Each photo: { file, rot (quarter turns), view {s,u,v} | null, hand, thumb (url), blob, url, name }
 // Only the photo on screen is kept decoded in memory (src) - phones run out of memory with many big photos.
 const photos = []; let cur = -1, src = null, view = null, message = "";
-const cover = img => Math.max(FW / img.width, FH / img.height);   // scale at which the photo just fills the frame
+// b = the frame's photo box (Classic: the photo window; Monkey Mind: the oval; With Sadhguru: the whole sheet)
+const cover = (img, b) => Math.max(b.w / img.width, b.h / img.height);   // scale at which the photo just fills the box
 
-function clampView(img, v){
+function clampView(img, v, b){
   v.s = Math.min(MAX_ZOOM, Math.max(1, v.s));
-  const k = cover(img) * v.s, hw = FW / (2 * k), hh = FH / (2 * k);   // half the visible area, in photo pixels
+  const k = cover(img, b) * v.s, hw = b.w / (2 * k), hh = b.h / (2 * k);   // half the visible area, in photo pixels
   v.u = Math.min(img.width - hw, Math.max(hw, v.u));               // never show empty space inside the frame
   v.v = Math.min(img.height - hh, Math.max(hh, v.v));
   return v;
 }
-const centred = img => ({ s: 1, u: img.width / 2, v: img.height / 2 });
+// Starting view for a frame: centred (Monkey Mind: a little zoomed in, face slightly above the middle).
+const centred = (img, fi) => { const st = FRAMES[fi].start || {};
+  return clampView(img, { s: st.s || 1, u: img.width / 2, v: img.height * (st.v ?? 0.5) }, FRAMES[fi].box); };
 
 // Draws one Polaroid in 1200 x 1800 coordinates (the caller scales the context for the on-screen preview).
-function drawPolaroid(x, img, v, hand, text){
+function drawPolaroid(x, img, v, hand, text, fi = 0){
+  const f = FRAMES[fi], b = f.box;
   x.fillStyle = "#FFFFFF"; x.fillRect(0, 0, W, H);             // pure white frame
   if (img) {
-    const k = cover(img) * v.s, sw = FW / k, sh = FH / k;
+    const k = cover(img, b) * v.s, sw = b.w / k, sh = b.h / k;
     x.save(); x.filter = "sepia(.12) contrast(1.06) saturate(1.08) brightness(1.03)";   // same warm tone as the booth
     x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
-    x.drawImage(img, v.u - sw / 2, v.v - sh / 2, sw, sh, FX, FY, FW, FH);
+    x.drawImage(img, v.u - sw / 2, v.v - sh / 2, sw, sh, b.x, b.y, b.w, b.h);
     x.restore();
-  } else { x.fillStyle = "#F3EFEE"; x.fillRect(FX, FY, FW, FH); }
+  } else { x.fillStyle = "#F3EFEE"; x.fillRect(b.x, b.y, b.w, b.h); }
+  if (f.src) { drawArt(x, f); return; }                       // artwork frames: no logo / message (the artwork has its own)
   const stripTop = FY + FH, stripH = H - NO_PRINT_BOTTOM - stripTop;
   const ls = Math.max(120, Math.min(Math.round(W * 0.22), stripH - 80));   // logo about 22 mm wide
   const ly = Math.round(stripTop + (stripH - ls) / 2);
@@ -271,7 +337,8 @@ function release(img){ if (!img) return; if (img.close) img.close(); else if (im
 async function makeThumb(p, img){
   const c = document.createElement("canvas"); c.width = 104; c.height = 156;
   const x = c.getContext("2d"); x.scale(104 / W, 156 / H);
-  drawPolaroid(x, img, p.view ? clampView(img, { ...p.view }) : centred(img), p.hand, "");
+  const fb = FRAMES[p.frame].box;
+  drawPolaroid(x, img, p.view ? clampView(img, { ...p.view }, fb) : centred(img, p.frame), p.hand, "", p.frame);
   const b = await new Promise(r => c.toBlob(r, "image/jpeg", .8));
   if (p.thumb) URL.revokeObjectURL(p.thumb);
   p.thumb = URL.createObjectURL(b);
@@ -282,7 +349,7 @@ $("#file").onchange = async e => {
   toast(files.length > 1 ? `Opening ${files.length} photos…` : "Opening photo…", 60000);
   const first = photos.length; let ok = 0;
   for (const f of files) {
-    const p = { file: f, rot: 0, view: null, hand: randomHand(photos.length ? photos[photos.length - 1].hand : -1), thumb: null, blob: null, url: null, name: "" };
+    const p = { file: f, rot: 0, view: null, hand: randomHand(photos.length ? photos[photos.length - 1].hand : -1), frame: frameSel, thumb: null, blob: null, url: null, name: "" };
     try { const img = await decode(p); await makeThumb(p, img); release(img); photos.push(p); ok++; }
     catch (err) { console.error(f.name, f.type, err); }
   }
@@ -298,7 +365,8 @@ async function select(i){
   cur = i; release(src); src = null; view = null; renderStrip(); updateUI(); repaint();
   const img = await decode(photos[i]);
   if (t !== selectToken) { release(img); return; }   // another photo was chosen meanwhile
-  src = img; view = photos[i].view = clampView(img, photos[i].view || centred(img));
+  src = img; view = photos[i].view = photos[i].view ? clampView(img, photos[i].view, FRAMES[photos[i].frame].box) : centred(img, photos[i].frame);
+  frameSel = photos[i].frame; renderFrames(); updateUI();
   repaint(); scheduleExport();
 }
 
@@ -316,6 +384,7 @@ function updateUI(){
   const has = photos.length > 0;
   $("#empty").hidden = has; $("#gesture").hidden = !has; $("#actions").hidden = !has;
   $("#shareAll").hidden = photos.length < 2; $("#shareAll").textContent = `Save all ${photos.length} photos`;
+  $("#msgrow").hidden = !FRAMES[frameOf(cur)].message;           // the message only fits the Classic frame
 }
 
 /* ---------- on-screen preview ---------- */
@@ -327,7 +396,7 @@ function paint(){
   const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   cx.setTransform(w / W, 0, 0, h / H, 0, 0);
-  drawPolaroid(cx, src, view, cur >= 0 ? photos[cur].hand : 0, cur >= 0 ? message : "");
+  drawPolaroid(cx, src, view, cur >= 0 ? photos[cur].hand : 0, cur >= 0 ? message : "", frameOf(cur));
 }
 const repaint = () => { if (!raf) raf = requestAnimationFrame(paint); };
 window.addEventListener("resize", repaint);
@@ -336,16 +405,17 @@ logoImg.onload = () => { repaint(); invalidateAll(); };   // re-make files prepa
 Promise.all(HANDS.map(h => document.fonts.load(`${h.weight} 60px "${h.font}"`))).then(() => { repaint(); invalidateAll(); }).catch(() => {});
 repaint();
 
-function changed(){ if (!src) return; clampView(src, view); repaint(); invalidate(cur); }
+function changed(){ if (!src) return; clampView(src, view, curBox()); repaint(); invalidate(cur); }
 
 // Screen point -> Polaroid coordinates (1200 x 1800).
 function toPol(e){ const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
 // Zoom to s2 keeping the photo point under (px, py) in place.
 function zoomAt(s2, px, py){
-  const k0 = cover(src) * view.s, ix = view.u + (px - (FX + FW / 2)) / k0, iy = view.v + (py - (FY + FH / 2)) / k0;
+  const b = curBox(), mx = b.x + b.w / 2, my = b.y + b.h / 2;
+  const k0 = cover(src, b) * view.s, ix = view.u + (px - mx) / k0, iy = view.v + (py - my) / k0;
   view.s = Math.min(MAX_ZOOM, Math.max(1, s2));
-  const k1 = cover(src) * view.s;
-  view.u = ix - (px - (FX + FW / 2)) / k1; view.v = iy - (py - (FY + FH / 2)) / k1;
+  const k1 = cover(src, b) * view.s;
+  view.u = ix - (px - mx) / k1; view.v = iy - (py - my) / k1;
 }
 
 /* ---------- gestures: drag (1 finger / mouse), pinch (2 fingers), wheel / trackpad pinch, double-tap ---------- */
@@ -367,7 +437,7 @@ cv.addEventListener("pointermove", e => {
   pts.set(e.pointerId, toPol(e));
   const g = gestureState();
   if (pts.size >= 2 && last.d > 0) zoomAt(view.s * g.d / last.d, last.x, last.y);   // pinch: zoom around the fingers
-  const k = cover(src) * view.s; view.u -= (g.x - last.x) / k; view.v -= (g.y - last.y) / k;   // move with the finger(s)
+  const k = cover(src, curBox()) * view.s; view.u -= (g.x - last.x) / k; view.v -= (g.y - last.y) / k;   // move with the finger(s)
   last = g; changed();
 });
 const up = e => { pts.delete(e.pointerId); last = pts.size ? gestureState() : null; if (!pts.size) cv.classList.remove("drag"); };
@@ -379,8 +449,32 @@ cv.addEventListener("wheel", e => {
 }, { passive: false });
 ["gesturestart", "gesturechange"].forEach(t => cv.addEventListener(t, e => e.preventDefault()));   // iOS: no page zoom while pinching
 
+/* ---------- frame picker ---------- */
+function renderFrames(){
+  const box = $("#frames");
+  if (!box.children.length) FRAMES.forEach((f, i) => {
+    const b = document.createElement("button"); b.type = "button";
+    b.innerHTML = `<canvas width="120" height="180"></canvas>${f.name}`; b.onclick = () => chooseFrame(i); box.append(b);
+  });
+  [...box.children].forEach((b, i) => {
+    b.classList.toggle("on", i === frameOf(cur));
+    const c = b.querySelector("canvas"), x = c.getContext("2d");
+    x.setTransform(c.width / W, 0, 0, c.height / H, 0, 0); drawPolaroid(x, null, null, 0, "", i);
+  });
+}
+function chooseFrame(i){
+  frameSel = i;
+  if (cur >= 0 && photos[cur] && photos[cur].frame !== i) {
+    const p = photos[cur]; p.frame = i;
+    if (src) { view = p.view = centred(src, i); } else p.view = null;   // each frame starts from its own framing
+    invalidate(cur);
+  }
+  renderFrames(); updateUI(); repaint();
+}
+renderFrames();
+
 /* ---------- tools ---------- */
-function resetView(){ if (!src) return; Object.assign(view, centred(src)); changed(); }
+function resetView(){ if (!src) return; Object.assign(view, centred(src, frameOf(cur))); changed(); }
 $("#reset").onclick = resetView;
 $("#rotate").onclick = async () => { if (cur < 0) return; const p = photos[cur]; p.rot = (p.rot + 1) % 4; p.view = null; p.blob = null; await select(cur); };
 $("#remove").onclick = async () => {
@@ -408,9 +502,9 @@ function fileName(i){
 async function exportOne(i){
   const p = photos[i], own = !(i === cur && src);
   const img = own ? await decode(p) : src;
-  const v = p.view ? clampView(img, { ...p.view }) : centred(img);
+  const v = p.view ? clampView(img, { ...p.view }, FRAMES[p.frame].box) : centred(img, p.frame);
   const c = document.createElement("canvas"); c.width = W; c.height = H;
-  drawPolaroid(c.getContext("2d"), img, v, p.hand, message);
+  drawPolaroid(c.getContext("2d"), img, v, p.hand, message, p.frame);
   const b = await new Promise(r => c.toBlob(r, "image/jpeg", 0.95));
   if (own) release(img);
   c.width = c.height = 0;
