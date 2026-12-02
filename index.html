@@ -4,19 +4,29 @@
 <meta charset="utf-8">
 <title>Miracle of Mind · Polaroid Maker</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Turn your photo into a 4 x 6 inch Miracle of Mind Polaroid, ready to print.">
+<meta name="description" content="Turn your photos into 4 x 6 inch Miracle of Mind Polaroids, ready to print.">
 <meta name="theme-color" content="#EC1C2D">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MoM Polaroid">
-<link rel="icon" href="logo.png">
-<link rel="apple-touch-icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
+/* Handwriting fonts for the message (bundled, so they look the same everywhere and work offline). Licence: SIL Open Font License. */
+@font-face{font-family:"Caveat";src:url(fonts/caveat.woff2) format("woff2");font-weight:400 700;font-display:block}
+@font-face{font-family:"Dancing Script";src:url(fonts/dancing-script.woff2) format("woff2");font-weight:400 700;font-display:block}
+@font-face{font-family:"Kalam";src:url(fonts/kalam.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Shadows Into Light";src:url(fonts/shadows-into-light.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Satisfy";src:url(fonts/satisfy.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Indie Flower";src:url(fonts/indie-flower.woff2) format("woff2");font-display:block}
+
 :root{--red:#EC1C2D;--red-hi:#F5323F;--red-lo:#B80C1B;--ink:#2a2a2a;--mute:#6f6a69;--line:#ece7e6;--paper:#fbf8f7}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--paper)}
 body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;line-height:1.45}
-a{color:inherit}
+[hidden]{display:none!important}
 
 /* ---------- header ---------- */
 header{position:sticky;top:0;z-index:10;background:rgba(251,248,247,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
@@ -34,7 +44,7 @@ header{position:sticky;top:0;z-index:10;background:rgba(251,248,247,.92);-webkit
 
 /* ---------- main card ---------- */
 main{max-width:1080px;margin:-46px auto 0;padding:0 16px calc(30px + env(safe-area-inset-bottom))}
-.card{background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(60,10,10,.12);padding:22px;display:grid;gap:26px;grid-template-columns:1fr}
+.card{background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(60,10,10,.12);padding:22px;display:grid;gap:22px;grid-template-columns:1fr}
 @media (min-width:860px){ .card{grid-template-columns:minmax(0,440px) 1fr;padding:30px;align-items:start} }
 
 .stage{position:relative;width:100%;max-width:440px;margin:0 auto}
@@ -43,23 +53,27 @@ main{max-width:1080px;margin:-46px auto 0;padding:0 16px calc(30px + env(safe-ar
 #cv.drag{cursor:grabbing}
 #empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--mute);
   border-radius:6px;cursor:pointer;text-align:center;padding:20px}
-#empty[hidden]{display:none}
 #empty b{color:var(--red);font-size:18px}
 #empty .ic{width:58px;height:58px;border-radius:50%;background:#fdecee;color:var(--red);display:flex;align-items:center;justify-content:center;font-size:30px}
 .gesture{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
 
-.side h2{font-family:Georgia,serif;font-size:22px;margin:.1em 0 .4em}
-.side p{color:var(--mute);margin:0 0 1em;font-size:15px}
+/* thumbnails (several photos) */
+#strip{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;max-width:440px;margin:0 auto;scrollbar-width:none}
+#strip::-webkit-scrollbar{display:none}
+#strip .th{flex:0 0 auto;width:52px;height:78px;border-radius:6px;overflow:hidden;border:2px solid transparent;background:#f3efee;padding:0;cursor:pointer;position:relative}
+#strip .th img{width:100%;height:100%;object-fit:cover;display:block}
+#strip .th.on{border-color:var(--red)}
+#strip .th.add{display:flex;align-items:center;justify-content:center;color:var(--red);font-size:26px;border:2px dashed #f0c5c9;background:#fff}
+
 .btn{display:flex;align-items:center;justify-content:center;gap:.5em;width:100%;font:inherit;font-weight:700;font-size:17px;border:0;border-radius:999px;
   padding:.85em 1em;margin:.55em 0;background:var(--red);color:#fff;cursor:pointer;text-decoration:none;box-shadow:0 8px 20px rgba(236,28,45,.25)}
-.btn.light{background:#fff;color:var(--red);border:2px solid var(--red);box-shadow:none}
 .btn.plain{background:#f4f1f0;color:var(--ink);box-shadow:none;font-weight:600;font-size:15px}
-.btn:disabled,.btn.off{opacity:.4;pointer-events:none}
-.row{display:flex;gap:10px}.row .btn{flex:1}
-#actions[hidden]{display:none}
-.tools{display:flex;justify-content:center;gap:6px;margin:0 0 .6em;flex-wrap:wrap}
-.tools label,.tools button{font:inherit;font-size:14px;font-weight:600;color:var(--red);background:#fdecee;border:0;border-radius:999px;padding:.5em 1em;cursor:pointer}
 input[type=file]{display:none}
+.tools{display:flex;justify-content:center;gap:6px;margin:0 0 .7em;flex-wrap:wrap}
+.chip{font:inherit;font-size:14px;font-weight:600;color:var(--red);background:#fdecee;border:0;border-radius:999px;padding:.5em 1em;cursor:pointer}
+.msgrow{display:flex;gap:8px;align-items:center;margin:0 0 .4em}
+#msg{flex:1;min-width:0;font:inherit;font-size:16px;padding:.7em 1em;border-radius:999px;border:1px solid #e2dcdb;background:#fbf9f8;outline:none}
+#msg:focus{border-color:var(--red);background:#fff}
 .note{font-size:13px;color:var(--mute);margin-top:.8em;text-align:center}
 #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;
   padding:.7em 1.2em;border-radius:12px;font-size:15px;display:none;z-index:20;max-width:90vw;text-align:center}
@@ -72,14 +86,14 @@ footer img{width:28px;height:28px;border-radius:7px;vertical-align:middle;margin
 <body>
 
 <header><div class="bar">
-  <img src="logo.png" alt="Miracle of Mind">
+  <img src="icon-192.png" alt="Miracle of Mind">
   <div class="brand">Miracle of Mind<small>Polaroid Maker</small></div>
 </div></header>
 
 <section class="hero">
-  <img src="logo.png" alt="">
+  <img src="icon-192.png" alt="">
   <h1>Your Miracle of Mind Polaroid</h1>
-  <p>Turn a photo from your meditation into a 4 × 6 inch Polaroid with the Miracle of Mind logo, ready to print and keep.</p>
+  <p>Turn photos from your meditation into 4 × 6 inch Polaroids with the Miracle of Mind logo, ready to print and keep.</p>
 </section>
 
 <main>
@@ -87,73 +101,221 @@ footer img{width:28px;height:28px;border-radius:7px;vertical-align:middle;margin
     <div>
       <div class="stage">
         <canvas id="cv" aria-label="Polaroid preview - drag to move the photo, pinch or scroll to zoom"></canvas>
-        <label id="empty" for="file"><span class="ic">＋</span><b>Choose a photo</b><span>from your Photos or camera</span></label>
+        <label id="empty" for="file"><span class="ic">＋</span><b>Choose photos</b><span>one or several, from your Photos or camera</span></label>
       </div>
       <p class="gesture" id="gesture" hidden>Drag to move · Pinch or scroll to zoom · Double-tap to reset</p>
+      <div id="strip" hidden></div>
     </div>
 
     <div class="side">
-      <input id="file" type="file" accept="image/*">
-
+      <input id="file" type="file" accept="image/*" multiple>
       <div id="actions" hidden>
         <div class="tools">
-          <label for="file">Change photo</label><button id="rotate">⟳ Rotate</button><button id="reset">Reset</button>
+          <label class="chip" for="file">＋ Add photos</label><button class="chip" id="rotate">⟳ Rotate</button>
+          <button class="chip" id="reset">Reset</button><button class="chip" id="remove">✕ Remove</button>
+        </div>
+        <div class="msgrow">
+          <input id="msg" type="text" maxlength="60" placeholder="Add a message (optional)" autocomplete="off" enterkeyhint="done">
+          <button class="chip" id="hand" title="Try another handwriting">✎ Style</button>
         </div>
         <button class="btn" id="share">Save / Print / Share</button>
+        <button class="btn plain" id="shareAll" hidden>Save all</button>
         <a class="btn plain" id="dl" download="MiracleOfMind_Polaroid.jpg">Download</a>
       </div>
-
-      <div class="note">4 × 6 inch print · your photo stays on your device, nothing is uploaded.</div>
+      <div class="note">4 × 6 inch print · your photos stay on your device, nothing is uploaded.</div>
     </div>
   </div>
 </main>
 
-<footer><img src="logo.png" alt="">Miracle of Mind · Polaroid Maker</footer>
+<footer><img src="icon-192.png" alt="">Miracle of Mind · Polaroid Maker</footer>
 <div id="toast"></div>
 
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- Polaroid layout: same as the photo booth's "Classic" style, photo height 66% ---------- */
-// 4 x 6 inch at 300 dpi. The Canon cannot print the bottom ~16.7 mm (about 200 px), so the logo stays above it.
+// 4 x 6 inch at 300 dpi. The Canon cannot print the bottom ~16.7 mm (about 200 px), so logo and message stay above it.
 const W = 1200, H = 1800, PHOTO_PCT = 66, NO_PRINT_BOTTOM = 200;
 const PAD = Math.round(W * 0.05);                 // border on top and sides (about 5 mm)
 const FX = PAD, FY = PAD, FW = W - 2 * PAD, FH = Math.round(H * PHOTO_PCT / 100);   // photo frame
-const MAX_ZOOM = 6;
-const logoImg = new Image(); logoImg.src = "logo.png";
+const MAX_ZOOM = 6, MAX_SIDE = 4000;              // photos are reduced to 4000 px on the long side (plenty for 300 dpi)
+const logoImg = new Image();
+// Opened straight from Finder (file://): Chrome would block saving any Polaroid that contains logo.png
+// ("tainted canvas"), so use the built-in copy from logo-data.js there. On a web address: logo.png as usual.
+if (location.protocol === "file:") {
+  const sc = document.createElement("script"); sc.src = "logo-data.js";
+  sc.onload = () => { logoImg.src = window.LOGO_DATA; }; sc.onerror = () => { logoImg.src = "logo.png"; };
+  document.head.append(sc);
+} else logoImg.src = "logo.png";
 
-// view = which part of the photo is shown: u, v = photo point at the frame centre (photo pixels), s = zoom (1 = just fills the frame)
-let src = null, view = null;
-const cover = () => Math.max(FW / src.width, FH / src.height);   // scale at which the photo just fills the frame
-const scaleK = () => cover() * view.s;                          // photo pixels -> Polaroid pixels
+// Handwriting styles for the message. size = relative size, so every style looks about equally big.
+const HANDS = [
+  { font: "Caveat", weight: 500, size: 1.15 }, { font: "Dancing Script", weight: 500, size: 1.0 },
+  { font: "Kalam", weight: 400, size: 0.9 },   { font: "Shadows Into Light", weight: 400, size: 1.05 },
+  { font: "Satisfy", weight: 400, size: 1.0 }, { font: "Indie Flower", weight: 400, size: 0.92 }];
+const INK = "#22305a";                            // blue-black pen ink
+const randomHand = (not = -1) => { let i; do i = Math.floor(Math.random() * HANDS.length); while (i === not && HANDS.length > 1); return i; };
 
-function clampView(){
-  view.s = Math.min(MAX_ZOOM, Math.max(1, view.s));
-  const k = scaleK(), hw = FW / (2 * k), hh = FH / (2 * k);     // half the visible area, in photo pixels
-  view.u = Math.min(src.width - hw, Math.max(hw, view.u));      // never show empty space inside the frame
-  view.v = Math.min(src.height - hh, Math.max(hh, view.v));
+/* ---------- photos ---------- */
+// Each photo: { file, rot (quarter turns), view {s,u,v} | null, hand, thumb (url), blob, url, name }
+// Only the photo on screen is kept decoded in memory (src) - phones run out of memory with many big photos.
+const photos = []; let cur = -1, src = null, view = null, message = "";
+const cover = img => Math.max(FW / img.width, FH / img.height);   // scale at which the photo just fills the frame
+
+function clampView(img, v){
+  v.s = Math.min(MAX_ZOOM, Math.max(1, v.s));
+  const k = cover(img) * v.s, hw = FW / (2 * k), hh = FH / (2 * k);   // half the visible area, in photo pixels
+  v.u = Math.min(img.width - hw, Math.max(hw, v.u));               // never show empty space inside the frame
+  v.v = Math.min(img.height - hh, Math.max(hh, v.v));
+  return v;
 }
+const centred = img => ({ s: 1, u: img.width / 2, v: img.height / 2 });
 
-// Draws the Polaroid in 1200 x 1800 coordinates (the caller scales the context for the on-screen preview).
-function drawPolaroid(x){
+// Draws one Polaroid in 1200 x 1800 coordinates (the caller scales the context for the on-screen preview).
+function drawPolaroid(x, img, v, hand, text){
   x.fillStyle = "#FFFFFF"; x.fillRect(0, 0, W, H);             // pure white frame
-  if (src) {
-    const k = scaleK(), sw = FW / k, sh = FH / k;
+  if (img) {
+    const k = cover(img) * v.s, sw = FW / k, sh = FH / k;
     x.save(); x.filter = "sepia(.12) contrast(1.06) saturate(1.08) brightness(1.03)";   // same warm tone as the booth
     x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
-    x.drawImage(src, view.u - sw / 2, view.v - sh / 2, sw, sh, FX, FY, FW, FH);
+    x.drawImage(img, v.u - sw / 2, v.v - sh / 2, sw, sh, FX, FY, FW, FH);
     x.restore();
-  } else {
-    x.fillStyle = "#F3EFEE"; x.fillRect(FX, FY, FW, FH);       // empty photo area
-  }
+  } else { x.fillStyle = "#F3EFEE"; x.fillRect(FX, FY, FW, FH); }
+  const stripTop = FY + FH, stripH = H - NO_PRINT_BOTTOM - stripTop;
+  const ls = Math.max(120, Math.min(Math.round(W * 0.22), stripH - 80));   // logo about 22 mm wide
+  const ly = Math.round(stripTop + (stripH - ls) / 2);
   if (logoImg.complete && logoImg.naturalWidth) {
-    const stripTop = FY + FH, stripH = H - NO_PRINT_BOTTOM - stripTop;
-    const ls = Math.max(120, Math.min(Math.round(W * 0.22), stripH - 80));   // about 22 mm wide
-    const ly = Math.round(stripTop + (stripH - ls) / 2);
     x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
     x.drawImage(logoImg, FX, ly, ls, ls);
   }
+  if (text && text.trim()) drawMessage(x, text, HANDS[hand], FX + ls + 50, FX + FW, ly + ls / 2, ls);
+}
+
+// Message to the right of the logo: up to 2 lines, as big as fits, slightly tilted like real handwriting.
+function drawMessage(x, text, h, left, right, midY, maxH){
+  const maxW = right - left;
+  const fontAt = sz => `${h.weight} ${Math.round(sz * h.size)}px "${h.font}"`;
+  let size = 96, lines;
+  for (; size > 34; size -= 4) {
+    x.font = fontAt(size); lines = wrap(x, text, maxW);
+    if (lines.length <= 2 && lines.every(l => x.measureText(l).width <= maxW) && lines.length * size * 1.15 <= maxH) break;
+  }
+  x.font = fontAt(size); lines = wrap(x, text, maxW).slice(0, 2);
+  const lh = size * 1.15;
+  x.save(); x.fillStyle = INK; x.textBaseline = "middle"; x.textAlign = "center";
+  x.translate((left + right) / 2, midY); x.rotate(-0.03);
+  lines.forEach((l, i) => x.fillText(l, 0, (i - (lines.length - 1) / 2) * lh, maxW));
+  x.restore();
+}
+function wrap(x, text, maxW){
+  const words = text.trim().split(/\s+/), lines = [];
+  let line = "";
+  for (const w of words) { const t = line ? line + " " + w : w; if (x.measureText(t).width <= maxW || !line) line = t; else { lines.push(line); line = w; } }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/* ---------- loading photos ---------- */
+// Opens a photo file. 1) createImageBitmap (applies the photo's own rotation), 2) a normal <img>,
+// 3) HEIC (iPhone photo format, e.g. AirDropped to a Mac, or Android): browsers other than Safari cannot read it,
+//    so it is converted to JPEG once with the bundled converter (lib/heic2any.min.js, loaded only when needed).
+async function openImage(p){
+  try { return await createImageBitmap(p.file, { imageOrientation: "from-image" }); } catch (e) {}
+  try { return await loadImg(p.file); } catch (e) {}
+  if (!p.converted && await isHeic(p.file)) {
+    toast("Converting iPhone photo (HEIC)…", 60000);
+    p.file = await heicToJpeg(p.file); p.converted = true;   // converted once, kept as JPEG
+    try { return await createImageBitmap(p.file, { imageOrientation: "from-image" }); } catch (e) {}
+    return await loadImg(p.file);
+  }
+  throw new Error("cannot decode " + (p.file.type || p.file.name));
+}
+function loadImg(file){
+  return new Promise((ok, bad) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { URL.revokeObjectURL(u); ok(img); }; img.onerror = () => { URL.revokeObjectURL(u); bad(new Error("img")); };
+    img.src = u;
+  });
+}
+async function isHeic(file){
+  if (/hei[cf]/i.test(file.type) || /\.(heic|heif)$/i.test(file.name || "")) return true;
+  const head = new TextDecoder().decode(await file.slice(4, 12).arrayBuffer());   // "ftypheic", "ftypmif1", ...
+  return /^ftyp(heic|heix|hevc|hevx|heim|heis|mif1|msf1)/.test(head);
+}
+let heicLib = null;
+function heicToJpeg(file){
+  heicLib = heicLib || new Promise((ok, bad) => {
+    const sc = document.createElement("script"); sc.src = "lib/heic2any.min.js";
+    sc.onload = () => ok(window.heic2any); sc.onerror = () => { heicLib = null; bad(new Error("HEIC converter could not be loaded")); };
+    document.head.append(sc);
+  });
+  return heicLib.then(h => h({ blob: file, toType: "image/jpeg", quality: 0.95 })).then(b => Array.isArray(b) ? b[0] : b);
+}
+
+async function decode(p){
+  let img = await openImage(p);
+  const m = Math.min(1, MAX_SIDE / Math.max(img.width, img.height)), turn = p.rot % 2 === 1;
+  if (m === 1 && !p.rot) return img;
+  const w = Math.round(img.width * m), h = Math.round(img.height * m);
+  const c = document.createElement("canvas"); c.width = turn ? h : w; c.height = turn ? w : h;
+  const x = c.getContext("2d"); x.imageSmoothingQuality = "high";
+  x.translate(c.width / 2, c.height / 2); x.rotate(p.rot * Math.PI / 2); x.drawImage(img, -w / 2, -h / 2, w, h);
+  if (img.close) img.close();
+  return c;
+}
+// Free a decoded photo straight away (phones have little memory for big images).
+function release(img){ if (!img) return; if (img.close) img.close(); else if (img instanceof HTMLCanvasElement) img.width = img.height = 0; }
+
+async function makeThumb(p, img){
+  const c = document.createElement("canvas"); c.width = 104; c.height = 156;
+  const x = c.getContext("2d"); x.scale(104 / W, 156 / H);
+  drawPolaroid(x, img, p.view ? clampView(img, { ...p.view }) : centred(img), p.hand, "");
+  const b = await new Promise(r => c.toBlob(r, "image/jpeg", .8));
+  if (p.thumb) URL.revokeObjectURL(p.thumb);
+  p.thumb = URL.createObjectURL(b);
+}
+
+$("#file").onchange = async e => {
+  const files = [...e.target.files]; e.target.value = ""; if (!files.length) return;
+  toast(files.length > 1 ? `Opening ${files.length} photos…` : "Opening photo…", 60000);
+  const first = photos.length; let ok = 0;
+  for (const f of files) {
+    const p = { file: f, rot: 0, view: null, hand: randomHand(photos.length ? photos[photos.length - 1].hand : -1), thumb: null, blob: null, url: null, name: "" };
+    try { const img = await decode(p); await makeThumb(p, img); release(img); photos.push(p); ok++; }
+    catch (err) { console.error(f.name, f.type, err); }
+  }
+  hideToast();
+  if (ok < files.length) toast(ok ? `${files.length - ok} of the photos could not be opened (not a photo, or a format this browser cannot read).`
+                                  : "Could not open this photo (not a photo, or a format this browser cannot read). Please try another one.", 6000);
+  if (ok) await select(first);
+};
+
+let selectToken = 0;
+async function select(i){
+  const t = ++selectToken;
+  cur = i; release(src); src = null; view = null; renderStrip(); updateUI(); repaint();
+  const img = await decode(photos[i]);
+  if (t !== selectToken) { release(img); return; }   // another photo was chosen meanwhile
+  src = img; view = photos[i].view = clampView(img, photos[i].view || centred(img));
+  repaint(); scheduleExport();
+}
+
+function renderStrip(){
+  const s = $("#strip"); s.innerHTML = "";
+  photos.forEach((p, i) => {
+    const b = document.createElement("button"); b.className = "th" + (i === cur ? " on" : ""); b.title = "Photo " + (i + 1);
+    b.innerHTML = `<img src="${p.thumb}" alt="">`; b.onclick = () => i !== cur && select(i); s.append(b);
+  });
+  const add = document.createElement("label"); add.className = "th add"; add.htmlFor = "file"; add.textContent = "＋"; add.title = "Add photos"; s.append(add);
+  s.hidden = photos.length < 2;
+  const on = s.querySelector(".on"); if (on) s.scrollLeft = on.offsetLeft - s.clientWidth / 2 + on.clientWidth / 2;
+}
+function updateUI(){
+  const has = photos.length > 0;
+  $("#empty").hidden = has; $("#gesture").hidden = !has; $("#actions").hidden = !has;
+  $("#shareAll").hidden = photos.length < 2; $("#shareAll").textContent = `Save all ${photos.length} photos`;
 }
 
 /* ---------- on-screen preview ---------- */
@@ -165,23 +327,24 @@ function paint(){
   const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   cx.setTransform(w / W, 0, 0, h / H, 0, 0);
-  drawPolaroid(cx);
+  drawPolaroid(cx, src, view, cur >= 0 ? photos[cur].hand : 0, cur >= 0 ? message : "");
 }
 const repaint = () => { if (!raf) raf = requestAnimationFrame(paint); };
 window.addEventListener("resize", repaint);
-logoImg.onload = repaint;
+logoImg.onload = () => { repaint(); invalidateAll(); };   // re-make files prepared before the logo had loaded
+// Repaint (and re-make the saved files) once the handwriting fonts have loaded.
+Promise.all(HANDS.map(h => document.fonts.load(`${h.weight} 60px "${h.font}"`))).then(() => { repaint(); invalidateAll(); }).catch(() => {});
 repaint();
 
-function changed(){ clampView(); repaint(); scheduleExport(); }
+function changed(){ if (!src) return; clampView(src, view); repaint(); invalidate(cur); }
 
 // Screen point -> Polaroid coordinates (1200 x 1800).
 function toPol(e){ const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
-
 // Zoom to s2 keeping the photo point under (px, py) in place.
 function zoomAt(s2, px, py){
-  const k0 = scaleK(), ix = view.u + (px - (FX + FW / 2)) / k0, iy = view.v + (py - (FY + FH / 2)) / k0;
+  const k0 = cover(src) * view.s, ix = view.u + (px - (FX + FW / 2)) / k0, iy = view.v + (py - (FY + FH / 2)) / k0;
   view.s = Math.min(MAX_ZOOM, Math.max(1, s2));
-  const k1 = scaleK();
+  const k1 = cover(src) * view.s;
   view.u = ix - (px - (FX + FW / 2)) / k1; view.v = iy - (py - (FY + FH / 2)) / k1;
 }
 
@@ -194,16 +357,17 @@ function gestureState(){
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) };
 }
 cv.addEventListener("pointerdown", e => {
-  if (!src) { $("#file").click(); return; }
+  if (!photos.length) { $("#file").click(); return; }
+  if (!src) return;
   cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, toPol(e)); last = gestureState(); cv.classList.add("drag");
   if (pts.size === 1) { const now = Date.now(); if (now - lastTap < 300) { resetView(); lastTap = 0; } else lastTap = now; }
 });
 cv.addEventListener("pointermove", e => {
-  if (!pts.has(e.pointerId)) return;
+  if (!pts.has(e.pointerId) || !src) return;
   pts.set(e.pointerId, toPol(e));
   const g = gestureState();
   if (pts.size >= 2 && last.d > 0) zoomAt(view.s * g.d / last.d, last.x, last.y);   // pinch: zoom around the fingers
-  const k = scaleK(); view.u -= (g.x - last.x) / k; view.v -= (g.y - last.y) / k; // move with the finger(s)
+  const k = cover(src) * view.s; view.u -= (g.x - last.x) / k; view.v -= (g.y - last.y) / k;   // move with the finger(s)
   last = g; changed();
 });
 const up = e => { pts.delete(e.pointerId); last = pts.size ? gestureState() : null; if (!pts.size) cv.classList.remove("drag"); };
@@ -213,64 +377,94 @@ cv.addEventListener("wheel", e => {
   const p = toPol(e), f = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015));   // ctrlKey = trackpad pinch
   zoomAt(view.s * f, p.x, p.y); changed();
 }, { passive: false });
-// iOS Safari: stop the page itself from zooming while pinching the photo
-["gesturestart", "gesturechange"].forEach(t => cv.addEventListener(t, e => e.preventDefault()));
+["gesturestart", "gesturechange"].forEach(t => cv.addEventListener(t, e => e.preventDefault()));   // iOS: no page zoom while pinching
 
-function resetView(){ view = { s: 1, u: src.width / 2, v: src.height / 2 }; changed(); }
-$("#reset").onclick = () => src && resetView();
-$("#rotate").onclick = () => {
-  if (!src) return;
-  const c = document.createElement("canvas"); c.width = src.height; c.height = src.width;
-  const x = c.getContext("2d"); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(src, 0, 0);
-  src = c; resetView();
+/* ---------- tools ---------- */
+function resetView(){ if (!src) return; Object.assign(view, centred(src)); changed(); }
+$("#reset").onclick = resetView;
+$("#rotate").onclick = async () => { if (cur < 0) return; const p = photos[cur]; p.rot = (p.rot + 1) % 4; p.view = null; p.blob = null; await select(cur); };
+$("#remove").onclick = async () => {
+  if (cur < 0) return;
+  const p = photos.splice(cur, 1)[0]; [p.thumb, p.url].forEach(u => u && URL.revokeObjectURL(u));
+  if (!photos.length) { selectToken++; cur = -1; release(src); src = null; view = null; renderStrip(); updateUI(); repaint(); return; }
+  await select(Math.min(cur, photos.length - 1));
 };
+$("#hand").onclick = () => { if (cur < 0) return; photos[cur].hand = randomHand(photos[cur].hand); repaint(); invalidate(cur); };
+let msgTimer;
+$("#msg").oninput = e => { message = e.target.value; repaint(); clearTimeout(msgTimer); msgTimer = setTimeout(invalidateAll, 300); };
+$("#msg").onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
 
-/* ---------- choose photo ---------- */
-async function loadPhoto(file){
-  // createImageBitmap applies the photo's rotation (EXIF) on iPhone; fall back to <img> if not available.
-  try { return await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (e) {}
-  const img = new Image(); img.src = URL.createObjectURL(file); await img.decode(); return img;
-}
-$("#file").onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  toast("Opening photo…", 1500);
-  try {
-    let p = await loadPhoto(f);
-    // Very large photos: shrink to at most 4000 px on the long side (plenty for 300 dpi, keeps zooming smooth on phones).
-    const m = 4000 / Math.max(p.width, p.height);
-    if (m < 1) { const c = document.createElement("canvas"); c.width = Math.round(p.width * m); c.height = Math.round(p.height * m);
-      const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(p, 0, 0, c.width, c.height); p = c; }
-    src = p; $("#empty").hidden = true; $("#gesture").hidden = false; $("#actions").hidden = false;
-    resetView(); hideToast();
-  } catch (err) { console.error(err); toast("Could not open this photo. Please try another one.", 4000); }
-};
-
-/* ---------- export (full 1200 x 1800 JPEG), prepared in the background so Share works straight from the tap ---------- */
-let blob = null, url = null, exportTimer = 0;
-function scheduleExport(){ blob = null; clearTimeout(exportTimer); exportTimer = setTimeout(doExport, 350); }
-async function doExport(){
-  const c = document.createElement("canvas"); c.width = W; c.height = H;
-  drawPolaroid(c.getContext("2d"));
-  const b = await new Promise(r => c.toBlob(r, "image/jpeg", 0.95));
-  if (url) URL.revokeObjectURL(url);
-  blob = b; url = URL.createObjectURL(b);
+/* ---------- export: full 1200 x 1800 JPEGs, prepared in the background so Share works straight from the tap ---------- */
+// (iPhone Safari only opens the share sheet if the files are ready at the moment of the tap.)
+let exportTimer = 0, exporting = null, again = false;
+function invalidate(i){ const p = photos[i]; if (p) p.blob = null; scheduleExport(); }
+function invalidateAll(){ photos.forEach(p => p.blob = null); scheduleExport(); }
+function scheduleExport(){ clearTimeout(exportTimer); exportTimer = setTimeout(exportAll, 400); }
+function fileName(i){
   const d = new Date(), p = n => String(n).padStart(2, "0");
-  const name = "MiracleOfMind_Polaroid_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + ".jpg";
-  $("#dl").href = url; $("#dl").download = name;
-  return b;
+  return "MiracleOfMind_Polaroid_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes()) +
+         (photos.length > 1 ? "_" + (i + 1) : "") + ".jpg";
+}
+async function exportOne(i){
+  const p = photos[i], own = !(i === cur && src);
+  const img = own ? await decode(p) : src;
+  const v = p.view ? clampView(img, { ...p.view }) : centred(img);
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  drawPolaroid(c.getContext("2d"), img, v, p.hand, message);
+  const b = await new Promise(r => c.toBlob(r, "image/jpeg", 0.95));
+  if (own) release(img);
+  c.width = c.height = 0;
+  if (p.url) URL.revokeObjectURL(p.url);
+  p.blob = b; p.url = URL.createObjectURL(b); p.name = fileName(i);
+  if (i === cur && src) { await makeThumb(p, src); renderStrip(); }   // thumbnail shows the new framing
+}
+// Makes every missing file, current photo first. Returns a promise that resolves when all are ready.
+function exportAll(){
+  clearTimeout(exportTimer);
+  if (exporting) { again = true; return exporting; }
+  // (the busy flag is cleared with .finally, i.e. only after the run has really finished)
+  exporting = runExport().finally(() => { exporting = null; });
+  return exporting;
+}
+async function runExport(){
+  try {
+    do {
+      again = false;
+      const order = [cur, ...photos.keys()].filter((i, k, a) => i >= 0 && a.indexOf(i) === k);
+      for (const i of order) { if (again) break; if (photos[i] && !photos[i].blob) await exportOne(i); }
+      if (cur >= 0 && photos[cur] && photos[cur].url) { $("#dl").href = photos[cur].url; $("#dl").download = photos[cur].name; }
+    } while (again);
+  } catch (e) { console.error(e); }
+}
+
+async function shareFiles(list){
+  const files = list.map(p => new File([p.blob], p.name, { type: "image/jpeg" }));
+  if (navigator.canShare && navigator.canShare({ files })) {
+    try { await navigator.share({ files }); } catch (e) { if (e.name !== "AbortError") await downloadAll(list); }
+  } else await downloadAll(list);   // browsers without file sharing: download instead
+}
+async function downloadAll(list){
+  for (const p of list) { const a = document.createElement("a"); a.href = p.url; a.download = p.name; document.body.append(a); a.click(); a.remove(); await sleep(400); }
 }
 $("#share").onclick = async () => {
-  if (!src) return;
-  if (!blob) await doExport();
-  const file = new File([blob], $("#dl").download, { type: "image/jpeg" });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== "AbortError") $("#dl").click(); }
-  } else $("#dl").click();   // browsers without file sharing: download instead
+  if (cur < 0) return;
+  if (!photos[cur].blob) { toast("Preparing your Polaroid… tap again in a moment.", 2500); exportAll(); return; }
+  shareFiles([photos[cur]]);
 };
-$("#dl").addEventListener("click", e => { if (!blob) { e.preventDefault(); doExport().then(() => $("#dl").click()); } });
+$("#shareAll").onclick = () => {
+  if (photos.some(p => !p.blob)) { toast("Preparing all photos… tap “Save all” again in a moment.", 3500); exportAll(); return; }
+  shareFiles(photos);
+};
+$("#dl").addEventListener("click", e => {
+  if (cur < 0 || !photos[cur].blob) { e.preventDefault(); toast("Preparing… tap Download again in a moment.", 2500); exportAll(); return; }
+  e.currentTarget.href = photos[cur].url; e.currentTarget.download = photos[cur].name;   // always the photo on screen
+});
 
 let tt; function toast(t, ms){ const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(tt); tt = setTimeout(hideToast, ms); }
 function hideToast(){ $("#toast").style.display = "none"; }
+
+/* ---------- offline: keep a copy of the app on the device (service worker, see sw.js) ---------- */
+if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(e => console.warn("offline mode unavailable", e));
 </script>
 </body>
 </html>
