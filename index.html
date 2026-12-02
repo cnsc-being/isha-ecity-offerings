@@ -2,136 +2,296 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Miracle of Mind Polaroid</title>
+<title>Miracle of Mind · Polaroid Maker</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Turn your photo into a 4 x 6 inch Miracle of Mind Polaroid, ready to print.">
+<meta name="theme-color" content="#EC1C2D">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MoM Polaroid">
+<link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
 <style>
-:root{--red:#EC1C2D;--red-hi:#F5323F;--red-lo:#B80C1B}
+:root{--red:#EC1C2D;--red-hi:#F5323F;--red-lo:#B80C1B;--ink:#2a2a2a;--mute:#6f6a69;--line:#ece7e6;--paper:#fbf8f7}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--red-lo)}   /* solid red behind everything, so long pages never show white */
-html,body{margin:0;min-height:100%}
-body{background:radial-gradient(ellipse at 50% 0%,var(--red-hi) 0%,var(--red) 40%,var(--red-lo) 100%) no-repeat;color:#fff;
-  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;text-align:center}
-main{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom))}
-h1{font-size:26px;margin:.3em 0 .1em}
-p.sub{opacity:.85;margin:0 0 1.2em;font-size:15px;line-height:1.4}
-.btn{display:block;width:100%;font:inherit;font-weight:700;font-size:19px;border:0;border-radius:999px;padding:.85em 1em;margin:.6em 0;
-  background:#fff;color:var(--red);box-shadow:0 8px 24px rgba(90,0,8,.3);cursor:pointer}
-.btn.ghost{text-decoration:none;background:transparent;color:#fff;border:2px solid rgba(255,255,255,.8);box-shadow:none;font-weight:600;font-size:16px}
-.btn:disabled{opacity:.5}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;line-height:1.45}
+a{color:inherit}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:10;background:rgba(251,248,247,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 18px 10px}
+.bar{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar img{width:40px;height:40px;border-radius:10px}
+.brand{font-weight:700;font-size:17px;letter-spacing:.01em}
+.brand small{display:block;font-weight:500;font-size:12px;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+
+/* ---------- hero ---------- */
+.hero{background:radial-gradient(ellipse at 50% 0%,var(--red-hi) 0%,var(--red) 45%,var(--red-lo) 100%);color:#fff;text-align:center;padding:38px 20px 70px}
+.hero img{width:92px;height:92px;border-radius:22px;box-shadow:0 14px 34px rgba(80,0,8,.35)}
+.hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(28px,6vw,44px);margin:.45em 0 .15em;letter-spacing:.01em}
+.hero p{max-width:34em;margin:0 auto;font-size:clamp(15px,2.2vw,18px);opacity:.92}
+.steps{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px;font-size:14px}
+.steps span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:.35em .9em}
+
+/* ---------- main card ---------- */
+main{max-width:1080px;margin:-46px auto 0;padding:0 16px calc(30px + env(safe-area-inset-bottom))}
+.card{background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(60,10,10,.12);padding:22px;display:grid;gap:26px;grid-template-columns:1fr}
+@media (min-width:860px){ .card{grid-template-columns:minmax(0,440px) 1fr;padding:30px;align-items:start} }
+
+.stage{position:relative;width:100%;max-width:440px;margin:0 auto}
+#cv{display:block;width:100%;aspect-ratio:2/3;border-radius:6px;background:#fff;box-shadow:0 0 0 1px var(--line),0 16px 36px rgba(0,0,0,.14);
+  touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#cv.drag{cursor:grabbing}
+#empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--mute);
+  border-radius:6px;cursor:pointer;text-align:center;padding:20px}
+#empty[hidden]{display:none}
+#empty b{color:var(--red);font-size:18px}
+#empty .ic{width:58px;height:58px;border-radius:50%;background:#fdecee;color:var(--red);display:flex;align-items:center;justify-content:center;font-size:30px}
+.gesture{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
+
+.side h2{font-family:Georgia,serif;font-size:22px;margin:.1em 0 .4em}
+.side p{color:var(--mute);margin:0 0 1em;font-size:15px}
+.btn{display:flex;align-items:center;justify-content:center;gap:.5em;width:100%;font:inherit;font-weight:700;font-size:17px;border:0;border-radius:999px;
+  padding:.85em 1em;margin:.55em 0;background:var(--red);color:#fff;cursor:pointer;text-decoration:none;box-shadow:0 8px 20px rgba(236,28,45,.25)}
+.btn.light{background:#fff;color:var(--red);border:2px solid var(--red);box-shadow:none}
+.btn.plain{background:#f4f1f0;color:var(--ink);box-shadow:none;font-weight:600;font-size:15px}
+.btn:disabled,.btn.off{opacity:.4;pointer-events:none}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.zoom{display:flex;align-items:center;gap:12px;margin:.8em 0 .4em;font-size:14px;color:var(--mute)}
+.zoom input{flex:1;accent-color:var(--red)}
+.zoom b{min-width:3.2em;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 input[type=file]{display:none}
-#out{display:none;margin-top:.6em}
-#out img{width:100%;border-radius:4px;box-shadow:0 20px 50px rgba(60,0,6,.5);background:#fff}
-#hint{font-size:13px;opacity:.85;margin:.4em 0 0}
-#pos{display:none;margin:1em 0 .2em;text-align:left;font-size:14px}
-#pos input{width:100%}
-#busy{display:none;margin-top:1em}
+.note{font-size:13px;color:var(--mute);margin-top:1em;padding-top:1em;border-top:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;
+  padding:.7em 1.2em;border-radius:12px;font-size:15px;display:none;z-index:20;max-width:90vw;text-align:center}
+
+/* ---------- info + footer ---------- */
+.info{max-width:1080px;margin:28px auto 0;padding:0 16px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.info div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.info h3{margin:0 0 .3em;font-size:15px;color:var(--red)}
+.info p{margin:0;font-size:14px;color:var(--mute)}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:34px 16px calc(28px + env(safe-area-inset-bottom))}
+footer img{width:28px;height:28px;border-radius:7px;vertical-align:middle;margin-right:6px}
 </style>
 </head>
 <body>
+
+<header><div class="bar">
+  <img src="logo.png" alt="Miracle of Mind">
+  <div class="brand">Miracle of Mind<small>Polaroid Maker</small></div>
+</div></header>
+
+<section class="hero">
+  <img src="logo.png" alt="">
+  <h1>Your Miracle of Mind Polaroid</h1>
+  <p>Turn a photo from your meditation into a 4 × 6 inch Polaroid with the Miracle of Mind logo, ready to print and keep.</p>
+  <div class="steps"><span>1 · Choose a photo</span><span>2 · Drag &amp; zoom to frame it</span><span>3 · Save or print</span></div>
+</section>
+
 <main>
-  <h1>Miracle of Mind Polaroid</h1>
-  <p class="sub">Choose a photo - it becomes a 4 x 6 inch Polaroid with the Miracle of Mind logo, ready to print.</p>
+  <div class="card">
+    <div>
+      <div class="stage">
+        <canvas id="cv" aria-label="Polaroid preview - drag to move the photo, pinch or scroll to zoom"></canvas>
+        <label id="empty" for="file"><span class="ic">＋</span><b>Choose a photo</b><span>from your Photos or camera</span></label>
+      </div>
+      <p class="gesture" id="gesture" hidden>Drag to move · Pinch or scroll to zoom · Double-tap to reset</p>
+    </div>
 
-  <label class="btn" for="file">Choose photo</label>
-  <input id="file" type="file" accept="image/*">
-  <div id="busy">Making your Polaroid…</div>
+    <div class="side">
+      <h2>Frame your photo</h2>
+      <p>Move and zoom the photo inside the frame until it looks just right. The logo and the white frame stay in place.</p>
 
-  <div id="pos"><label>Move the photo up / down<input id="posY" type="range" min="0" max="100" value="50"></label>
-                <label>Move the photo left / right<input id="posX" type="range" min="0" max="100" value="50"></label></div>
+      <label class="btn light" for="file">Choose photo</label>
+      <input id="file" type="file" accept="image/*">
 
-  <div id="out">
-    <img id="pol" alt="Your Polaroid">
-    <p id="hint">Tip: you can also press and hold the picture to save it to Photos.</p>
-    <button class="btn" id="share">Save / Print / Share</button>
-    <a class="btn ghost" id="dl" download="MiracleOfMind_Polaroid.jpg">Download</a>
+      <div class="zoom"><span>Zoom</span><input id="zoom" type="range" min="100" max="600" value="100" disabled><b id="zv">100%</b></div>
+      <div class="row">
+        <button class="btn plain off" id="rotate">⟳ Rotate</button>
+        <button class="btn plain off" id="reset">Reset</button>
+      </div>
+
+      <button class="btn off" id="share">Save / Print / Share</button>
+      <a class="btn plain off" id="dl" download="MiracleOfMind_Polaroid.jpg">Download</a>
+
+      <div class="note">Prints on 4 × 6 inch photo paper (1200 × 1800 px, 300 dpi). Your photo stays on your device - nothing is uploaded.</div>
+    </div>
   </div>
+
+  <section class="info">
+    <div><h3>On iPhone</h3><p>Tap “Save / Print / Share”, then Save Image to keep it in Photos, or Print to send it to a printer.</p></div>
+    <div><h3>Printing</h3><p>Choose 4 × 6 paper. The empty strip at the bottom is intentional - it keeps the logo clear of the printer’s margin.</p></div>
+    <div><h3>Like an app</h3><p>In Safari tap Share › Add to Home Screen to open the Polaroid Maker with one tap.</p></div>
+  </section>
 </main>
+
+<footer><img src="logo.png" alt="">Miracle of Mind · Polaroid Maker</footer>
+<div id="toast"></div>
 
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
 
-// ---------- Same layout as the photo booth's "Classic" style, photo height 66% ----------
+/* ---------- Polaroid layout: same as the photo booth's "Classic" style, photo height 66% ---------- */
 // 4 x 6 inch at 300 dpi. The Canon cannot print the bottom ~16.7 mm (about 200 px), so the logo stays above it.
 const W = 1200, H = 1800, PHOTO_PCT = 66, NO_PRINT_BOTTOM = 200;
+const PAD = Math.round(W * 0.05);                 // border on top and sides (about 5 mm)
+const FX = PAD, FY = PAD, FW = W - 2 * PAD, FH = Math.round(H * PHOTO_PCT / 100);   // photo frame
+const MAX_ZOOM = 6;
 const logoImg = new Image(); logoImg.src = "logo.png";
 
-function makePolaroid(raw, posX = 0.5, posY = 0.5){
-  const pad = Math.round(W * 0.05);                        // border on top and sides (about 5 mm)
-  const pw = W - 2 * pad, ph = Math.round(H * PHOTO_PCT / 100);
-  const c = document.createElement("canvas"); c.width = W; c.height = H;
-  const x = c.getContext("2d");
-  x.fillStyle = "#FFFFFF"; x.fillRect(0, 0, W, H);       // pure white frame
-  // Crop the photo to the frame's shape (no stretching). posX / posY = which part is kept (0.5 = centre).
-  const rw = raw.width, rh = raw.height, ar = pw / ph;
-  let sw = rw, sh = rh;
-  if (sw / sh > ar) sw = sh * ar; else sh = sw / ar;
-  const sx = (rw - sw) * posX, sy = (rh - sh) * posY;
-  x.save(); x.filter = "sepia(.12) contrast(1.06) saturate(1.08) brightness(1.03)";
-  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
-  const top = pad;
-  x.drawImage(raw, sx, sy, sw, sh, pad, top, pw, ph); x.restore();
-  // Logo below the photo: left edge lined up with the photo, vertically centred in the printable space.
+// view = which part of the photo is shown: u, v = photo point at the frame centre (photo pixels), s = zoom (1 = just fills the frame)
+let src = null, view = null;
+const cover = () => Math.max(FW / src.width, FH / src.height);   // scale at which the photo just fills the frame
+const scaleK = () => cover() * view.s;                          // photo pixels -> Polaroid pixels
+
+function clampView(){
+  view.s = Math.min(MAX_ZOOM, Math.max(1, view.s));
+  const k = scaleK(), hw = FW / (2 * k), hh = FH / (2 * k);     // half the visible area, in photo pixels
+  view.u = Math.min(src.width - hw, Math.max(hw, view.u));      // never show empty space inside the frame
+  view.v = Math.min(src.height - hh, Math.max(hh, view.v));
+}
+
+// Draws the Polaroid in 1200 x 1800 coordinates (the caller scales the context for the on-screen preview).
+function drawPolaroid(x){
+  x.fillStyle = "#FFFFFF"; x.fillRect(0, 0, W, H);             // pure white frame
+  if (src) {
+    const k = scaleK(), sw = FW / k, sh = FH / k;
+    x.save(); x.filter = "sepia(.12) contrast(1.06) saturate(1.08) brightness(1.03)";   // same warm tone as the booth
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+    x.drawImage(src, view.u - sw / 2, view.v - sh / 2, sw, sh, FX, FY, FW, FH);
+    x.restore();
+  } else {
+    x.fillStyle = "#F3EFEE"; x.fillRect(FX, FY, FW, FH);       // empty photo area
+  }
   if (logoImg.complete && logoImg.naturalWidth) {
-    const stripTop = top + ph, stripH = H - NO_PRINT_BOTTOM - stripTop;
+    const stripTop = FY + FH, stripH = H - NO_PRINT_BOTTOM - stripTop;
     const ls = Math.max(120, Math.min(Math.round(W * 0.22), stripH - 80));   // about 22 mm wide
     const ly = Math.round(stripTop + (stripH - ls) / 2);
     x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
-    x.drawImage(logoImg, pad, ly, ls, ls);
+    x.drawImage(logoImg, FX, ly, ls, ls);
   }
-  return c;
 }
 
-// ---------- UI ----------
-let photo = null, blob = null, url = null;
+/* ---------- on-screen preview ---------- */
+const cv = $("#cv"), cx = cv.getContext("2d");
+let raf = 0;
+function paint(){
+  raf = 0;
+  const r = cv.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
+  const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  cx.setTransform(w / W, 0, 0, h / H, 0, 0);
+  drawPolaroid(cx);
+}
+const repaint = () => { if (!raf) raf = requestAnimationFrame(paint); };
+window.addEventListener("resize", repaint);
+logoImg.onload = repaint;
+repaint();
+
+function updateZoomUI(){ $("#zoom").value = Math.round(view.s * 100); $("#zv").textContent = Math.round(view.s * 100) + "%"; }
+function changed(){ clampView(); updateZoomUI(); repaint(); scheduleExport(); }
+
+// Screen point -> Polaroid coordinates (1200 x 1800).
+function toPol(e){ const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+
+// Zoom to s2 keeping the photo point under (px, py) in place.
+function zoomAt(s2, px, py){
+  const k0 = scaleK(), ix = view.u + (px - (FX + FW / 2)) / k0, iy = view.v + (py - (FY + FH / 2)) / k0;
+  view.s = Math.min(MAX_ZOOM, Math.max(1, s2));
+  const k1 = scaleK();
+  view.u = ix - (px - (FX + FW / 2)) / k1; view.v = iy - (py - (FY + FH / 2)) / k1;
+}
+
+/* ---------- gestures: drag (1 finger / mouse), pinch (2 fingers), wheel / trackpad pinch, double-tap ---------- */
+const pts = new Map(); let last = null, lastTap = 0;
+function gestureState(){
+  const p = [...pts.values()];
+  if (p.length === 1) return { x: p[0].x, y: p[0].y, d: 0 };
+  const [a, b] = p;
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) };
+}
+cv.addEventListener("pointerdown", e => {
+  if (!src) { $("#file").click(); return; }
+  cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, toPol(e)); last = gestureState(); cv.classList.add("drag");
+  if (pts.size === 1) { const now = Date.now(); if (now - lastTap < 300) { resetView(); lastTap = 0; } else lastTap = now; }
+});
+cv.addEventListener("pointermove", e => {
+  if (!pts.has(e.pointerId)) return;
+  pts.set(e.pointerId, toPol(e));
+  const g = gestureState();
+  if (pts.size >= 2 && last.d > 0) zoomAt(view.s * g.d / last.d, last.x, last.y);   // pinch: zoom around the fingers
+  const k = scaleK(); view.u -= (g.x - last.x) / k; view.v -= (g.y - last.y) / k; // move with the finger(s)
+  last = g; changed();
+});
+const up = e => { pts.delete(e.pointerId); last = pts.size ? gestureState() : null; if (!pts.size) cv.classList.remove("drag"); };
+cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+cv.addEventListener("wheel", e => {
+  if (!src) return; e.preventDefault();
+  const p = toPol(e), f = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015));   // ctrlKey = trackpad pinch
+  zoomAt(view.s * f, p.x, p.y); changed();
+}, { passive: false });
+// iOS Safari: stop the page itself from zooming while pinching the photo
+["gesturestart", "gesturechange"].forEach(t => cv.addEventListener(t, e => e.preventDefault()));
+
+$("#zoom").oninput = e => { zoomAt(e.target.value / 100, FX + FW / 2, FY + FH / 2); changed(); };
+function resetView(){ view = { s: 1, u: src.width / 2, v: src.height / 2 }; changed(); }
+$("#reset").onclick = () => src && resetView();
+$("#rotate").onclick = () => {
+  if (!src) return;
+  const c = document.createElement("canvas"); c.width = src.height; c.height = src.width;
+  const x = c.getContext("2d"); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(src, 0, 0);
+  src = c; resetView();
+};
+
+/* ---------- choose photo ---------- */
 async function loadPhoto(file){
   // createImageBitmap applies the photo's rotation (EXIF) on iPhone; fall back to <img> if not available.
   try { return await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (e) {}
   const img = new Image(); img.src = URL.createObjectURL(file); await img.decode(); return img;
 }
-async function render(){
-  if (!photo) return;
-  await logoImg.decode().catch(() => {});
-  const c = makePolaroid(photo, $("#posX").value / 100, $("#posY").value / 100);
-  blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.95));
-  if (url) URL.revokeObjectURL(url);
-  url = URL.createObjectURL(blob);
-  $("#pol").src = url; $("#dl").href = url;
-  const d = new Date(), p = n => String(n).padStart(2, "0");   // local time, e.g. 20261201_121500
-  $("#dl").download = "MiracleOfMind_Polaroid_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + ".jpg";
-  $("#out").style.display = "block";
-}
 $("#file").onchange = async e => {
-  const f = e.target.files[0]; if (!f) return;
-  $("#busy").style.display = "block"; $("#out").style.display = "none";
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  toast("Opening photo…", 1500);
   try {
-    photo = await loadPhoto(f);
-    $("#posX").value = $("#posY").value = 50;
-    // Show only the slider that can actually move the crop.
-    const ar = (W - 2 * Math.round(W * 0.05)) / Math.round(H * PHOTO_PCT / 100);
-    const wide = photo.width / photo.height > ar;
-    $("#pos").style.display = "block";
-    $("#posX").parentElement.style.display = wide ? "" : "none";
-    $("#posY").parentElement.style.display = wide ? "none" : "";
-    await render();
-  } catch (err) { alert("Could not open this photo. Please try another one."); console.error(err); }
-  $("#busy").style.display = "none"; e.target.value = "";
+    let p = await loadPhoto(f);
+    // Very large photos: shrink to at most 4000 px on the long side (plenty for 300 dpi, keeps zooming smooth on phones).
+    const m = 4000 / Math.max(p.width, p.height);
+    if (m < 1) { const c = document.createElement("canvas"); c.width = Math.round(p.width * m); c.height = Math.round(p.height * m);
+      const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(p, 0, 0, c.width, c.height); p = c; }
+    src = p; $("#empty").hidden = true; $("#gesture").hidden = false; $("#zoom").disabled = false;
+    document.querySelectorAll(".off").forEach(b => b.classList.remove("off"));
+    resetView(); hideToast();
+  } catch (err) { console.error(err); toast("Could not open this photo. Please try another one.", 4000); }
 };
-let t; const later = () => { clearTimeout(t); t = setTimeout(render, 120); };
-$("#posX").oninput = later; $("#posY").oninput = later;
 
+/* ---------- export (full 1200 x 1800 JPEG), prepared in the background so Share works straight from the tap ---------- */
+let blob = null, url = null, exportTimer = 0;
+function scheduleExport(){ blob = null; clearTimeout(exportTimer); exportTimer = setTimeout(doExport, 350); }
+async function doExport(){
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  drawPolaroid(c.getContext("2d"));
+  const b = await new Promise(r => c.toBlob(r, "image/jpeg", 0.95));
+  if (url) URL.revokeObjectURL(url);
+  blob = b; url = URL.createObjectURL(b);
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  const name = "MiracleOfMind_Polaroid_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + ".jpg";
+  $("#dl").href = url; $("#dl").download = name;
+  return b;
+}
 $("#share").onclick = async () => {
-  if (!blob) return;
+  if (!src) return;
+  if (!blob) await doExport();
   const file = new File([blob], $("#dl").download, { type: "image/jpeg" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file] }); } catch (e) { /* cancelled */ }
-  } else {
-    $("#dl").click();   // browsers without file sharing: download instead
-  }
+    try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== "AbortError") $("#dl").click(); }
+  } else $("#dl").click();   // browsers without file sharing: download instead
 };
+$("#dl").addEventListener("click", e => { if (!blob) { e.preventDefault(); doExport().then(() => $("#dl").click()); } });
+
+let tt; function toast(t, ms){ const el = $("#toast"); el.textContent = t; el.style.display = "block"; clearTimeout(tt); tt = setTimeout(hideToast, ms); }
+function hideToast(){ $("#toast").style.display = "none"; }
 </script>
 </body>
 </html>
