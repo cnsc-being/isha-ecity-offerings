@@ -61,8 +61,8 @@ main{max-width:1080px;margin:-46px auto 0;padding:0 16px calc(30px + env(safe-ar
 #strip{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;max-width:440px;margin:0 auto;scrollbar-width:none}
 #strip::-webkit-scrollbar{display:none}
 /* frame picker */
-.frames{display:flex;gap:10px;justify-content:center;margin:14px auto 0;max-width:440px}
-.frames button{flex:1;max-width:120px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 6px 5px;cursor:pointer;
+.frames{display:grid;grid-template-columns:repeat(3,minmax(0,120px));gap:10px;justify-content:center;margin:14px auto 0;max-width:440px}
+.frames button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 6px 5px;cursor:pointer;
   font:inherit;font-size:12px;font-weight:600;color:var(--mute);line-height:1.2}
 .frames button.on{border-color:var(--red);color:var(--red)}
 .frames canvas{width:100%;aspect-ratio:2/3;display:block;border-radius:4px;margin-bottom:5px;background:#f3efee}
@@ -165,11 +165,22 @@ if (location.protocol === "file:") {
 // any gap left at the sides / bottom is filled by continuing the artwork's own edge.
 // hole = [x, y, width, height] of the see-through oval in the artwork's own pixels (photo is placed there);
 // without a hole the photo fills the whole sheet behind the artwork. start = first zoom / height of the face.
+// msgArea = [left, right, top, bottom] of the space for the message, also in the artwork's own pixels.
+// whiteBottom = leave the strip below the artwork white instead of continuing its bottom edge.
 const ART_BOTTOM = H - NO_PRINT_BOTTOM;
 const FRAMES = [
   { name: "Classic", logo: true, message: true, box: { x: FX, y: FY, w: FW, h: FH } },
   { name: "Monkey Mind", src: "frames/monkey-mind.webp", hole: [339, 511, 380, 498], start: { s: 1.6, v: 0.42 } },
   { name: "With Sadhguru", src: "frames/sadhguru-standee.webp" },
+  { name: "Booom Buddy", src: "frames/booom-buddy.webp", hole: [44, 61, 936, 1371] },
+  { name: "Booom Buddy 2", src: "frames/booom-buddy-2.webp", hole: [42, 159, 939, 1023], whiteBottom: true,
+    message: true, msgArea: [340, 975, 1215, 1500] },
+  { name: "Booom Buddies", src: "frames/booom-buddies.webp", hole: [42, 159, 939, 1023], whiteBottom: true,
+    message: true, msgArea: [400, 975, 1215, 1490] },
+  { name: "Booom Buddy 3", src: "frames/booom-buddy-3.webp", hole: [35, 42, 1130, 1448], whiteBottom: true,
+    message: true, msgArea: [438, 1134, 1318, 1557] },
+  { name: "Booom Buddies 2", src: "frames/booom-buddies-3.webp", hole: [35, 42, 1130, 1357], whiteBottom: true,
+    message: true, msgArea: [483, 1134, 1318, 1557] },
 ];
 let frameSel = 0;                                   // frame for the next photos (and the empty preview)
 function layoutFrame(f){
@@ -204,7 +215,7 @@ function drawArt(x, f){
   x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
   if (L > 0.5) { x.drawImage(a, ex0, 0, 1, ah, 0, P.y, L + 1, P.h); x.drawImage(a, ex1, 0, 1, ah, R - 1, P.y, W - R + 1, P.h); }
   if (P.y > 0.5) x.drawImage(a, 0, ey0, aw, 1, P.x, 0, P.w, P.y + 1);
-  if (B < H - 0.5) {
+  if (B < H - 0.5 && !f.whiteBottom) {
     x.drawImage(a, 0, ey1, aw, 1, P.x, B - 1, P.w, H - B + 1);
     if (L > 0.5) { x.drawImage(a, ex0, ey1, 1, 1, 0, B - 1, L + 1, H - B + 1); x.drawImage(a, ex1, ey1, 1, 1, R - 1, B - 1, W - R + 1, H - B + 1); }
   }
@@ -223,7 +234,8 @@ const randomHand = (not = -1) => { let i; do i = Math.floor(Math.random() * HAND
 // Each photo: { file, rot (quarter turns), view {s,u,v} | null, hand, thumb (url), blob, url, name }
 // Only the photo on screen is kept decoded in memory (src) - phones run out of memory with many big photos.
 const photos = []; let cur = -1, src = null, view = null, message = "";
-// b = the frame's photo box (Classic: the photo window; Monkey Mind: the oval; With Sadhguru: the whole sheet)
+// b = the frame's photo box (Classic: the photo window; Monkey Mind: the oval; With Sadhguru: the whole sheet;
+// Booom Buddy: inside the red border)
 const cover = (img, b) => Math.max(b.w / img.width, b.h / img.height);   // scale at which the photo just fills the box
 
 function clampView(img, v, b){
@@ -248,7 +260,14 @@ function drawPolaroid(x, img, v, hand, text, fi = 0){
     x.drawImage(img, v.u - sw / 2, v.v - sh / 2, sw, sh, b.x, b.y, b.w, b.h);
     x.restore();
   } else { x.fillStyle = "#F3EFEE"; x.fillRect(b.x, b.y, b.w, b.h); }
-  if (f.src) { drawArt(x, f); return; }                       // artwork frames: no logo / message (the artwork has its own)
+  if (f.src) {                                                // artwork frames: no logo (the artwork has its own)
+    drawArt(x, f);
+    if (f.msgArea && f.place && text && text.trim()) {
+      const [l, r, t, bt] = f.msgArea, P = f.place, s = P.w / f.img.naturalWidth;
+      drawMessage(x, text, HANDS[hand], P.x + l * s, P.x + r * s, P.y + (t + bt) / 2 * s, (bt - t) * s);
+    }
+    return;
+  }
   const stripTop = FY + FH, stripH = H - NO_PRINT_BOTTOM - stripTop;
   const ls = Math.max(120, Math.min(Math.round(W * 0.22), stripH - 80));   // logo about 22 mm wide
   const ly = Math.round(stripTop + (stripH - ls) / 2);
@@ -384,7 +403,7 @@ function updateUI(){
   const has = photos.length > 0;
   $("#empty").hidden = has; $("#gesture").hidden = !has; $("#actions").hidden = !has;
   $("#shareAll").hidden = photos.length < 2; $("#shareAll").textContent = `Save all ${photos.length} photos`;
-  $("#msgrow").hidden = !FRAMES[frameOf(cur)].message;           // the message only fits the Classic frame
+  $("#msgrow").hidden = !FRAMES[frameOf(cur)].message;           // only frames with room for a message
 }
 
 /* ---------- on-screen preview ---------- */
