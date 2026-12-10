@@ -1,9 +1,10 @@
 # Miracle of Mind Polaroid
 
-A small web app: choose photos and each becomes a 4 x 6 inch Polaroid (1200 x 1800 px, 300 dpi) in one of eight frames:
+A small web app: choose photos and each becomes a 4 x 6 inch Polaroid (1200 x 1800 px, 300 dpi) in one of seven frames:
 - **Classic** - photo + Miracle of Mind logo, the same layout as the photo booth's "Classic" style (photo 66% of the sheet)
 - **Monkey Mind** - "Beyond the Monkey Mind" artwork; the face goes into the oval
-- **With Sadhguru** - the Sadhguru Miracle of Mind standee stands in front of the photo
+- **With Sadhguru** - (hidden for now: remove the `//` in front of its line in the `FRAMES` list in `index.html` to
+  show it again) the Sadhguru Miracle of Mind standee stands in front of the photo
 - **Booom Buddy** - red-bordered "I'm a BoooM Buddy!" frame; the photo fills the inside of the border
 - **Booom Buddy 2** / **Booom Buddies** - big photo window with the Booom Buddy (or two Buddies) below; room for a message beside them
 - **Booom Buddy 3** / **Booom Buddies 2** - the whole sheet is the photo, inside a red border, with the Buddy (or two
@@ -20,7 +21,7 @@ Everything happens on the device; photos are never uploaded anywhere. Works offl
   because Chrome blocks saving pictures that use `logo.png` there.
 - `frames/monkey-mind.webp`, `frames/sadhguru-standee.webp`, `frames/booom-buddy.webp`, `frames/booom-buddy-2.webp`,
   `frames/booom-buddies.webp`, `frames/booom-buddy-3.webp`, `frames/booom-buddies-3.webp` - the artwork frames, with the oval / the background / the inside of the border made
-  see-through (made from the original PNGs, e.g. `frames/BooomBuddy.png`, `frames/BB-updated.png`,
+  see-through (made from the original PNGs, e.g. `frames/BooomBuddy.png`, `frames/boom-buddy-2.png`,
   `frames/BBS-updated.png`,
   `frames/BB3.png`, `frames/BBS3.png`, which are NOT needed on the website).
 - `frames-data.js` - built-in copies of the artwork frames, used only when opened from Finder (same reason as `logo-data.js`).
@@ -39,8 +40,10 @@ Phones pick up the new version the second time the app is opened.
 
 ## Use it on iPhone (Safari)
 1. Open the link. Optional: Share > Add to Home Screen, to open it like an app (also works without internet).
-2. Pick a frame (Classic / Monkey Mind / With Sadhguru / Booom Buddy / Booom Buddy 2 / Booom Buddies / Booom Buddy 3 / Booom Buddies 2) below the preview, then tap the preview and choose one or several photos.
+2. Pick a frame (Classic / Monkey Mind / Booom Buddy / Booom Buddy 2 / Booom Buddies / Booom Buddy 3 / Booom Buddies 2) below the preview, then tap the preview and choose one or several photos.
    Each photo can have its own frame: tap a frame while that photo is on screen.
+   Quicker: the ‹ › arrows on the sides of the preview (or the Left / Right keys on a computer) go to the
+   previous / next frame.
 3. Fit each photo: drag to move, pinch (or scroll) to zoom, double-tap to reset. Rotate for sideways photos.
    Monkey Mind: move and zoom until the face fills the oval. With Sadhguru: move the photo so you stand beside the standee.
    Booom Buddy: keep faces above the character and banner at the bottom.

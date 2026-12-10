@@ -56,6 +56,11 @@ main{max-width:1080px;margin:-46px auto 0;padding:0 16px calc(30px + env(safe-ar
 #empty b{color:var(--red);font-size:18px}
 #empty .ic{width:58px;height:58px;border-radius:50%;background:#fdecee;color:var(--red);display:flex;align-items:center;justify-content:center;font-size:30px}
 .gesture{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
+/* previous / next frame arrows on the preview */
+.fnav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:36px;height:36px;border-radius:50%;border:0;padding:0 0 3px;
+  background:rgba(255,255,255,.82);color:var(--red);font-size:28px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.fnav.prev{left:6px} .fnav.next{right:6px}
+.fnav:active{background:#fff}
 
 /* thumbnails (several photos) */
 #strip{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;max-width:440px;margin:0 auto;scrollbar-width:none}
@@ -108,6 +113,8 @@ footer img{width:28px;height:28px;border-radius:7px;vertical-align:middle;margin
       <div class="stage">
         <canvas id="cv" aria-label="Polaroid preview - drag to move the photo, pinch or scroll to zoom"></canvas>
         <label id="empty" for="file"><span class="ic">＋</span><b>Choose photos</b><span>one or several, from your Photos or camera</span></label>
+        <button type="button" class="fnav prev" id="fprev" aria-label="Previous frame">‹</button>
+        <button type="button" class="fnav next" id="fnext" aria-label="Next frame">›</button>
       </div>
       <p class="gesture" id="gesture" hidden>Drag to move · Pinch or scroll to zoom · Double-tap to reset</p>
       <div id="strip" hidden></div>
@@ -171,12 +178,12 @@ const ART_BOTTOM = H - NO_PRINT_BOTTOM;
 const FRAMES = [
   { name: "Classic", logo: true, message: true, box: { x: FX, y: FY, w: FW, h: FH } },
   { name: "Monkey Mind", src: "frames/monkey-mind.webp", hole: [339, 511, 380, 498], start: { s: 1.6, v: 0.42 } },
-  { name: "With Sadhguru", src: "frames/sadhguru-standee.webp" },
-  { name: "Booom Buddy", src: "frames/booom-buddy.webp", hole: [44, 61, 936, 1371] },
-  { name: "Booom Buddy 2", src: "frames/booom-buddy-2.webp", hole: [42, 159, 939, 1023], whiteBottom: true,
-    message: true, msgArea: [340, 975, 1215, 1500] },
-  { name: "Booom Buddies", src: "frames/booom-buddies.webp", hole: [42, 159, 939, 1023], whiteBottom: true,
-    message: true, msgArea: [400, 975, 1215, 1490] },
+  // { name: "With Sadhguru", src: "frames/sadhguru-standee.webp" },   // hidden for now - remove the // to bring it back
+  { name: "Booom Buddy", src: "frames/booom-buddy.webp", hole: [86, 31, 1025, 1502], whiteBottom: true },
+  { name: "Booom Buddy 2", src: "frames/booom-buddy-2.webp", hole: [44, 166, 1111, 1065], whiteBottom: true,
+    message: true, msgArea: [354, 1148, 1266, 1564] },
+  { name: "Booom Buddies", src: "frames/booom-buddies.webp", hole: [44, 166, 1112, 1066], whiteBottom: true,
+    message: true, msgArea: [417, 1149, 1266, 1552] },
   { name: "Booom Buddy 3", src: "frames/booom-buddy-3.webp", hole: [35, 42, 1130, 1448], whiteBottom: true,
     message: true, msgArea: [438, 1134, 1318, 1557] },
   { name: "Booom Buddies 2", src: "frames/booom-buddies-3.webp", hole: [35, 42, 1130, 1357], whiteBottom: true,
@@ -491,6 +498,15 @@ function chooseFrame(i){
   renderFrames(); updateUI(); repaint();
 }
 renderFrames();
+// Quick switching: the ‹ › arrows on the preview, or the Left / Right keys (not while typing the message).
+function stepFrame(d){ const i = (frameOf(cur) + d + FRAMES.length) % FRAMES.length; chooseFrame(i); toast(FRAMES[i].name, 1200); }
+$("#fprev").onclick = () => stepFrame(-1);
+$("#fnext").onclick = () => stepFrame(1);
+document.addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (e.key === "ArrowLeft") { e.preventDefault(); stepFrame(-1); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); stepFrame(1); }
+});
 
 /* ---------- tools ---------- */
 function resetView(){ if (!src) return; Object.assign(view, centred(src, frameOf(cur))); changed(); }
