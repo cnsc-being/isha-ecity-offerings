@@ -1,6 +1,6 @@
 # Miracle of Mind Polaroid
 
-A small web app: choose photos and each becomes a 4 x 6 inch Polaroid (1200 x 1800 px, 300 dpi) in one of seven frames:
+A small web app: choose photos and each becomes a 4 x 6 inch Polaroid (1200 x 1800 px, 300 dpi) in one of ten frames:
 - **Classic** - photo + Miracle of Mind logo, the same layout as the photo booth's "Classic" style (photo 66% of the sheet)
 - **Monkey Mind** - "Beyond the Monkey Mind" artwork; the face goes into the oval
 - **With Sadhguru** - (hidden for now: remove the `//` in front of its line in the `FRAMES` list in `index.html` to
@@ -9,6 +9,9 @@ A small web app: choose photos and each becomes a 4 x 6 inch Polaroid (1200 x 18
 - **Booom Buddy 2** / **Booom Buddies** - big photo window with the Booom Buddy (or two Buddies) below; room for a message beside them
 - **Booom Buddy 3** / **Booom Buddies 2** - the whole sheet is the photo, inside a red border, with the Buddy (or two
   Buddies) and a cream wave at the bottom; room for a message on the wave
+- **Rameshwaram Cafe** / **Rameshwaram Cafe 2** / **Rameshwaram Cafe 3** - Miracle of Mind x The Rameshwaram Cafe
+  artwork (warm cafe scene / plain white card / light cafe scene) with a photo window and the Miracle of Mind QR code;
+  the sheet's edges are a soft, blurred continuation of the artwork (white for the plain card)
 Everything happens on the device; photos are never uploaded anywhere. Works offline after the first visit.
 
 ## Files
@@ -20,10 +23,12 @@ Everything happens on the device; photos are never uploaded anywhere. Works offl
 - `logo-data.js` - built-in copy of the logo, used only when `index.html` is opened straight from Finder (file://),
   because Chrome blocks saving pictures that use `logo.png` there.
 - `frames/monkey-mind.webp`, `frames/sadhguru-standee.webp`, `frames/booom-buddy.webp`, `frames/booom-buddy-2.webp`,
-  `frames/booom-buddies.webp`, `frames/booom-buddy-3.webp`, `frames/booom-buddies-3.webp` - the artwork frames, with the oval / the background / the inside of the border made
+  `frames/booom-buddies.webp`, `frames/booom-buddy-3.webp`, `frames/booom-buddies-3.webp`,
+  `frames/rameshwaram-cafe-5.webp`, `frames/rameshwaram-cafe-6.webp`, `frames/rameshwaram-cafe-7.webp` - the artwork frames, with the oval / the background / the inside of the border made
   see-through (made from the original PNGs, e.g. `frames/BooomBuddy.png`, `frames/boom-buddy-2.png`,
   `frames/BBS-updated.png`,
-  `frames/BB3.png`, `frames/BBS3.png`, which are NOT needed on the website).
+  `frames/BB3.png`, `frames/BBS3.png`,
+  `frames/MoMxRameshwaramCafe5.png` - `7.png` (QR replaced with `MOM_QR.png`), which are NOT needed on the website).
 - `frames-data.js` - built-in copies of the artwork frames, used only when opened from Finder (same reason as `logo-data.js`).
 - `lib/heic2any.min.js` - converts iPhone HEIC photos in browsers that cannot read them (Chrome, Android).
   Only loaded when needed; Safari opens HEIC by itself. (heic2any, MIT licence)
@@ -40,7 +45,7 @@ Phones pick up the new version the second time the app is opened.
 
 ## Use it on iPhone (Safari)
 1. Open the link. Optional: Share > Add to Home Screen, to open it like an app (also works without internet).
-2. Pick a frame (Classic / Monkey Mind / Booom Buddy / Booom Buddy 2 / Booom Buddies / Booom Buddy 3 / Booom Buddies 2) below the preview, then tap the preview and choose one or several photos.
+2. Pick a frame (Classic / Monkey Mind / Booom Buddy / Booom Buddy 2 / Booom Buddies / Booom Buddy 3 / Booom Buddies 2 / Rameshwaram Cafe / Rameshwaram Cafe 2 / Rameshwaram Cafe 3) below the preview, then tap the preview and choose one or several photos.
    Each photo can have its own frame: tap a frame while that photo is on screen.
    Quicker: the ‹ › arrows on the sides of the preview (or the Left / Right keys on a computer) go to the
    previous / next frame.
@@ -62,7 +67,7 @@ Phones pick up the new version the second time the app is opened.
   add one line to the `FRAMES` list in `index.html` (`hole` = position of a see-through window in the artwork's pixels,
   or leave it out to put the photo behind the whole artwork; `message: true, msgArea: [left, right, top, bottom]` = room
   for the message; `whiteBottom: true` = keep the strip
-  below the artwork white), add the file to `sw.js` and `frames-data.js`, and raise the
+  below the artwork white; `sheet: true` = the image is already a full 1200 x 1800 sheet), add the file to `sw.js` and `frames-data.js`, and raise the
   version in `sw.js`.
 - To change the logo, replace `logo.png` (same name), raise the version in `sw.js`, and re-make `logo-data.js`
   (Terminal, in this folder):
