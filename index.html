@@ -174,6 +174,7 @@ if (location.protocol === "file:") {
 // without a hole the photo fills the whole sheet behind the artwork. start = first zoom / height of the face.
 // msgArea = [left, right, top, bottom] of the space for the message, also in the artwork's own pixels.
 // whiteBottom = leave the strip below the artwork white instead of continuing its bottom edge.
+// sheet = the image already covers the whole 1200 x 1800 sheet (artwork above the unprintable strip, surround baked in).
 const ART_BOTTOM = H - NO_PRINT_BOTTOM;
 const FRAMES = [
   { name: "Classic", logo: true, message: true, box: { x: FX, y: FY, w: FW, h: FH } },
@@ -188,11 +189,14 @@ const FRAMES = [
     message: true, msgArea: [438, 1134, 1318, 1557] },
   { name: "Booom Buddies 2", src: "frames/booom-buddies-3.webp", hole: [35, 42, 1130, 1357], whiteBottom: true,
     message: true, msgArea: [483, 1134, 1318, 1557] },
+  { name: "Rameshwaram Cafe", src: "frames/rameshwaram-cafe-5.webp", hole: [117, 233, 963, 914], sheet: true },
+  { name: "Rameshwaram Cafe 2", src: "frames/rameshwaram-cafe-6.webp", hole: [111, 213, 977, 943], sheet: true },
+  { name: "Rameshwaram Cafe 3", src: "frames/rameshwaram-cafe-7.webp", hole: [37, 252, 1126, 850], sheet: true },
 ];
 let frameSel = 0;                                   // frame for the next photos (and the empty preview)
 function layoutFrame(f){
-  const a = f.img, s = Math.min(W / a.width, ART_BOTTOM / a.height), dw = a.width * s, dh = a.height * s;
-  f.place = { x: (W - dw) / 2, y: ART_BOTTOM - dh, w: dw, h: dh };
+  const a = f.img, s = f.sheet ? W / a.width : Math.min(W / a.width, ART_BOTTOM / a.height), dw = a.width * s, dh = a.height * s;
+  f.place = { x: (W - dw) / 2, y: f.sheet ? 0 : ART_BOTTOM - dh, w: dw, h: dh };
   if (f.hole) { const [hx, hy, hw, hh] = f.hole, g = 4;   // a few px larger, so no white gap at the oval's edge
     f.box = { x: f.place.x + hx * s - g, y: f.place.y + hy * s - g, w: hw * s + 2 * g, h: hh * s + 2 * g }; }
 }
