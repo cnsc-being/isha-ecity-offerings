@@ -2,80 +2,141 @@
 
 ## Product direction
 
-A lightweight, offline-friendly, static web platform for Electronic City Sangha offerings and volunteer-created utilities. The site is a **hub**, not a single-purpose Polaroid app. Each tool is an independent feature with its own entry point, assets, styles, and application logic.
+A lightweight, mobile-first, offline-friendly static platform for Electronic City Sangha offerings and volunteer-created tools. The repository has three product areas:
 
-The first milestone deliberately keeps the current vanilla HTML/CSS/JavaScript + GitHub Pages deployment. No framework, bundler, backend, account, or upload service is required. This avoids breaking the existing offline and local-photo privacy behavior while creating clear boundaries for future growth.
+1. **Offerings** — programmes, sadhana, seva opportunities and Sangha gatherings.
+2. **Tools** — small utilities for community activities and outreach.
+3. **Hub** — one clear home connecting both.
 
-## Existing capabilities to preserve
+The first redesign intentionally stays framework-free and GitHub Pages-compatible. No backend, account system, image upload service, build pipeline or SPA router is required. Each feature has its own static route; shared styles, metadata and navigation logic live in common files.
 
-### Polaroid Studio (current root editor)
+## What already exists and must not be lost
+
+### Offerings calendar — recovered legacy product
+
+The last calendar implementation was removed from the December 2026 `main` branch when the repository was repurposed for photo tools. It has been recovered from Git history and restored under `offerings/calendar-app.html`, wrapped by `offerings/index.html`.
+
+The historical page reads a published Google Sheets CSV. Its key behaviors include:
+- Live spreadsheet data with a built-in event fallback and visible source status.
+- One CSV row per venue, grouped by shared `event_id` into one event with multiple locations.
+- Category, location/centre, month and selected-date filters.
+- Event detail view, venue/map links, registration links and configured actions.
+- Date ranges, ongoing offerings, event language and notes.
+- The April predecessor also supported a nearest upcoming offering, upcoming and recent-happenings sections, an on-the-horizon section for Coming Soon items, a calendar ribbon, image/poster cards, expandable details and automatic movement of past items into recent happenings.
+- Earlier schema used `offerings` and `recentHappenings`; a separate CSV schema used `event_id`, `title`, `category`, `date`, `end_date`, `time`, `language`, `note`, `description`, `ongoing`, `venue_name`, `area`, `center`, `register_link` and `map_link`.
+
+The restored `calendar-app.html` is a compatibility bundle, not the final maintainable source. It is kept intact while the data source and all UI behavior are validated. Extract it into readable modules in a later phase; do not hand-edit the generated bundle.
+
+### Polaroid Studio — current root editor
+
 - Multiple image selection and per-photo frame selection.
-- Existing Classic, Monkey Mind, Booom Buddy/Buddies, and Rameshwaram Cafe frame variants (including currently hidden Sadhguru artwork behavior).
-- Per-image drag, pinch/scroll zoom, reset, rotation, and crop bounds.
-- HEIC compatibility via the existing optional heic2any dependency.
-- Per-photo message and handwriting style.
-- 4 × 6 inch print composition, printer non-printable bottom allowance, 300-DPI-oriented output.
-- Individual and batch export/share/print/download behavior.
-- Device-local photo processing and offline/PWA support.
+- Existing Classic, Monkey Mind, Booom Buddy/Buddies and Rameshwaram Cafe variants; Sadhguru artwork remains hidden as in the current production source.
+- Per-photo drag, pinch/scroll zoom, reset, rotation and crop bounds.
+- HEIC compatibility through optional lazy-loaded heic2any.
+- Optional per-photo messages and handwriting style selection.
+- 4 × 6 inch composition with the printer non-printable bottom allowance.
+- Individual and batch save/share/download/print.
+- Device-local photo processing; photos are not uploaded.
 
-### Photo Keepsake Studio (current photo-keepsake tool)
-- Portrait and landscape layouts.
-- User-uploaded photo, drag/pinch/scroll crop adjustment, zoom, reset.
+The current implementation is copied to `tools/polaroid-studio/index.html` with a root-relative base URL so its original asset paths continue to resolve.
+
+### Photo Keepsake Studio
+
+- Portrait and landscape 4 × 6 layouts.
+- Photo selection and drag/pinch/scroll crop adjustment.
 - Editable headline and subline.
 - Existing Miracle of Mind logo and QR placement.
-- 4 × 6 inch 300-DPI PNG generation, PNG pHYs metadata, download, share, and print.
-- Device-local processing.
+- 300-DPI PNG generation with PNG pHYs metadata, download, share and print.
+- Device-local photo processing; photos are not uploaded.
+
+The canonical new tool route is `tools/photo-keepsake/`. The existing `photo-keepsake/` route and assets remain in place as a compatibility source for artwork, QR, logo and bundled fallbacks.
 
 ### Platform behavior
-- GitHub Pages-compatible relative URLs.
-- PWA manifest, icons, service worker, offline cache.
-- Local assets and bundled fallbacks used for file:// workflows.
-- Existing original artwork and fonts retained without modification.
 
-## Proposed information architecture
+- GitHub Pages project-subpath-safe internal URLs.
+- PWA manifest, icons and service-worker offline cache.
+- Existing artwork, fonts and fallback bundles retained without modifying source assets.
+- The current `main` branch remains unchanged until parity is verified.
 
-- Home: current offerings, quick links, tools, useful announcements.
-- Offerings: searchable/filterable list or calendar of programs by date, location, language, and category.
-- Tools: directory of small utilities.
-- Tools / Polaroid Studio.
-- Tools / Photo Keepsake Studio.
-- Resources: volunteer resources, outreach assets, shareable links.
-- About / contact: local Sangha context and contribution information.
+## Current branch structure
 
-The current repository tree does not expose a separate offerings data model or calendar implementation. Therefore the platform foundation must not fabricate events. Existing content should be inventoried before migration; future offerings should be driven by structured data.
+```
+/
+  index.html                       # New community hub home
+  README.md
+  ARCHITECTURE.md
+  manifest.webmanifest
+  sw.js
+  styles/
+    main.css                       # Shared hub and directory design system
+  scripts/
+    app.js                         # Hub navigation and tool registry rendering
+  data/
+    tools.json                     # Data-driven tool catalogue
+  offerings/
+    index.html                     # Navigation wrapper
+    calendar-app.html              # Recovered self-contained calendar runtime
+    README.md
+  tools/
+    index.html                     # Searchable tool directory
+    polaroid-studio/
+      index.html                   # Existing Polaroid app on its own route
+    photo-keepsake/
+      index.html                   # Existing Keepsake app on its own route
+  photo-keepsake/                  # Original page and compatibility assets
+  frames/ fonts/ lib/              # Original image/font/library assets
+  frames-data.js logo-data.js      # Original file:// fallbacks
+  docs/
+    feature-inventory.md
+    offerings-data-model.md
+    adding-a-tool.md
+    deployment.md
+```
 
-## Proposed directory layout
+This initial branch intentionally keeps the existing asset directories in place and duplicates only small HTML entry points. That is safer than moving or renaming assets before all image, font, fallback and offline paths have been tested.
+
+## Target structure after migration
 
 ```
 /
   index.html
   manifest.webmanifest
   sw.js
-  README.md
-  ARCHITECTURE.md
   assets/
     brand/
     icons/
     fonts/
-    images/
+    shared/
   data/
-    navigation.js
-    offerings.js
-    tools.js
+    tools.json
+    navigation.json
+    offerings/
+      events.schema.json
+      fallback.json
   styles/
     tokens.css
     base.css
     layout.css
-    components.css
+    components/
   scripts/
     app.js
-    router.js
+    navigation.js
     registry.js
+    offerings/
+      csv.js
+      normalize.js
+      dates.js
+      calendar.js
+      render.js
+  offerings/
+    index.html
+    offerings.js
+    offerings.css
     components/
   tools/
+    index.html
     polaroid-studio/
       index.html
-      README.md
       app.js
       styles.css
       core/
@@ -86,10 +147,10 @@ The current repository tree does not expose a separate offerings data model or c
         export.js
       data/
         frames.js
+        presets.js
       assets/
     photo-keepsake/
       index.html
-      README.md
       app.js
       styles.css
       core/
@@ -99,93 +160,101 @@ The current repository tree does not expose a separate offerings data model or c
         export.js
       assets/
   docs/
-    feature-inventory.md
-    adding-a-tool.md
-    deployment.md
 ```
 
-The names are proposed, not an instruction to rename the live repository immediately. Existing asset paths can be kept or copied in a staged migration. Avoid moving/removing original artwork until all references and offline-cache URLs have been verified.
+Do not build a generic framework for code used once. Extract shared modules only when both tools have the same stable behavior and explicit inputs/outputs.
 
 ## Module boundaries
 
-- **App shell:** global header, navigation, footer, responsive layout, theme tokens, accessible shared primitives.
-- **Router:** small hash/path router or conventional separate tool pages. Start with normal static links; add client-side routing only when there is a clear benefit.
-- **Feature registry:** metadata only (title, description, icon, href, category, status). No feature implementation in registry.
-- **Data:** offerings, navigation and tool metadata separated from rendering.
-- **Tool app:** owns feature-specific state, UI and interactions.
-- **Core utilities:** image decoding, canvas drawing, crop transforms, gesture handling, export, download/share/print.
-- **Assets:** grouped by feature; original art remains unmodified. Keep large base64 fallback bundles only where direct file:// usage is a real supported workflow.
-- **PWA:** generated/precache asset manifest should be the single source of truth for service-worker assets, or at minimum be maintained next to it with a validation check.
+- **Hub shell:** global header, navigation, footer, responsive layout, theme tokens and accessibility primitives.
+- **Feature registry:** metadata only (title, description, icon, href, category, status, tags). No implementation code.
+- **Offerings ingestion:** CSV parsing, date normalization, validation, row grouping and source freshness/status.
+- **Offerings domain model:** event-level fields separated from location and action collections.
+- **Offerings UI:** filters, date ribbon/calendar/list views, event details and location links.
+- **Tool app:** owns feature-specific state, workflow, rendering and interactions.
+- **Photo core:** image decoding, canvas drawing, crop transforms, gesture handling and export. Share after parity tests.
+- **PWA:** explicit, verifiable offline resource list. Bump the cache version whenever routes/assets change.
 
-## Design principles
+## Event data contract
+
+The historical published CSV schema is documented in `docs/offerings-data-model.md`. Keep the live Sheet's existing column names stable until the current published headers are verified. Normalize records at ingestion into one event with one-or-more locations and actions.
+
+The normalized event should be able to represent:
+- stable ID, title, category and optional status;
+- start/end date, time, ongoing and coming-soon states;
+- language, note, short description, details and image/poster;
+- multiple venues, each with area/centre and optional map URL;
+- multiple actions such as register, join, offer seva, volunteer, know more, view moments and WhatsApp group;
+- source metadata distinguishing live, fallback and stale data.
+
+Volunteers should continue updating the Google Sheet rather than editing application code. Do not invent upcoming programme content during migration.
+
+## Design and engineering principles
 
 1. **Progressive enhancement:** meaningful links and content work without complex JavaScript.
-2. **Local-first privacy:** photo processing stays in browser memory; never add upload behavior by default.
-3. **Feature isolation:** a failure in one editor must not break the hub or the other editor.
-4. **Data-driven additions:** adding an offering or tool should usually mean adding one data entry, not editing several HTML files.
-5. **Shared core, independent tools:** share tested generic primitives; keep each tool's workflow distinct.
-6. **Small dependency surface:** vanilla JavaScript and native browser APIs remain the default.
-7. **Accessible interactions:** semantic controls, visible focus, keyboard paths, reduced motion, status announcements.
-8. **Performance:** lazy-load large artwork and HEIC conversion; avoid multi-megabyte base64 data in the initial page payload.
-9. **Static hosting:** every path must work from a GitHub Pages project subpath, not assume domain root.
-10. **No destructive migration:** preserve the current main branch and existing deploy until replacement parity is proven.
+2. **Local-first privacy:** user photos stay in browser memory; never upload by default.
+3. **Feature isolation:** a tool failure must not break the hub or offerings page.
+4. **Data-driven additions:** new tools and offerings should be metadata/data entries, not duplicated page markup.
+5. **Small dependency surface:** vanilla JavaScript and native browser APIs remain the default.
+6. **Accessible interactions:** semantic controls, visible focus, keyboard paths, status announcements and reduced-motion support.
+7. **Performance:** lazy-load large artwork and HEIC conversion; avoid multi-megabyte base64 payloads on the hub's first load.
+8. **Static hosting:** every internal URL must work beneath a GitHub Pages project path and after a repository rename.
+9. **Safe evolution:** preserve `main` until functional, visual and offline parity is checked.
 
-## Migration plan
+## Migration phases
 
-### Phase 0 — Inventory (this branch)
-- Capture current repository structure, feature behavior, asset references and deployment assumptions.
-- Document the target architecture and acceptance checklist.
-- Keep `main` untouched.
+### Phase 0 — Recovery and foundation (current branch)
+- Recover the removed offerings calendar from Git history.
+- Restore it at a dedicated route with a clean navigation wrapper.
+- Add the new community hub, searchable tools directory and structured tool registry.
+- Give the current photo editors their own routes without rewriting their core logic.
+- Keep the live `main` branch unchanged.
 
-### Phase 1 — Platform shell
-- Add design tokens, shared base styles, navigation and home/tools directory.
-- Add structured tool metadata.
-- Keep old root editor reachable through a compatibility link while new pages are validated.
+### Phase 1 — Offerings refactor
+- Extract the recovered calendar into readable modules.
+- Verify that the published Google Sheet is still accessible and check its current headers.
+- Preserve row grouping, multi-venue details, date/category/location/month filters, calendar behavior, upcoming/recent/Coming Soon sections, maps, registration and volunteer actions.
+- Add schema validation and fixtures for CSV/date edge cases before changing the design.
 
 ### Phase 2 — Extract Polaroid Studio
-- Move exact current functionality into the tool directory.
-- Extract image loader/HEIC, frame metadata, renderer, crop gesture controller, and exporter.
-- Preserve frame definitions and output behavior byte-for-byte where practical.
-- Compare visual and functional output against the current implementation.
+- Extract image loader/HEIC, frame metadata, renderer, crop gesture controller and exporter.
+- Preserve every current frame definition, per-photo state and output behavior.
+- Add visual regression fixtures for frames and printer margins.
 
 ### Phase 3 — Extract Photo Keepsake Studio
-- Move exact current functionality and assets.
-- Share generic image loading, gesture, canvas and export helpers only after behavior is tested.
-- Keep PNG metadata and orientation-specific print behavior.
+- Extract orientation, crop, canvas composition, PNG metadata and output actions.
+- Share generic image/gesture/export helpers only after side-by-side behavior is proven.
 
-### Phase 4 — Offerings and resources data
-- Inventory the actual existing offering/calendar source and preserve all current links/content.
-- Convert offerings into validated structured records.
-- Add filters, category views, location/language facets, and calendar/list modes.
+### Phase 4 — Extend the community platform
+- Add searchable resources, volunteer toolkit and campaign asset library.
+- Support English/Kannada/Hindi labels and locale-aware dates.
+- Consider published Sheet/CSV editing before introducing a backend.
 
 ### Phase 5 — Quality and release
-- Mobile and desktop checks; iOS Safari, Android Chrome, desktop Chrome/Safari.
-- Offline install and update tests, project-subpath tests, direct-file fallback tests if still supported.
-- Privacy check: no network requests for selected user photos.
-- Promote new shell only after parity. Keep rollback path.
+- Test iOS Safari, Android Chrome, desktop Chrome/Safari and common print flows.
+- Test offline install, update activation, project-subpath URLs and nested tool routes.
+- Verify that no selected-photo network requests occur.
+- Promote the new shell only after parity; retain a rollback path.
 
 ## Acceptance checklist
 
-- All existing pages and tools remain reachable.
-- All frame names and frame artwork are present and visually aligned.
-- Per-photo framing state remains independent in batch mode.
-- HEIC, rotation, zoom, gesture bounds and reset behave correctly.
-- Save, bulk save, download, share and print all work on supported browsers.
-- 4×6 output dimensions and 300-DPI metadata are retained where currently supported.
-- Existing printer-safe bottom allowance remains intact for the Polaroid workflow.
-- Photos never leave the device.
-- Offline first-load-after-install and subsequent update behavior work.
-- All links and assets resolve under the GitHub Pages repository path.
-- No existing content is silently dropped.
+- Volunteers can continue editing offerings in the published Google Sheet without redeploying.
+- A multi-venue event remains one grouped event with venue-specific map links.
+- Live/fallback status is visible; expired fallback data is not presented as current.
+- All historical filters, event sections, detail content and configured actions remain.
+- All Polaroid frames, individual crop state, rotation, HEIC, handwriting and batch export remain.
+- Keepsake orientation, crop, editable text, logo/QR, 300-DPI PNG metadata, share and print remain.
+- User photos never leave the device.
+- Offline and PWA update flows work from every route.
+- Every URL and asset works beneath the GitHub Pages repository path.
+- No content or feature is silently dropped.
 
 ## Future feature candidates
 
-- Offerings calendar with list/month view, filters and shareable event URLs.
-- Event detail pages with location maps, language, registration, volunteer roles, and contact links.
-- Volunteer toolkit: message builder, poster copy helper, event checklist, venue checklist, QR generator.
-- Campaign asset library with tags and downloadable originals.
-- Simple event/attendance reporting backed by a separately chosen data source.
-- Admin-friendly data editing (start with JSON/CSV or Google Sheets publishing; avoid backend until needed).
+- Volunteer message builder, poster-copy helper and event/venue checklists.
+- Campaign asset library with tags, originals and usage guidance.
+- QR/link utility and shareable event pages.
+- Simple attendance/impact dashboard backed by an agreed data source.
 - Search across offerings, resources and tools.
-- Multilingual UI/content (English/Kannada/Hindi) with locale-aware formatting.
-- Installable hub and per-tool offline availability.
+- Multilingual interface and content.
+- Optional admin workflow for Sheets-backed content; backend only if a real need emerges.
