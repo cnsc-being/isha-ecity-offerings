@@ -5,10 +5,12 @@ A mobile-first community website for Isha offerings across Electronic City and n
 ## Public experience
 
 - Upcoming offerings with a rolling date strip
-- Search, category and center filters
+- Search, category, center and event-reach filters
+- Separate views for the ECity sector, Bengaluru, ashrams, online and Isha-wide events
 - Event cards with posters, time, venues and registration actions
-- Event detail view with multiple venue map/registration links
+- Shareable event detail links, audience guidance and participation mode
 - Past moments gallery, automatically populated from completed events with photos
+- Last-known calendar cache for temporary spreadsheet/network outages
 - Responsive layout for phones, tablets and desktop
 - Installable/offline app shell through a service worker
 
@@ -30,7 +32,7 @@ Existing columns:
 
 Add these columns after \`map_link\`:
 
-\`status, poster_url, photo_urls, featured\`
+\`status, poster_url, photo_urls, featured, scope, mode, audience\`
 
 Older rows continue to work: blank \`status\` is treated as published; blank poster/gallery fields simply show the designed fallback card.
 
@@ -40,6 +42,9 @@ Older rows continue to work: blank \`status\` is treated as published; blank pos
 - \`poster_url\`: one publicly viewable image URL.
 - \`photo_urls\`: multiple publicly viewable image URLs separated by \`|\`.
 - \`featured\`: \`yes\` or \`no\`.
+- \`scope\`: \`local\`, \`bengaluru\`, \`ashram\`, \`online\`, or \`global\`. Blank legacy values default to local; common venue/location names are used to infer wider scopes.
+- \`mode\`: \`in-person\`, \`online\`, or \`hybrid\`.
+- \`audience\`: short guidance such as \`Open to all\`, \`Initiated meditators\`, or \`Volunteers\`.
 - \`ongoing\`: \`yes\` or \`no\`.
 - Multiple venue rows share one \`event_id\`; each row defines one venue and its links.
 

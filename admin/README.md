@@ -7,14 +7,14 @@ The publishing workspace is a browser-based event composer. It does not write di
 1. Open the private event Google Sheet as an editor.
 2. Keep the existing columns in their current order:
    \`event_id, title, category, date, end_date, time, language, note, description, ongoing, venue_name, area, center, register_link, map_link\`
-3. Add these four columns after \`map_link\`: \`status, poster_url, photo_urls, featured\`.
+3. Add these columns after \`map_link\`: \`status, poster_url, photo_urls, featured, scope, mode, audience\`.
 4. In \`assets/js/config.js\`, set \`sheetEditorUrl\` to the private Google Sheets editor URL. Do not use the published CSV URL here.
 5. Keep the published CSV link in \`eventsCsvUrl\` unchanged unless the sheet's published tab changes.
 
 ## Publishing an event
 
 1. Open \`/admin/\` on the site.
-2. Fill the event title, category, dates, time, language and description.
+2. Fill the event title, category, event reach, participation mode, audience, dates, time, language and description.
 3. Add one or more venues. Use one venue per row; the composer repeats the event details and keeps a shared event ID.
 4. Add a public poster image URL. For Google Drive, upload the file, set General access to **Anyone with the link – Viewer**, then paste its share link. Drive file links are converted to thumbnail URLs.
 5. Add past-event photos in the gallery field, one image URL per line. Add these after the program has happened; completed events with photos are automatically included in the Past moments section.
@@ -34,10 +34,19 @@ The sheet remains the source of truth. Edit a row in the private sheet to update
 
 ## Drafts and privacy
 
-Drafts saved in the admin workspace are held in that browser's local storage and do not sync between devices. They are not published until their rows are pasted into the private sheet. The admin page is a convenience tool, not an access-control boundary: anyone can open it, but the Google Sheet must remain private to trusted editors.
+Drafts saved in the admin workspace are held in that browser's local storage and do not sync between devices. They are not published until their rows are pasted into the private sheet. The admin page is a convenience tool, not an access-control boundary: anyone can open it. It does not write directly to the Sheet; anyone can generate rows in their browser, but only trusted Sheet editors can publish. Keep the Google Sheet private. For direct publishing, add a secured server-side or Google Apps Script publishing endpoint with editor authentication; never place a Google or GitHub secret in browser JavaScript.
 
 ## Event status
 
 - \`published\`: public event (default if the field is blank).
 - \`draft\`, \`hidden\`, \`private\`, \`unpublished\`: excluded from public pages.
 - An event moves to Past moments after its end date (or event date) has passed and it has at least one gallery photo or poster.
+
+
+## Event classification fields
+
+- `scope`: `local`, `bengaluru`, `ashram`, `online`, or `global`. This controls the public reach filters. Blank values on older rows are inferred from familiar center and venue names, then default to local.
+- `mode`: `in-person`, `online`, or `hybrid`.
+- `audience`: brief participation guidance, for example `Open to all`, `Initiated meditators`, or `Volunteers`.
+
+For online-only events, set the participation mode to **Online**. A physical venue name is then optional; the composer will generate an `Online` row when no venue is entered.
