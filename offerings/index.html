@@ -23,5 +23,10 @@
   <main class="calendar-shell">
     <iframe src="calendar-app.html" title="Electronic City offerings calendar" loading="eager"></iframe>
   </main>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("../sw.js").catch((error) => console.warn("Offline support unavailable.", error));
+    }
+  </script>
 </body>
 </html>
