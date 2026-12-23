@@ -1,12 +1,12 @@
 {
-  "name": "Miracle of Mind · Polaroid Maker",
-  "short_name": "MoM Polaroid",
-  "description": "Turn your photos into 4 x 6 inch Miracle of Mind Polaroids, ready to print.",
+  "name": "Isha Electronic City Community Hub",
+  "short_name": "Isha EC",
+  "description": "Community offerings and practical tools for Electronic City, Bengaluru.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fbf8f7",
-  "theme_color": "#EC1C2D",
+  "background_color": "#f8f5ef",
+  "theme_color": "#f8f5ef",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }

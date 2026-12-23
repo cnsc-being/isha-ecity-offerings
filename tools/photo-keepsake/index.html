@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><base href="../../photo-keepsake/">
+  <meta name="theme-color" content="#171417">
+  <meta name="description" content="Create a 4×6-inch Miracle of Mind photo keepsake.">
+  <title>Miracle of Mind — Photo Keepsake Maker</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #171417;
+      --panel: #221e22;
+      --panel-border: #393238;
+      --text: #fbf8f7;
+      --muted: #b9afb5;
+      --red: #ed1c24;
+      --red-dark: #c9151c;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(130,61,73,.25), transparent 44%),
+        linear-gradient(145deg, #1c181c, #111013 70%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .app { width: min(1180px, 100%); margin: 0 auto; padding: 30px 22px 42px; }
+    .topbar { display:flex; align-items:center; gap:13px; margin-bottom:25px; }
+    .brand-mark {
+      width:42px; height:42px; border-radius:12px; overflow:hidden;
+      background:#ed1c24; flex:0 0 auto; box-shadow:0 5px 18px #ed1c2438;
+    }
+    .brand-mark img { width:100%; height:100%; object-fit:cover; display:block; }
+    .brand-copy { min-width:0; }
+    .eyebrow { color:#ff777c; font-size:10px; letter-spacing:.19em; font-weight:850; text-transform:uppercase; }
+    h1 { margin:3px 0 0; font-size:clamp(23px,3vw,33px); line-height:1.08; letter-spacing:-.045em; }
+    .intro { color:var(--muted); margin:8px 0 0; font-size:13px; line-height:1.5; }
+    .layout { display:grid; grid-template-columns:minmax(275px,350px) minmax(0,1fr); gap:25px; align-items:start; }
+    .panel {
+      background:rgba(34,30,34,.94); border:1px solid var(--panel-border);
+      border-radius:var(--radius); padding:19px; box-shadow:0 18px 55px #0004;
+    }
+    .section-title { margin:0 0 16px; font-size:14px; font-weight:800; }
+    .field { margin:0 0 17px; }
+    .field-label { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    label { color:#f0e9ed; font-size:12px; font-weight:750; }
+    .micro { color:#92878e; font-size:10px; }
+    input[type="text"], select {
+      width:100%; min-height:43px; border:1px solid #4a4148; border-radius:10px;
+      background:#151216; color:#fff; padding:10px 12px; font:inherit; font-size:13px;
+      outline:none; appearance:none;
+    }
+    input[type="text"]:focus, select:focus { border-color:#fa5960; box-shadow:0 0 0 3px #ed1c2424; }
+    input[type="file"] {
+      display:block; width:100%; min-height:45px; padding:8px; border:1px dashed #685b63;
+      border-radius:11px; background:#171317; color:#d2c8ce; font-size:11px;
+    }
+    input[type="file"]::file-selector-button {
+      border:0; border-radius:8px; background:var(--red); color:#fff; padding:9px 11px;
+      margin-right:9px; font-size:11px; font-weight:800; cursor:pointer;
+    }
+    .segmented { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+    .segment {
+      min-height:43px; border:1px solid #51464e; border-radius:10px; background:#171317;
+      color:#c9bec5; font:inherit; font-size:12px; font-weight:750; cursor:pointer;
+      display:flex; align-items:center; justify-content:center; gap:8px;
+    }
+    .segment[aria-pressed="true"] {
+      border-color:#ff545c; background:#461e25; color:#fff;
+      box-shadow:inset 0 0 0 1px #ed1c2455;
+    }
+    .orientation-icon { display:inline-block; border:1.5px solid currentColor; border-radius:2px; }
+    .orientation-icon.portrait { width:11px; height:17px; }
+    .orientation-icon.landscape { width:17px; height:11px; }
+    .preset {
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      background:#171317; border:1px solid #40373e; border-radius:10px; padding:11px 12px;
+    }
+    .preset strong { display:block; font-size:13px; }
+    .preset span { color:var(--muted); font-size:11px; }
+    .dpi-pill { color:#ffb7ba !important; background:#4b2027; border:1px solid #743039; border-radius:20px; padding:5px 8px; white-space:nowrap; font-size:10px !important; font-weight:800; }
+    .hint { color:#958b92; font-size:10px; line-height:1.55; margin:7px 1px 0; }
+    .divider { border:0; border-top:1px solid #3a3238; margin:18px 0; }
+    .actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:20px; }
+    .action {
+      min-height:46px; border:0; border-radius:11px; padding:11px 13px; cursor:pointer;
+      font:inherit; font-size:12px; font-weight:850; transition:transform .12s,filter .12s;
+    }
+    .action:active { transform:scale(.98); }
+    .action:disabled { opacity:.45; cursor:not-allowed; }
+    .primary { background:var(--red); color:white; box-shadow:0 7px 18px #ed1c2435; }
+    .primary:hover { background:#ff3038; }
+    .secondary { background:#393139; color:#fff; border:1px solid #51464e; }
+    .wide { grid-column:1/-1; }
+    .privacy { margin:14px 0 0; color:#82777e; font-size:10px; line-height:1.5; }
+    .preview-column { min-width:0; }
+    .preview-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:2px 2px 10px; color:#c9bec5; font-size:11px; font-weight:800; letter-spacing:.08em; }
+    .preview-size { color:#ffb8bb; font-size:10px; letter-spacing:0; font-weight:750; text-align:right; }
+    .preview-shell {
+      border:1px solid #3b3339; border-radius:16px; padding:12px; background:#0d0b0e;
+      box-shadow:0 18px 55px #0007;
+    }
+    .canvas-stage { width:100%; display:grid; place-items:center; min-height:300px; }
+    canvas {
+      display:block; width:auto; height:auto; max-width:100%; max-height:76vh;
+      object-fit:contain; background:#28232a; border-radius:4px; box-shadow:0 5px 20px #0007;
+      touch-action:none; cursor:grab;
+    }
+    canvas.dragging { cursor:grabbing; }
+    .empty {
+      width:100%; min-height:360px; display:grid; place-items:center; padding:30px;
+      text-align:center; color:#a89da5;
+    }
+    .empty-icon {
+      display:grid; place-items:center; width:58px; height:58px; margin:0 auto 14px;
+      border:1px dashed #796c74; border-radius:17px; color:#ff6a70; font-size:27px;
+    }
+    .empty strong { display:block; color:#fff; font-size:16px; margin-bottom:7px; }
+    .empty span { font-size:12px; line-height:1.5; }
+    .print-note { color:#90858d; font-size:10px; line-height:1.55; margin:12px 3px 0; }
+    .gesture-note { color:#b9afb5; font-size:11px; line-height:1.5; margin:10px 3px 0; text-align:center; }
+    .toast {
+      position:fixed; z-index:10; left:50%; bottom:calc(18px + env(safe-area-inset-bottom));
+      transform:translate(-50%, 20px); opacity:0; pointer-events:none;
+      background:#f8f3f5; color:#241b20; border-radius:30px; padding:11px 16px;
+      font-size:12px; font-weight:800; box-shadow:0 7px 28px #0007;
+      transition:opacity .2s,transform .2s; max-width:calc(100vw - 28px); text-align:center;
+    }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    @media (max-width:760px) {
+      .app { padding:18px 13px calc(28px + env(safe-area-inset-bottom)); }
+      .topbar { margin-bottom:19px; }
+      .layout { grid-template-columns:1fr; gap:17px; }
+      .panel { padding:16px; }
+      .preview-column { order:1; }
+      .controls { order:2; }
+      .preview-shell { padding:7px; border-radius:13px; }
+      .canvas-stage { min-height:190px; }
+      canvas { max-height:56vh; }
+      .empty { min-height:235px; }
+      .actions { position:sticky; bottom:8px; z-index:3; padding:9px; margin:16px -7px -7px; background:#221e22ef; backdrop-filter:blur(12px); border:1px solid #494048; border-radius:14px; }
+      .action { min-height:48px; }
+    }
+    @media (max-width:360px) {
+      .app { padding-left:10px; padding-right:10px; }
+      .panel { padding:13px; }
+      .preview-size { max-width:120px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-mark"><img src="assets/miracle-of-mind-logo.webp" alt="Miracle of Mind logo"></div>
+      <div class="brand-copy">
+        <div class="eyebrow">Miracle of Mind · Photo creator</div>
+        <h1>Your Miracle Moment</h1>
+      </div>
+    </header>
+    <p class="intro">Turn any photo into a 4×6-inch keepsake. Choose the orientation, personalise the message, then print or share it.</p>
+
+    <main class="layout">
+      <section class="preview-column" aria-label="Live preview">
+        <div class="preview-heading">
+          <span>LIVE PREVIEW</span>
+          <span class="preview-size" id="previewSize">4 × 6 in · Portrait · 1200 × 1800 px</span>
+        </div>
+        <div class="preview-shell">
+          <div class="canvas-stage">
+            <div class="empty" id="emptyState">
+              <div>
+                <div class="empty-icon">＋</div>
+                <strong>Your photo goes here</strong>
+                <span>Choose a picture below to see your 4×6 design.</span>
+              </div>
+            </div>
+            <canvas id="artwork" hidden aria-label="Your generated Miracle of Mind photo"></canvas>
+          </div>
+        </div>
+        <p class="gesture-note" id="gestureNote" hidden>Drag to position your photo, pinch or scroll to zoom, double-tap to reset.</p>
+        <p class="print-note">Print tip: choose 4×6-inch / 10×15-cm photo paper and select “Actual size” or “Borderless” (if supported). The PNG is exported at 1200 × 1800 or 1800 × 1200 pixels with 300-DPI metadata.</p>
+      </section>
+
+      <section class="panel controls" aria-label="Photo and design settings">
+        <h2 class="section-title">Create your keepsake</h2>
+
+        <div class="field">
+          <div class="field-label"><label for="photoInput">1. Choose your photo</label><span class="micro">JPG · PNG · WEBP</span></div>
+          <input id="photoInput" type="file" accept="image/*">
+          <p class="hint">Use a clear portrait or group photo. Your picture stays on your device; it is not uploaded.</p>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><label>2. 4×6-inch orientation</label><span class="micro">300 DPI</span></div>
+          <div class="segmented" role="group" aria-label="Print orientation">
+            <button class="segment" type="button" id="portraitBtn" aria-pressed="true">
+              <i class="orientation-icon portrait"></i> Portrait
+            </button>
+            <button class="segment" type="button" id="landscapeBtn" aria-pressed="false">
+              <i class="orientation-icon landscape"></i> Landscape
+            </button>
+          </div>
+          <p class="hint">Both orientations are exactly 4×6 inches. The photo is cropped to fill the selected shape.</p>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><label for="headline">3. Main message</label><span class="micro">Editable</span></div>
+          <input id="headline" type="text" value="I tried Miracle of Mind!" maxlength="70">
+        </div>
+        <div class="field">
+          <div class="field-label"><label for="subline">Date / occasion</label><span class="micro">Editable</span></div>
+          <input id="subline" type="text" value="Dec 21  •  World Meditation Day" maxlength="80">
+        </div>
+
+        <div class="field">
+          <div class="field-label"><label>4. Print size</label></div>
+          <div class="preset">
+            <div><strong>4 × 6 inches</strong><span id="pixelSize">1200 × 1800 pixels</span></div>
+            <span class="dpi-pill">300 DPI</span>
+          </div>
+        </div>
+
+        <hr class="divider">
+        <div class="actions">
+          <button class="action primary" id="downloadBtn" type="button" disabled>↓ Download PNG</button>
+          <button class="action secondary" id="shareBtn" type="button" disabled>↗ Share</button>
+          <button class="action secondary wide" id="printBtn" type="button" disabled>▣ Print 4×6</button>
+        </div>
+        <p class="privacy">No account or upload needed. Everything is rendered locally in your browser. On phones, use Share to send the image to WhatsApp or another app.</p>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets-data.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const DPI = 300;
+  const SIZE = {
+    portrait: { width: 1200, height: 1800, label: 'Portrait' },
+    landscape: { width: 1800, height: 1200, label: 'Landscape' }
+  };
+
+  const canvas = document.getElementById('artwork');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const photoInput = document.getElementById('photoInput');
+  const headlineInput = document.getElementById('headline');
+  const sublineInput = document.getElementById('subline');
+  const emptyState = document.getElementById('emptyState');
+  const portraitBtn = document.getElementById('portraitBtn');
+  const landscapeBtn = document.getElementById('landscapeBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const printBtn = document.getElementById('printBtn');
+  const previewSize = document.getElementById('previewSize');
+  const pixelSize = document.getElementById('pixelSize');
+  const toastEl = document.getElementById('toast');
+  const gestureNote = document.getElementById('gestureNote');
+
+  const logo = new Image();
+  const qr = new Image();
+  // When opened straight from Finder, browsers taint a canvas that draws sibling file:// images.
+  // Use the bundled data copies only in that case, so Download and Share keep working offline.
+  const localAssets = window.MOM_KEEPSAKE_ASSETS;
+  logo.src = location.protocol === 'file:' && localAssets ? localAssets.logo : 'assets/miracle-of-mind-logo.webp';
+  qr.src = location.protocol === 'file:' && localAssets ? localAssets.qr : 'assets/miracle-of-mind-qr.webp';
+
+  let photo = null;
+  let orientation = 'portrait';
+  let currentObjectUrl = null;
+  let toastTimer = null;
+  let photoView = { scale: 1, x: .5, y: .5 };
+  const pointers = new Map();
+  let lastGesture = null;
+  let lastTap = 0;
+
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+  }
+
+  function roundRect(c, x, y, w, h, radius) {
+    c.beginPath();
+    c.moveTo(x + radius, y);
+    c.arcTo(x + w, y, x + w, y + h, radius);
+    c.arcTo(x + w, y + h, x, y + h, radius);
+    c.arcTo(x, y + h, x, y, radius);
+    c.arcTo(x, y, x + w, y, radius);
+    c.closePath();
+  }
+
+  function clampPhotoView() {
+    photoView.scale = Math.max(1, Math.min(6, photoView.scale));
+    const baseScale = Math.max(canvas.width / photo.naturalWidth, canvas.height / photo.naturalHeight);
+    const sourceW = canvas.width / (baseScale * photoView.scale);
+    const sourceH = canvas.height / (baseScale * photoView.scale);
+    const halfW = sourceW / photo.naturalWidth / 2;
+    const halfH = sourceH / photo.naturalHeight / 2;
+    photoView.x = Math.max(halfW, Math.min(1 - halfW, photoView.x));
+    photoView.y = Math.max(halfH, Math.min(1 - halfH, photoView.y));
+  }
+
+  function drawCover(img, x, y, w, h) {
+    const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight) * photoView.scale;
+    const sourceW = w / scale;
+    const sourceH = h / scale;
+    const sourceX = img.naturalWidth * photoView.x - sourceW / 2;
+    const sourceY = img.naturalHeight * photoView.y - sourceH / 2;
+    ctx.drawImage(img, sourceX, sourceY, sourceW, sourceH, x, y, w, h);
+  }
+
+  function fitFont(text, maxWidth, maxSize, minSize, family, weight) {
+    let size = maxSize;
+    while (size > minSize) {
+      ctx.font = `${weight} ${size}px ${family}`;
+      if (ctx.measureText(text).width <= maxWidth) break;
+      size -= 2;
+    }
+    return size;
+  }
+
+  function drawArtwork() {
+    if (!photo || !logo.complete || !qr.complete) return;
+
+    const { width: W, height: H, label } = SIZE[orientation];
+    canvas.width = W;
+    canvas.height = H;
+    clampPhotoView();
+    ctx.clearRect(0, 0, W, H);
+
+    // Full-bleed photo: no outer frame or border.
+    drawCover(photo, 0, 0, W, H);
+
+    // A soft dark fade behind the signature strip keeps the photo visible.
+    const bandH = orientation === 'portrait' ? 335 : 292;
+    const bandY = H - bandH;
+    const fade = ctx.createLinearGradient(0, bandY - 120, 0, H);
+    fade.addColorStop(0, 'rgba(10,8,10,0)');
+    fade.addColorStop(0.28, 'rgba(10,8,10,0.72)');
+    fade.addColorStop(1, 'rgba(10,8,10,0.96)');
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, bandY - 120, W, bandH + 120);
+
+    const pad = orientation === 'portrait' ? 42 : 54;
+    const logoSize = orientation === 'portrait' ? 226 : 210;
+    const qrSize = orientation === 'portrait' ? 220 : 206;
+    const logoX = pad;
+    const logoY = bandY + Math.round((bandH - logoSize) / 2);
+    const qrX = W - pad - qrSize;
+    const qrY = bandY + Math.round((bandH - qrSize) / 2);
+
+    ctx.save();
+    roundRect(ctx, logoX, logoY, logoSize, logoSize, 16);
+    ctx.clip();
+    ctx.drawImage(logo, logoX, logoY, logoSize, logoSize);
+    ctx.restore();
+
+    // White QR tile for reliable contrast and scanability.
+    ctx.save();
+    roundRect(ctx, qrX, qrY, qrSize, qrSize, 8);
+    ctx.clip();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(qrX, qrY, qrSize, qrSize);
+    const qrInset = Math.round(qrSize * 0.045);
+    ctx.drawImage(qr, qrX + qrInset, qrY + qrInset, qrSize - 2 * qrInset, qrSize - 2 * qrInset);
+    ctx.restore();
+
+    const dividerX = logoX + logoSize + (orientation === 'portrait' ? 30 : 38);
+    const textX = dividerX + (orientation === 'portrait' ? 28 : 34);
+    const textRight = qrX - (orientation === 'portrait' ? 28 : 35);
+    const textW = Math.max(100, textRight - textX);
+
+    ctx.fillStyle = 'rgba(255,255,255,.82)';
+    ctx.fillRect(dividerX, bandY + bandH * 0.19, 3, bandH * 0.62);
+
+    const headline = (headlineInput.value || 'I tried Miracle of Mind!').trim();
+    const subline = (sublineInput.value || '').trim();
+
+    const headMax = orientation === 'portrait' ? 64 : 68;
+    const headMin = 27;
+    const headSize = fitFont(headline, textW, headMax, headMin, '"Segoe Script", "Brush Script MT", cursive', 600);
+    ctx.font = `600 ${headSize}px "Segoe Script", "Brush Script MT", cursive`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff';
+    ctx.shadowColor = 'rgba(0,0,0,.3)';
+    ctx.shadowBlur = 5;
+    ctx.fillText(headline, textX, bandY + bandH * 0.39, textW);
+    const headlineWidth = Math.min(ctx.measureText(headline).width, textW);
+    ctx.shadowBlur = 0;
+
+    // Short hand-drawn red accent under the headline.
+    ctx.beginPath();
+    ctx.moveTo(textX + Math.min(120, headlineWidth * 0.12), bandY + bandH * 0.57);
+    ctx.quadraticCurveTo(
+      textX + Math.max(125, headlineWidth * 0.52),
+      bandY + bandH * 0.61,
+      textX + Math.max(150, headlineWidth * 0.86),
+      bandY + bandH * 0.565
+    );
+    ctx.strokeStyle = '#ed1c24';
+    ctx.lineWidth = orientation === 'portrait' ? 8 : 7;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    const subMax = orientation === 'portrait' ? 34 : 36;
+    const subSize = fitFont(subline, textW, subMax, 17, 'Arial, Helvetica, sans-serif', 650);
+    ctx.font = `650 ${subSize}px Arial, Helvetica, sans-serif`;
+    ctx.fillStyle = '#f5f0f2';
+    ctx.fillText(subline, textX, bandY + bandH * 0.77, textW);
+
+    canvas.hidden = false;
+    emptyState.hidden = true;
+    downloadBtn.disabled = false;
+    shareBtn.disabled = false;
+    printBtn.disabled = false;
+    gestureNote.hidden = false;
+
+    previewSize.textContent = `4 × 6 in · ${label} · ${W} × ${H} px`;
+    pixelSize.textContent = `${W} × ${H} pixels`;
+  }
+
+  function setOrientation(value) {
+    orientation = value;
+    portraitBtn.setAttribute('aria-pressed', String(value === 'portrait'));
+    landscapeBtn.setAttribute('aria-pressed', String(value === 'landscape'));
+    if (photo) drawArtwork();
+    else {
+      const s = SIZE[value];
+      previewSize.textContent = `4 × 6 in · ${s.label} · ${s.width} × ${s.height} px`;
+      pixelSize.textContent = `${s.width} × ${s.height} pixels`;
+    }
+  }
+
+  async function getPhotoFile(file) {
+    if (!file || !file.type.startsWith('image/')) throw new Error('Please choose an image file.');
+    if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+    currentObjectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = currentObjectUrl;
+    await img.decode();
+    return img;
+  }
+
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) {
+      crc ^= bytes[i];
+      for (let j = 0; j < 8; j++) {
+        crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+      }
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function u32(value) {
+    return new Uint8Array([(value >>> 24) & 255, (value >>> 16) & 255, (value >>> 8) & 255, value & 255]);
+  }
+
+  async function make300DpiPng() {
+    const rawBlob = await new Promise((resolve, reject) => {
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not export image.')), 'image/png');
+    });
+    const bytes = new Uint8Array(await rawBlob.arrayBuffer());
+
+    // Insert PNG pHYs metadata: 300 pixels per inch = 11,811 pixels per metre.
+    const ppm = Math.round(DPI / 0.0254);
+    const data = new Uint8Array(9);
+    data.set(u32(ppm), 0);
+    data.set(u32(ppm), 4);
+    data[8] = 1; // unit = metre
+
+    const type = new TextEncoder().encode('pHYs');
+    const crcInput = new Uint8Array(type.length + data.length);
+    crcInput.set(type, 0);
+    crcInput.set(data, type.length);
+    const chunk = new Uint8Array(4 + 4 + data.length + 4);
+    chunk.set(u32(data.length), 0);
+    chunk.set(type, 4);
+    chunk.set(data, 8);
+    chunk.set(u32(crc32(crcInput)), 17);
+
+    // PNG signature is 8 bytes; IHDR chunk is 25 bytes incl. length and CRC.
+    const output = new Uint8Array(bytes.length + chunk.length);
+    output.set(bytes.subarray(0, 33), 0);
+    output.set(chunk, 33);
+    output.set(bytes.subarray(33), 33 + chunk.length);
+    return new Blob([output], { type: 'image/png' });
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  photoInput.addEventListener('change', async (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    try {
+      photo = await getPhotoFile(file);
+      photoView = { scale: 1, x: .5, y: .5 };
+      drawArtwork();
+      toast('Photo loaded. Your 4×6 keepsake is ready.');
+    } catch (error) {
+      photo = null;
+      toast(error.message || 'Could not open that image. Try a JPG or PNG.');
+    }
+  });
+
+  [headlineInput, sublineInput].forEach(input => input.addEventListener('input', drawArtwork));
+  portraitBtn.addEventListener('click', () => setOrientation('portrait'));
+  landscapeBtn.addEventListener('click', () => setOrientation('landscape'));
+
+  function canvasPoint(event) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (event.clientX - rect.left) * canvas.width / rect.width,
+      y: (event.clientY - rect.top) * canvas.height / rect.height
+    };
+  }
+
+  function gestureState() {
+    const points = [...pointers.values()];
+    if (points.length === 1) return { x: points[0].x, y: points[0].y, distance: 0 };
+    return {
+      x: (points[0].x + points[1].x) / 2,
+      y: (points[0].y + points[1].y) / 2,
+      distance: Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y)
+    };
+  }
+
+  function updateViewFromGesture(next) {
+    if (!lastGesture || !photo) return;
+    if (pointers.size > 1 && lastGesture.distance) {
+      photoView.scale *= next.distance / lastGesture.distance;
+    }
+    const baseScale = Math.max(canvas.width / photo.naturalWidth, canvas.height / photo.naturalHeight);
+    const imageScale = baseScale * photoView.scale;
+    photoView.x -= (next.x - lastGesture.x) / imageScale / photo.naturalWidth;
+    photoView.y -= (next.y - lastGesture.y) / imageScale / photo.naturalHeight;
+    clampPhotoView();
+    drawArtwork();
+  }
+
+  canvas.addEventListener('pointerdown', event => {
+    if (!photo) return;
+    canvas.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, canvasPoint(event));
+    lastGesture = gestureState();
+    canvas.classList.add('dragging');
+    if (pointers.size === 1) {
+      const now = Date.now();
+      if (now - lastTap < 300) {
+        photoView = { scale: 1, x: .5, y: .5 };
+        drawArtwork();
+        lastTap = 0;
+      } else lastTap = now;
+    }
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, canvasPoint(event));
+    const next = gestureState();
+    updateViewFromGesture(next);
+    lastGesture = next;
+  });
+  const endPointer = event => {
+    pointers.delete(event.pointerId);
+    lastGesture = pointers.size ? gestureState() : null;
+    if (!pointers.size) canvas.classList.remove('dragging');
+  };
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', event => {
+    if (!photo) return;
+    event.preventDefault();
+    const point = canvasPoint(event);
+    const oldScale = photoView.scale;
+    photoView.scale *= Math.exp(-event.deltaY * (event.ctrlKey ? .01 : .0015));
+    clampPhotoView();
+    const baseScale = Math.max(canvas.width / photo.naturalWidth, canvas.height / photo.naturalHeight);
+    const oldImageScale = baseScale * oldScale;
+    const newImageScale = baseScale * photoView.scale;
+    photoView.x += (point.x - canvas.width / 2) * (1 / oldImageScale - 1 / newImageScale) / photo.naturalWidth;
+    photoView.y += (point.y - canvas.height / 2) * (1 / oldImageScale - 1 / newImageScale) / photo.naturalHeight;
+    clampPhotoView();
+    drawArtwork();
+  }, { passive: false });
+
+  downloadBtn.addEventListener('click', async () => {
+    if (!photo) return;
+    try {
+      const blob = await make300DpiPng();
+      downloadBlob(blob, `miracle-of-mind-4x6-${orientation}.png`);
+      toast('PNG saved at 300 DPI.');
+    } catch (error) { toast(error.message || 'Download failed.'); }
+  });
+
+  shareBtn.addEventListener('click', async () => {
+    if (!photo) return;
+    try {
+      const blob = await make300DpiPng();
+      const file = new File([blob], `miracle-of-mind-4x6-${orientation}.png`, { type: 'image/png' });
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        await navigator.share({ files: [file], title: 'My Miracle of Mind moment', text: 'I tried Miracle of Mind!' });
+      } else {
+        downloadBlob(blob, file.name);
+        toast('Direct sharing is not supported here. The PNG has been downloaded.');
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') toast('Sharing was unavailable. Use Download PNG instead.');
+    }
+  });
+
+  printBtn.addEventListener('click', () => {
+    if (!photo) return;
+    // Open synchronously from the button gesture so popup blockers do not block printing.
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      toast('Allow pop-ups to open the print layout, or download the PNG.');
+      return;
+    }
+    const dataUrl = canvas.toDataURL('image/png');
+    const pageSize = orientation === 'portrait' ? '4in 6in' : '6in 4in';
+    printWindow.document.open();
+    printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Print 4×6 Miracle of Mind</title>
+      <style>
+        @page { size: ${pageSize}; margin: 0; }
+        html, body { margin:0; padding:0; width:100%; height:100%; background:#fff; }
+        img { display:block; width:100%; height:100%; object-fit:fill; }
+        @media screen { body { display:grid; place-items:center; min-height:100vh; background:#333; } img { width:min(100vw, 66.6667vh); height:auto; box-shadow:0 5px 24px #0008; } }
+      </style></head><body><img src="${dataUrl}" alt="Miracle of Mind 4×6 print">  <script>
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("../../sw.js").catch((error) => console.warn("Offline support unavailable.", error));
+    }
+  </script>
+</body></html>`);
+    printWindow.document.close();
+    printWindow.onload = () => {
+      printWindow.focus();
+      printWindow.print();
+    };
+  });
+
+  Promise.all([
+    new Promise((resolve, reject) => { logo.onload = resolve; logo.onerror = reject; }),
+    new Promise((resolve, reject) => { qr.onload = resolve; qr.onerror = reject; })
+  ]).then(() => {
+    // Assets are ready; the user can upload a photo.
+  }).catch(() => toast('The logo or QR asset could not be loaded. Check the assets folder.'));
+
+  window.addEventListener('beforeunload', () => {
+    if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+  });
+})();
+</script>
+</body>
+</html>

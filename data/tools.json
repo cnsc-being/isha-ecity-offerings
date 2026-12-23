@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "tools": [
+    {
+      "id": "polaroid-studio",
+      "title": "Polaroid Studio",
+      "category": "Photo creation",
+      "description": "Turn one or many photos into 4 × 6 Miracle of Mind Polaroids. Choose a frame, position each photo and save, share or print.",
+      "href": "tools/polaroid-studio/",
+      "symbol": "▧",
+      "status": "available",
+      "featured": true,
+      "tags": [
+        "Multi-photo",
+        "Frames",
+        "HEIC",
+        "Print"
+      ]
+    },
+    {
+      "id": "photo-keepsake",
+      "title": "Photo Keepsake Studio",
+      "category": "Photo creation",
+      "description": "Create a portrait or landscape keepsake with your own photo, message, Miracle of Mind logo and QR code.",
+      "href": "tools/photo-keepsake/",
+      "symbol": "✧",
+      "status": "available",
+      "featured": true,
+      "tags": [
+        "Portrait & landscape",
+        "300 DPI",
+        "Share",
+        "Print"
+      ]
+    }
+  ]
+}
