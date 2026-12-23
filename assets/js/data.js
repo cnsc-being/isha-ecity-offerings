@@ -1,0 +1,144 @@
+export const SHEET_COLUMNS = [
+  "event_id", "title", "category", "date", "end_date", "time", "language",
+  "note", "description", "ongoing", "venue_name", "area", "center",
+  "register_link", "map_link", "status", "poster_url", "photo_urls", "featured"
+];
+
+export function parseCsv(text) {
+  const rows = [];
+  let row = [], field = "", quoted = false;
+  const input = String(text || "").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  for (let i = 0; i < input.length; i++) {
+    const char = input[i];
+    if (quoted) {
+      if (char === '"') {
+        if (input[i + 1] === '"') { field += '"'; i++; }
+        else quoted = false;
+      } else field += char;
+    } else if (char === '"') quoted = true;
+    else if (char === ",") { row.push(field); field = ""; }
+    else if (char === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+    else field += char;
+  }
+  if (field.length || row.length) { row.push(field); rows.push(row); }
+  if (!rows.length) return [];
+  const headers = rows[0].map(keyName);
+  return rows.slice(1).filter(values => values.some(value => String(value || "").trim())).map(values => {
+    const record = {};
+    headers.forEach((header, index) => { record[header] = String(values[index] || "").trim(); });
+    return record;
+  });
+}
+
+export function keyName(value) {
+  return String(value || "").trim().toLowerCase().replace(/[\s-]+/g, "_");
+}
+
+export function normalizeDate(value) {
+  const text = String(value || "").trim();
+  if (!text) return "";
+  let match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (match) return match[1] + "-" + match[2].padStart(2, "0") + "-" + match[3].padStart(2, "0");
+  match = text.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  if (match) return match[3] + "-" + match[2].padStart(2, "0") + "-" + match[1].padStart(2, "0");
+  return text;
+}
+
+export function parseImageList(value) {
+  const text = String(value || "").trim();
+  if (!text) return [];
+  try {
+    const parsed = JSON.parse(text);
+    if (Array.isArray(parsed)) return parsed.map(item => normalizeImageUrl(item)).filter(Boolean);
+  } catch (_) {}
+  return text.split(/[|\n;]/).map(item => normalizeImageUrl(item)).filter(Boolean);
+}
+
+export function normalizeImageUrl(value) {
+  const text = String(value || "").trim();
+  if (!text) return "";
+  try {
+    const url = new URL(text);
+    if (url.hostname === "drive.google.com") {
+      const id = url.pathname.match(/\/file\/d\/([^/]+)/)?.[1] || url.searchParams.get("id");
+      if (id) return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w1600";
+    }
+    return url.href;
+  } catch (_) { return ""; }
+}
+
+function truthy(value) {
+  return /^(yes|true|1|y|on)$/i.test(String(value || "").trim());
+}
+
+export function groupEvents(rows) {
+  const grouped = new Map();
+  rows.forEach(row => {
+    const title = row.title || row.event || "";
+    if (!title) return;
+    const date = normalizeDate(row.date || row.start_date);
+    const id = row.event_id || row.id || (title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + date);
+    if (!grouped.has(id)) {
+      grouped.set(id, {
+        id, title, category: row.category || row.cat || "Sangha",
+        date, endDate: normalizeDate(row.end_date),
+        time: row.time || "", language: row.language || row.lang || "",
+        note: row.note || "", description: row.description || row.desc || "",
+        ongoing: truthy(row.ongoing), status: (row.status || "published").toLowerCase(),
+        poster: normalizeImageUrl(row.poster_url || row.poster || ""),
+        photos: parseImageList(row.photo_urls || row.photos || row.gallery_photos || ""),
+        featured: truthy(row.featured),
+        venues: []
+      });
+    }
+    const event = grouped.get(id);
+    const venueName = row.venue_name || row.venue || row.center || "";
+    if (venueName) {
+      const venue = {
+        name: venueName, area: row.area || "", center: row.center || "",
+        registerLink: row.register_link || row.link || "",
+        mapLink: row.map_link || row.map || ""
+      };
+      const duplicate = event.venues.some(item => item.name === venue.name && item.center === venue.center);
+      if (!duplicate) event.venues.push(venue);
+    }
+    if (!event.poster && row.poster_url) event.poster = normalizeImageUrl(row.poster_url);
+    if (!event.photos.length && (row.photo_urls || row.photos)) event.photos = parseImageList(row.photo_urls || row.photos);
+    if (truthy(row.featured)) event.featured = true;
+  });
+  return [...grouped.values()]
+    .filter(event => !["draft", "hidden", "private", "unpublished", "cancelled", "canceled"].includes(event.status))
+    .map(event => {
+      if (!event.venues.length) event.venues.push({ name: event.title, area: "", center: "", registerLink: "", mapLink: "" });
+      return event;
+    });
+}
+
+export function eventEndDate(event) {
+  return event.endDate || event.date || "";
+}
+
+export function isPastEvent(event, today) {
+  if (event.ongoing || !event.date) return false;
+  return eventEndDate(event) < (today || localIsoDate());
+}
+
+export function localIsoDate(date) {
+  const current = date || new Date();
+  return current.getFullYear() + "-" + String(current.getMonth() + 1).padStart(2, "0") + "-" + String(current.getDate()).padStart(2, "0");
+}
+
+export function formatDate(event, options) {
+  if (event.ongoing) return "Ongoing";
+  if (!event.date) return "Date to be announced";
+  const start = new Date(event.date + "T12:00:00");
+  const end = event.endDate ? new Date(event.endDate + "T12:00:00") : null;
+  const dateOptions = options || { weekday: "short", day: "numeric", month: "short" };
+  const first = new Intl.DateTimeFormat("en-IN", dateOptions).format(start);
+  if (!end || event.endDate === event.date) return first;
+  if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
+    return new Intl.DateTimeFormat("en-IN", { day: "numeric" }).format(start) + "–" +
+      new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(end);
+  }
+  return first + " – " + new Intl.DateTimeFormat("en-IN", dateOptions).format(end);
+}

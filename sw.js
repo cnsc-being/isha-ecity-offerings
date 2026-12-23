@@ -1,6 +1,19 @@
-// Keep the Isha ECity calendar available offline and evict the former MoM app cache.
-const CACHE = "isha-ecity-offerings-v1";
-const FILES = ["./", "index.html"];
+// Versioned app shell. Bumping CACHE clears previous cached site files on visitor devices.
+const CACHE = "isha-ecity-hub-v2";
+const FILES = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./assets/brand-mark.svg",
+  "./assets/css/styles.css",
+  "./assets/js/config.js",
+  "./assets/js/data.js",
+  "./assets/js/app.js",
+  "./admin/",
+  "./admin/index.html",
+  "./admin/admin.css",
+  "./admin/admin.js"
+];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));

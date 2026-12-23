@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f5ef">
+  <meta name="description" content="Prepare and publish Isha ECity event updates.">
+  <title>Publishing workspace | Isha ECity</title>
+  <link rel="icon" href="../assets/brand-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="./admin.css">
+</head>
+<body class="admin-body">
+  <header class="site-header admin-header">
+    <div class="header-inner">
+      <a class="brand" href="../"><img src="../assets/brand-mark.svg" width="42" height="42" alt=""><span><strong>Isha ECity</strong><small>Publishing workspace</small></span></a>
+      <div class="admin-header-actions"><a class="admin-back-link" href="../">← Public website</a><span class="admin-status">Admin tools</span></div>
+    </div>
+  </header>
+  <main class="admin-main">
+    <section class="admin-intro">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> Community publishing</div>
+      <h1>Bring the next<br><em>offering to life.</em></h1>
+      <p>Create an event once, add its locations and visuals, preview the public card, then publish it to the live calendar.</p>
+      <div class="admin-steps"><span><b>01</b> Event details</span><i></i><span><b>02</b> Visuals & locations</span><i></i><span><b>03</b> Publish</span></div>
+    </section>
+
+    <div class="admin-workspace">
+      <section class="composer-column">
+        <div class="admin-card">
+          <div class="admin-card-heading"><div><span class="step-kicker">01 / Event information</span><h2>What's happening?</h2><p>Start with the details people need to decide whether to join.</p></div><span class="required-note">* Required</span></div>
+          <form id="event-form">
+            <input id="event-id" type="hidden">
+            <div class="field">
+              <label for="title">Event or program name <span>*</span></label>
+              <input id="title" name="title" required maxlength="110" placeholder="e.g. Monthly Satsang">
+            </div>
+            <div class="field-grid">
+              <div class="field"><label for="category">Category <span>*</span></label>
+                <select id="category" name="category" required>
+                  <option value="Sangha">Sangha</option><option value="Sadhana">Sadhana</option><option value="Program">Program</option><option value="Seva">Seva</option><option value="Hatha Yoga">Hatha Yoga</option><option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="field"><label for="language">Language</label>
+                <select id="language" name="language"><option value="English">English</option><option value="Kannada">Kannada</option><option value="Hindi">Hindi</option><option value="English / Kannada">English / Kannada</option><option value="English / Hindi">English / Hindi</option><option value="Multiple">Multiple</option><option value="">Not specified</option></select>
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field"><label for="date">Start date <span>*</span></label><input id="date" name="date" type="date" required></div>
+              <div class="field"><label for="end-date">End date <small>(optional)</small></label><input id="end-date" name="end_date" type="date"></div>
+            </div>
+            <div class="field-grid">
+              <div class="field"><label for="time">Time</label><input id="time" name="time" placeholder="e.g. 6:30 – 8:00 AM"></div>
+              <label class="toggle-field"><input id="ongoing" name="ongoing" type="checkbox"><span class="toggle-ui"></span><span><strong>Ongoing offering</strong><small>No fixed start or end date</small></span></label>
+            </div>
+            <div class="field"><label for="description">Description</label><textarea id="description" name="description" rows="4" maxlength="900" placeholder="What will participants experience? Who is this for? Any useful context…"></textarea><small class="field-help">Keep it warm and clear. A few helpful sentences are enough.</small></div>
+            <div class="field"><label for="note">Important note <small>(optional)</small></label><input id="note" name="note" maxlength="180" placeholder="e.g. Only for those initiated into the practice"></div>
+            <div class="field-grid">
+              <div class="field"><label for="status">Publishing status</label><select id="status" name="status"><option value="published">Published · visible on website</option><option value="draft">Draft · keep off website</option></select></div>
+              <label class="toggle-field"><input id="featured" name="featured" type="checkbox"><span class="toggle-ui"></span><span><strong>Feature this event</strong><small>Highlight it on the event card</small></span></label>
+            </div>
+
+            <div class="admin-divider"></div>
+            <div class="admin-card-heading compact"><div><span class="step-kicker">02 / Event visuals</span><h2>Give it a face.</h2><p>Add a poster and photos from the event. These make the calendar and archive feel alive.</p></div></div>
+            <div class="field"><label for="poster-url">Event poster URL</label><input id="poster-url" name="poster_url" type="url" placeholder="Paste a public image link (Google Drive works too)"><small class="field-help">Best for the upcoming event card. Upload your poster to the shared Drive folder and set access to “Anyone with the link – Viewer”.</small></div>
+            <div class="poster-preview" id="poster-preview"><span class="poster-preview-symbol">✳</span><span>Poster preview will appear here</span></div>
+            <div class="field"><label for="photo-urls">Past-event photos <small>(optional, one image link per line)</small></label><textarea id="photo-urls" name="photo_urls" rows="3" placeholder="https://drive.google.com/file/d/…&#10;https://drive.google.com/file/d/…"></textarea><small class="field-help">Add photos after the event. They will automatically appear in the Past moments gallery when the event date has passed.</small></div>
+
+            <div class="admin-divider"></div>
+            <div class="admin-card-heading compact"><div><span class="step-kicker">03 / Where to join</span><h2>Add locations.</h2><p>An event can have multiple centers. Add each venue separately.</p></div><button class="button button-outline button-small" id="add-venue" type="button">＋ Add venue</button></div>
+            <div id="venues-list" class="venues-list"></div>
+
+            <div class="admin-actions">
+              <button class="button button-dark" id="prepare-publish" type="button">Prepare publishing rows <span>→</span></button>
+              <button class="button button-quiet" id="save-draft" type="button">Save draft</button>
+              <button class="button button-quiet" id="clear-form" type="button">Clear</button>
+            </div>
+          </form>
+        </div>
+
+        <section class="admin-card publish-card" id="publish-panel" hidden>
+          <div class="admin-card-heading"><div><span class="step-kicker">04 / Ready to publish</span><h2>Your event is ready.</h2><p>Review the rows, then paste them into the event sheet to publish.</p></div><span class="ready-mark">✓</span></div>
+          <div class="publish-actions">
+            <a class="button button-dark" id="open-sheet" href="#" target="_blank" rel="noopener" aria-disabled="true">Open event sheet ↗</a>
+            <button class="button button-outline" id="copy-rows" type="button">Copy rows</button>
+            <button class="button button-outline" id="download-csv" type="button">Download CSV</button>
+          </div>
+          <div class="sheet-not-configured" id="sheet-not-configured">Add the private Google Sheet editor URL in <code>assets/js/config.js</code> to enable the shortcut. The public calendar will continue to read the published CSV.</div>
+          <label class="field"><span>Spreadsheet rows · tab-separated</span><textarea id="rows-output" rows="5" readonly spellcheck="false"></textarea></label>
+          <p class="field-help">Copy the rows and paste into the first empty row of the event sheet. Each venue becomes its own row, while all rows share the same event ID.</p>
+          <div class="schema-warning" id="schema-warning"><strong>One-time sheet setup:</strong> add these columns after <code>map_link</code> in the sheet header: <code>status</code>, <code>poster_url</code>, <code>photo_urls</code>, <code>featured</code>. Existing events do not need to be changed.</div>
+        </section>
+
+        <section class="admin-card drafts-card">
+          <div class="admin-card-heading compact"><div><span class="step-kicker">Saved on this device</span><h2>Your drafts</h2><p>Drafts are saved in this browser only. They aren't published until copied to the sheet.</p></div><span class="draft-count" id="draft-count">0</span></div>
+          <div class="draft-list" id="draft-list"><p class="draft-empty">No saved drafts yet.</p></div>
+        </section>
+      </section>
+
+      <aside class="preview-column">
+        <div class="preview-sticky">
+          <div class="preview-heading"><span class="step-kicker">Live preview</span><h2>How people will see it</h2><p>Changes update as you type.</p></div>
+          <div class="preview-card" id="event-preview">
+            <div class="preview-poster" id="preview-poster"><div class="preview-poster-art"><span>Isha ECity · Offering</span><strong>Your event title</strong><i>✳</i></div></div>
+            <div class="preview-card-body"><div class="preview-meta"><span id="preview-category">Sangha</span><span id="preview-date">Date to be announced</span></div><h3 id="preview-title">Your event title</h3><p id="preview-description">A short description of what participants can expect will appear here.</p><div class="preview-venue" id="preview-venue">⌖ Venue details appear here</div><div class="preview-card-footer"><span>Event details ↗</span><b>Register →</b></div></div>
+          </div>
+          <div class="preview-tip"><span>✳</span><p><strong>Publishing tip</strong><br>A clear title, specific time, location and poster help people decide quickly. Add gallery photos after the event to preserve the memory.</p></div>
+          <div class="preview-checklist"><strong>Before publishing</strong><label><input type="checkbox"> Date and timing checked</label><label><input type="checkbox"> Venue and map verified</label><label><input type="checkbox"> Registration link tested</label><label><input type="checkbox"> Poster is publicly viewable</label></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <footer class="admin-footer"><a href="../">← Back to Isha ECity offerings</a><span>Publishing tools for trusted community volunteers.</span></footer>
+  <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./admin.js"></script>
+</body>
+</html>
