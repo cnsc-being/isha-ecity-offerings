@@ -4,7 +4,7 @@ const CORE_FILES = [
   "./","index.html","tools/","tools/index.html",
   "tools/polaroid-studio/","tools/polaroid-studio/index.html",
   "tools/photo-keepsake/","tools/photo-keepsake/index.html",
-  "photo-keepsake/","photo-keepsake/index.html","offerings/","offerings/index.html",
+  "photo-keepsake/","photo-keepsake/index.html","offerings/","offerings/index.html","offerings/calendar-app.html",
   "data/tools.json","styles/main.css","scripts/app.js","manifest.webmanifest",
   "icon-192.png","icon-512.png","apple-touch-icon.png","logo.png","logo-data.js","frames-data.js",
   "photo-keepsake/assets-data.js","photo-keepsake/assets/miracle-of-mind-logo.webp","photo-keepsake/assets/miracle-of-mind-qr.webp",
