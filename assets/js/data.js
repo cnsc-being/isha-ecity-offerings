@@ -132,10 +132,11 @@ export function formatDate(event, options) {
   if (event.ongoing) return "Ongoing";
   if (!event.date) return "Date to be announced";
   const start = new Date(event.date + "T12:00:00");
+  if (!Number.isFinite(start.getTime())) return event.date;
   const end = event.endDate ? new Date(event.endDate + "T12:00:00") : null;
   const dateOptions = options || { weekday: "short", day: "numeric", month: "short" };
   const first = new Intl.DateTimeFormat("en-IN", dateOptions).format(start);
-  if (!end || event.endDate === event.date) return first;
+  if (!end || event.endDate === event.date || !Number.isFinite(end.getTime())) return first;
   if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
     return new Intl.DateTimeFormat("en-IN", { day: "numeric" }).format(start) + "–" +
       new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(end);
