@@ -18,7 +18,7 @@ A mobile-first community website for Isha offerings across Electronic City and n
 
 Open the publishing workspace at **\`/admin/\`**.
 
-The composer supports event details, categories, date ranges, ongoing offerings, draft/published status, featured events, poster images, past-event photo albums and multiple venues. It previews the public card and generates tab-separated spreadsheet rows or a CSV export.
+The Admin Studio supports quick-start templates, reuse of recent events, date and center shortcuts, event details, posters, photo albums, multiple venues, drafts and publishing. It previews the public card and prepares spreadsheet rows. Admins can save their private Sheet editor link on each device, then copy rows and open the Sheet in one action.
 
 The workspace intentionally does not contain Google credentials or write access. Google Sheets remains the source of truth and should stay private to trusted editors. See [admin/README.md](admin/README.md) for one-time setup and the publishing steps.
 

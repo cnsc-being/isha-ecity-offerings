@@ -19,7 +19,7 @@ The publishing workspace is a browser-based event composer. It does not write di
 4. Add a public poster image URL. For Google Drive, upload the file, set General access to **Anyone with the link – Viewer**, then paste its share link. Drive file links are converted to thumbnail URLs.
 5. Add past-event photos in the gallery field, one image URL per line. Add these after the program has happened; completed events with photos are automatically included in the Past moments section.
 6. Choose **Published** to display it publicly or **Draft** to keep it out of the public calendar.
-7. Choose **Prepare publishing rows**, then **Copy rows**. Open the private event sheet, select the first empty row below the headers, and paste.
+7. In the Admin Studio, save the private Google Sheet editor link once under **Connect your event sheet**. This is stored only in that browser. Choose **Prepare event**, then **Copy rows & open Sheet**. Paste into the first empty row below the headers.
 8. The public calendar refreshes from the published CSV when visitors load the page.
 
 ## Updating or removing events
@@ -34,7 +34,7 @@ The sheet remains the source of truth. Edit a row in the private sheet to update
 
 ## Drafts and privacy
 
-Drafts saved in the admin workspace are held in that browser's local storage and do not sync between devices. They are not published until their rows are pasted into the private sheet. The admin page is a convenience tool, not an access-control boundary: anyone can open it. It does not write directly to the Sheet; anyone can generate rows in their browser, but only trusted Sheet editors can publish. Keep the Google Sheet private. For direct publishing, add a secured server-side or Google Apps Script publishing endpoint with editor authentication; never place a Google or GitHub secret in browser JavaScript.
+Drafts and the private Sheet editor link are held in that browser's local storage and do not sync between devices. Drafts are not published until their rows are pasted into the private sheet. Admins can also reuse a published event as the starting point for a new event. The admin page is a convenience tool, not an access-control boundary: anyone can open it. It does not write directly to the Sheet; anyone can generate rows in their browser, but only trusted Sheet editors can publish. Keep the Google Sheet private. For direct publishing, add a secured server-side or Google Apps Script publishing endpoint with editor authentication; never place a Google or GitHub secret in browser JavaScript.
 
 ## Event status
 

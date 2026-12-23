@@ -118,7 +118,7 @@
   .admin-intro > p { font-size: 11px; }
   .admin-steps { gap: 7px; font-size: 8px; flex-wrap: wrap; }
   .admin-steps i { width: 15px; }
-  .admin-workspace { display: flex; flex-direction: column-reverse; gap: 14px; }
+  .admin-workspace { display: flex; flex-direction: column; gap: 14px; }
   .preview-column, .composer-column { width: 100%; }
   .preview-sticky { position: static; }
   .preview-heading { margin-bottom: 10px; }
@@ -164,4 +164,72 @@
   .venue-fields .full { grid-column: auto; }
   .publish-actions { display: grid; grid-template-columns: 1fr 1fr; }
   .publish-actions .button:first-child { grid-column: 1/-1; }
+}
+
+/* Simple publishing shortcuts */
+.admin-quickstart { background:var(--white); border:1px solid var(--line); border-radius:22px; padding:22px 24px; margin:0 0 17px; box-shadow:0 5px 18px rgba(38,45,37,.025); }
+.quickstart-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:15px; margin-bottom:15px; }
+.quickstart-heading h2 { font-family:"Playfair Display",Georgia,serif; font-size:25px; font-weight:500; margin:5px 0 3px; color:var(--green); }
+.quickstart-heading p { color:var(--muted); font-size:11px; margin:0; }
+.quickstart-new { color:var(--green-2); font-size:10px; font-weight:700; text-decoration:none; white-space:nowrap; }
+.quick-template-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; }
+.quick-template-grid button { display:flex; flex-direction:column; align-items:flex-start; text-align:left; gap:4px; min-height:100px; border:1px solid var(--line); border-radius:14px; padding:12px 11px; background:#fffefa; color:var(--green); transition:border-color .18s,transform .18s,background .18s; }
+.quick-template-grid button:hover { border-color:#b8c7b7; background:#f8faf6; transform:translateY(-2px); }
+.quick-template-grid button>span { color:var(--saffron); font-size:20px; line-height:1.2; }
+.quick-template-grid strong { font-size:10px; }
+.quick-template-grid small { color:var(--muted); font-size:8px; line-height:1.4; }
+.reuse-events { border-top:1px solid var(--line); margin-top:17px; padding-top:14px; }
+.reuse-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:9px; }
+.reuse-heading strong,.reuse-heading small { display:block; }
+.reuse-heading strong { color:var(--green); font-size:11px; }
+.reuse-heading small { color:var(--muted); font-size:9px; margin-top:2px; }
+.reuse-heading input { width:min(230px,45%); border:1px solid var(--line); border-radius:9px; padding:9px 11px; font-size:10px; background:#fffefa; color:var(--ink); }
+.recent-template-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.recent-template { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 11px; border:1px solid #efeee7; border-radius:11px; min-width:0; }
+.recent-template>div { min-width:0; }
+.recent-template strong,.recent-template small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.recent-template strong { color:var(--green); font-size:10px; }
+.recent-template small { color:var(--muted); font-size:8px; margin-top:3px; }
+.recent-template button { flex:0 0 auto; border:0; border-radius:999px; padding:7px 9px; background:var(--green-soft); color:var(--green); font-size:8px; font-weight:700; }
+.template-loading { color:var(--muted); font-size:10px; margin:4px 0; }
+.sheet-connect-panel { background:rgba(255,254,250,.72); border:1px solid var(--line); border-radius:15px; margin:0 0 18px; padding:0 16px; }
+.sheet-connect-panel summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; cursor:pointer; list-style:none; }
+.sheet-connect-panel summary::-webkit-details-marker { display:none; }
+.sheet-connect-panel summary strong,.sheet-connect-panel summary small { display:block; }
+.sheet-connect-panel summary strong { color:var(--green); font-size:11px; }
+.sheet-connect-panel summary small { color:var(--muted); font-size:9px; margin-top:3px; }
+.sheet-connect-state { font-size:9px; color:#9a7650; font-weight:700; white-space:nowrap; }
+.sheet-connect-state.is-connected { color:#3e7555; }
+.sheet-connect-fields { display:flex; align-items:flex-end; gap:9px; padding:0 0 8px; }
+.sheet-connect-fields .field { flex:1; margin:0; }
+.sheet-connect-fields .button { flex:0 0 auto; }
+.sheet-test-link { color:var(--green-2); font-size:9px; font-weight:700; text-decoration:none; white-space:nowrap; padding:10px 0; }
+.sheet-connect-panel>.field-help { margin:0 0 13px; }
+.date-shortcuts,.venue-shortcuts { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:0 0 11px; }
+.date-shortcuts>span,.venue-shortcuts>span { color:var(--muted); font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; margin-right:2px; }
+.date-shortcuts button,.venue-shortcuts button { border:1px solid var(--line); background:#fffefa; border-radius:999px; padding:6px 10px; color:var(--green-2); font-size:9px; font-weight:700; }
+.date-shortcuts button:hover,.venue-shortcuts button:hover { background:var(--green-soft); border-color:#c7d3c5; }
+#copy-open-sheet { flex:1 1 100%; }
+.publish-actions { flex-wrap:wrap; }
+.publish-actions>* { flex:1 1 auto; justify-content:center; }
+.publish-actions #open-sheet[aria-disabled="true"] { opacity:.45; pointer-events:none; }
+@media(max-width:1100px) { .quick-template-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(max-width:700px) {
+  .admin-quickstart { padding:17px 14px; border-radius:17px; }
+  .quickstart-heading { align-items:flex-start; flex-direction:column; gap:6px; }
+  .quickstart-heading h2 { font-size:22px; }
+  .quick-template-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .quick-template-grid button { min-height:77px; padding:10px; }
+  .quick-template-grid strong { font-size:10px; }
+  .reuse-heading { align-items:stretch; flex-direction:column; gap:8px; }
+  .reuse-heading input { width:100%; }
+  .recent-template-list { grid-template-columns:1fr; }
+  .sheet-connect-fields { align-items:stretch; flex-direction:column; }
+  .sheet-connect-fields .button,.sheet-connect-fields .field { width:100%; }
+  .date-shortcuts,.venue-shortcuts { gap:5px; }
+  .date-shortcuts button,.venue-shortcuts button { min-height:34px; }
+  .admin-workspace { display:flex; flex-direction:column; gap:14px; }
+  .publish-actions { display:grid; grid-template-columns:1fr 1fr; }
+  .publish-actions #copy-open-sheet,.publish-actions #open-sheet { grid-column:1/-1; }
+  .publish-actions #copy-open-sheet { min-height:46px; }
 }

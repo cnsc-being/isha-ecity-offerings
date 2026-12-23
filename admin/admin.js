@@ -1,11 +1,13 @@
 import { CONFIG } from "../assets/js/config.js";
-import { SHEET_COLUMNS, normalizeImageUrl, formatDate } from "../assets/js/data.js";
+import { SHEET_COLUMNS, normalizeImageUrl, formatDate, parseCsv, groupEvents } from "../assets/js/data.js";
 
 const $ = selector => document.querySelector(selector);
 const form = $("#event-form");
 const venueList = $("#venues-list");
 const draftsKey = "isha-ecity-admin-drafts-v1";
+const sheetUrlKey = "isha-ecity-admin-sheet-url-v1";
 let preparedRows = [];
+let publishedEvents = [];
 let preparedId = "";
 
 function clean(value) {
@@ -30,6 +32,136 @@ function slugify(value) {
 function scopeName(value) {
   return ({local:"ECity sector",bengaluru:"Bengaluru",ashram:"Ashram",online:"Online",global:"Isha-wide"})[value] || "ECity sector";
 }
+
+function todayIso() {
+  const now = new Date();
+  return now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0");
+}
+function offsetDate(days) {
+  const date = new Date(); date.setDate(date.getDate()+days);
+  return date.getFullYear() + "-" + String(date.getMonth()+1).padStart(2,"0") + "-" + String(date.getDate()).padStart(2,"0");
+}
+function getSheetUrl() {
+  try { return localStorage.getItem(sheetUrlKey) || CONFIG.sheetEditorUrl || ""; }
+  catch (_) { return CONFIG.sheetEditorUrl || ""; }
+}
+function syncSheetConnection() {
+  const url = getSheetUrl();
+  $("#sheet-url").value = url;
+  $("#sheet-connect-state").textContent = url ? "Connected on this device" : "Not connected";
+  $("#sheet-connect-state").classList.toggle("is-connected", Boolean(url));
+  $("#test-sheet-url").hidden = !url;
+  $("#test-sheet-url").href = url || "#";
+  $("#open-sheet").href = url || "#";
+  $("#open-sheet").setAttribute("aria-disabled", String(!url));
+  $("#sheet-not-configured").hidden = Boolean(url);
+}
+function saveSheetConnection() {
+  const value = $("#sheet-url").value.trim();
+  if (!value) {
+    try { localStorage.removeItem(sheetUrlKey); } catch (_) {}
+    syncSheetConnection(); showToast("Sheet link removed from this device."); return;
+  }
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.hostname !== "docs.google.com" || !url.pathname.includes("/spreadsheets/")) throw new Error();
+    localStorage.setItem(sheetUrlKey, url.href);
+    syncSheetConnection(); $("#sheet-connect-panel").open = false;
+    showToast("Event sheet connected on this device.");
+  } catch (_) {
+    $("#sheet-url").setCustomValidity("Paste a valid https://docs.google.com/spreadsheets/... editor link.");
+    $("#sheet-url").reportValidity(); $("#sheet-url").setCustomValidity("");
+  }
+}
+function applyTemplate(name) {
+  const templates = {
+    sangha:{category:"Sangha",scope:"local",mode:"in-person",audience:"Open to all",venue:{name:"Electronic City",area:"Electronic City",center:"Electronic City"}},
+    sadhana:{category:"Sadhana",scope:"local",mode:"in-person",audience:"Initiated meditators",venue:{name:"Electronic City",area:"Electronic City",center:"Electronic City"}},
+    hatha:{category:"Hatha Yoga",scope:"local",mode:"in-person",audience:"Open to all",venue:{name:"Electronic City",area:"Electronic City",center:"Electronic City"}},
+    seva:{category:"Seva",scope:"local",mode:"in-person",audience:"Volunteers",venue:{name:"Electronic City",area:"Electronic City",center:"Electronic City"}},
+    bengaluru:{category:"Program",scope:"bengaluru",mode:"in-person",audience:"Open to all",venue:{name:"Bengaluru venue",area:"Bengaluru",center:"Bengaluru"}},
+    online:{category:"Webinar",scope:"online",mode:"online",audience:"Open to all",venue:{name:"Online",area:"",center:"Online"}},
+    ashram:{category:"Program",scope:"ashram",mode:"in-person",audience:"Open to all",venue:{name:"Isha Yoga Center",area:"Coimbatore",center:"Isha Yoga Center Coimbatore"}}
+  };
+  const preset = templates[name]; if (!preset) return;
+  clearForm();
+  $("#category").value = preset.category; $("#scope").value = preset.scope;
+  $("#mode").value = preset.mode; $("#audience").value = preset.audience;
+  const node = venueList.querySelector(".venue-editor");
+  node.querySelector('[data-venue="name"]').value = preset.venue.name;
+  node.querySelector('[data-venue="area"]').value = preset.venue.area;
+  node.querySelector('[data-venue="center"]').value = preset.venue.center;
+  updateVenueRequirements(); updatePreview(); $("#title").focus();
+  $("#event-form").scrollIntoView({behavior:"smooth",block:"start"});
+  showToast("Template ready. Add the event name, date and exact venue.");
+}
+function setCenterPreset(name) {
+  const presets = {
+    "Electronic City":{scope:"local",name:"Electronic City",area:"Electronic City",center:"Electronic City",mode:"in-person"},
+    "Singasandra":{scope:"local",name:"Singasandra",area:"Singasandra",center:"Singasandra",mode:"in-person"},
+    "Chandapura":{scope:"local",name:"Chandapura",area:"Chandapura",center:"Chandapura",mode:"in-person"},
+    "Begur":{scope:"local",name:"Begur",area:"Begur",center:"Begur Sub-center",mode:"in-person"},
+    "Sadhguru Sannidhi":{scope:"ashram",name:"Sadhguru Sannidhi",area:"Bengaluru",center:"Sadhguru Sannidhi Bengaluru",mode:"in-person"},
+    "IYC Coimbatore":{scope:"ashram",name:"Isha Yoga Center",area:"Coimbatore",center:"Isha Yoga Center Coimbatore",mode:"in-person"},
+    "Online":{scope:"online",name:"Online",area:"",center:"Online",mode:"online"}
+  };
+  const preset = presets[name]; if (!preset) return;
+  const node = venueList.querySelector(".venue-editor") || (addVenue(),venueList.lastElementChild);
+  node.querySelector('[data-venue="name"]').value = preset.name;
+  node.querySelector('[data-venue="area"]').value = preset.area;
+  node.querySelector('[data-venue="center"]').value = preset.center;
+  $("#scope").value = preset.scope; $("#mode").value = preset.mode;
+  updateVenueRequirements(); updatePreview();
+}
+function renderPublishedTemplates() {
+  const holder = $("#recent-template-list");
+  const query = ($("#template-search").value || "").trim().toLowerCase();
+  const events = publishedEvents
+    .filter(event => [event.title,event.category,event.scope,...event.venues.flatMap(v => [v.name,v.area,v.center])].join(" ").toLowerCase().includes(query))
+    .sort((a,b) => String(b.endDate || b.date || "").localeCompare(String(a.endDate || a.date || "")))
+    .slice(0,8);
+  holder.innerHTML = events.length ? events.map(event => {
+    const place = event.venues.map(v => [v.name,v.area].filter(Boolean).join(", ")).filter(Boolean).join(" / ") || scopeName(event.scope);
+    return '<article class="recent-template"><div><strong>' + safeText(event.title) + '</strong><small>' + safeText(formatDate(event)) + ' · ' + safeText(place) + '</small></div><button type="button" data-use-template="' + safeText(event.id) + '">Use as template ↗</button></article>';
+  }).join("") : '<p class="template-loading">' + (publishedEvents.length ? "No matching events. Try a different search." : "No published events are available to reuse yet.") + '</p>';
+}
+async function loadPublishedTemplates() {
+  try {
+    const response = await fetch(CONFIG.eventsCsvUrl,{cache:"no-store"});
+    if (!response.ok) throw new Error("Event sheet unavailable");
+    publishedEvents = groupEvents(parseCsv(await response.text()));
+    renderPublishedTemplates();
+  } catch (_) {
+    $("#recent-template-list").innerHTML = '<p class="template-loading">Could not load recent events. You can still start from a template above.</p>';
+  }
+}
+function populateForm(event,duplicate=false) {
+  $("#event-id").value = duplicate ? "" : (event.id || "");
+  $("#title").value = event.title || ""; $("#category").value = event.category || "Sangha";
+  $("#scope").value = event.scope || "local"; $("#mode").value = event.mode || "in-person";
+  $("#audience").value = event.audience || "Open to all";
+  $("#date").value = duplicate ? "" : (event.date || "");
+  $("#end-date").value = duplicate ? "" : (event.endDate || "");
+  $("#time").value = event.time || ""; $("#language").value = event.language || "English";
+  $("#note").value = event.note || ""; $("#description").value = event.description || "";
+  $("#ongoing").checked = duplicate ? false : Boolean(event.ongoing);
+  $("#status").value = duplicate ? "published" : (event.status || "draft");
+  $("#featured").checked = duplicate ? false : Boolean(event.featured);
+  $("#poster-url").value = event.poster || "";
+  $("#photo-urls").value = duplicate ? "" : (event.photos || []).join("\n");
+  venueList.innerHTML = "";
+  (event.venues && event.venues.length ? event.venues : [{}]).forEach(addVenue);
+  $("#publish-panel").hidden = true;
+  updateDateControls(); updateVenueRequirements(); updatePreview();
+}
+function usePublishedTemplate(id) {
+  const event = publishedEvents.find(item => item.id === id); if (!event) return;
+  populateForm(event,true);
+  $("#event-form").scrollIntoView({behavior:"smooth",block:"start"});
+  $("#title").focus();
+  showToast("Copied as a new event. Original event is unchanged.");
+}
+
 function dateForPreview() {
   return $("#ongoing").checked ? "Ongoing" : formatDate({
     date: $("#date").value,
@@ -208,15 +340,7 @@ function prepareRows() {
   preparedRows = event.venues.map(venue => rowFor(event, venue));
   $("#rows-output").value = toTsv(preparedRows);
   $("#publish-panel").hidden = false;
-  $("#sheet-not-configured").hidden = Boolean(CONFIG.sheetEditorUrl);
-  const openSheet = $("#open-sheet");
-  if (CONFIG.sheetEditorUrl) {
-    openSheet.href = CONFIG.sheetEditorUrl;
-    openSheet.setAttribute("aria-disabled","false");
-  } else {
-    openSheet.href = "#";
-    openSheet.setAttribute("aria-disabled","true");
-  }
+  syncSheetConnection();
   $("#schema-warning").hidden = false;
   $("#publish-panel").scrollIntoView({behavior:"smooth",block:"start"});
   showToast(preparedRows.length + (preparedRows.length === 1 ? " spreadsheet row prepared" : " venue rows prepared"));
@@ -252,32 +376,11 @@ function renderDrafts() {
 function loadDraft(id) {
   const event = getDrafts().find(item => item.id === id);
   if (!event) return;
-  $("#event-id").value = event.id || "";
-  $("#title").value = event.title || "";
-  $("#category").value = event.category || "Sangha";
-  $("#scope").value = event.scope || "local";
-  $("#mode").value = event.mode || "in-person";
-  $("#audience").value = event.audience || "Open to all";
-  $("#date").value = event.date || "";
-  $("#end-date").value = event.endDate || "";
-  $("#time").value = event.time || "";
-  $("#language").value = event.language || "English";
-  $("#note").value = event.note || "";
-  $("#description").value = event.description || "";
-  $("#ongoing").checked = Boolean(event.ongoing);
-  $("#status").value = event.status || "draft";
-  $("#featured").checked = Boolean(event.featured);
-  $("#poster-url").value = event.poster || "";
-  $("#photo-urls").value = (event.photos || []).join("\n");
-  venueList.innerHTML = "";
-  (event.venues && event.venues.length ? event.venues : [{}]).forEach(addVenue);
-  $("#publish-panel").hidden = true;
-  updateDateControls();
-  updateVenueRequirements();
-  updatePreview();
+  populateForm(event,false);
   window.scrollTo({top:0,behavior:"smooth"});
   showToast("Draft loaded.");
 }
+
 function updateDateControls() {
   const ongoing = $("#ongoing").checked;
   $("#date").disabled = ongoing;
@@ -296,6 +399,22 @@ function clearForm() {
 }
 function bind() {
   $("#add-venue").addEventListener("click", () => addVenue());
+  $("#save-sheet-url").addEventListener("click", saveSheetConnection);
+  $("#sheet-url").addEventListener("keydown", event => { if(event.key==="Enter"){event.preventDefault();saveSheetConnection();} });
+  document.querySelectorAll("[data-template]").forEach(button => button.addEventListener("click", () => applyTemplate(button.dataset.template)));
+  $("#date-shortcuts").addEventListener("click", event => {
+    const button = event.target.closest("[data-date-preset]"); if(!button)return;
+    const preset = button.dataset.datePreset;
+    const date = preset==="today" ? todayIso() : preset==="tomorrow" ? offsetDate(1) : offsetDate((6-new Date().getDay()+7)%7);
+    $("#ongoing").checked=false; updateDateControls(); $("#date").value=date; updatePreview();
+  });
+  $("#venue-shortcuts").addEventListener("click", event => {
+    const button = event.target.closest("[data-center-preset]"); if(button)setCenterPreset(button.dataset.centerPreset);
+  });
+  $("#template-search").addEventListener("input", renderPublishedTemplates);
+  $("#recent-template-list").addEventListener("click", event => {
+    const button = event.target.closest("[data-use-template]"); if(button)usePublishedTemplate(button.dataset.useTemplate);
+  });
   $("#prepare-publish").addEventListener("click", prepareRows);
   $("#save-draft").addEventListener("click", saveDraft);
   $("#clear-form").addEventListener("click", () => {
@@ -306,6 +425,22 @@ function bind() {
   $("#mode").addEventListener("change", () => { updateVenueRequirements(); updatePreview(); });
   form.addEventListener("input", updatePreview);
   form.addEventListener("change", updatePreview);
+  $("#copy-open-sheet").addEventListener("click", async () => {
+    if(!preparedRows.length){showToast("Prepare the event first.");return;}
+    const sheetUrl=getSheetUrl();
+    if(!sheetUrl){
+      $("#sheet-connect-panel").open=true; $("#sheet-url").focus();
+      showToast("Connect your private Google Sheet first."); return;
+    }
+    const sheetWindow=window.open(sheetUrl,"_blank","noopener");
+    try {
+      await navigator.clipboard.writeText($("#rows-output").value);
+      showToast(sheetWindow?"Rows copied. Paste them into the first empty sheet row.":"Rows copied. Open the Sheet and paste them in.");
+    } catch (_) {
+      $("#rows-output").focus(); $("#rows-output").select();
+      showToast("Rows selected. Copy them, then paste into the first empty sheet row.");
+    }
+  });
   $("#copy-rows").addEventListener("click", async () => {
     if (!preparedRows.length) return;
     try {
@@ -346,4 +481,6 @@ addVenue();
 updateDateControls();
 bind();
 renderDrafts();
+syncSheetConnection();
 updatePreview();
+loadPublishedTemplates();

@@ -25,6 +25,38 @@
       <div class="admin-steps"><span><b>01</b> Event details</span><i></i><span><b>02</b> Visuals & locations</span><i></i><span><b>03</b> Publish</span></div>
     </section>
 
+    <section class="admin-quickstart" aria-labelledby="quickstart-title">
+      <div class="quickstart-heading">
+        <div><span class="step-kicker">Quick start</span><h2 id="quickstart-title">What are you publishing?</h2><p>Start from a common event type or reuse a recent event.</p></div>
+        <a href="#event-form" class="quickstart-new">Start from scratch ↓</a>
+      </div>
+      <div class="quick-template-grid">
+        <button type="button" data-template="sangha"><span>✳</span><strong>Sangha gathering</strong><small>Local community event</small></button>
+        <button type="button" data-template="sadhana"><span>◌</span><strong>Sadhana session</strong><small>Practice support / deep dive</small></button>
+        <button type="button" data-template="hatha"><span>☼</span><strong>Hatha Yoga</strong><small>Class or workshop</small></button>
+        <button type="button" data-template="seva"><span>♡</span><strong>Seva opportunity</strong><small>Volunteer activity</small></button>
+        <button type="button" data-template="bengaluru"><span>⌖</span><strong>Bengaluru event</strong><small>City-wide gathering</small></button>
+        <button type="button" data-template="online"><span>◎</span><strong>Online / webinar</strong><small>Join from anywhere</small></button>
+        <button type="button" data-template="ashram"><span>✧</span><strong>Ashram program</strong><small>Sadhguru Sannidhi / IYC</small></button>
+      </div>
+      <div class="reuse-events">
+        <div class="reuse-heading"><div><strong>Reuse a recent event</strong><small>Loads its details as a new event. Your original stays unchanged.</small></div>
+          <input id="template-search" type="search" placeholder="Find an event…" aria-label="Search recent events">
+        </div>
+        <div class="recent-template-list" id="recent-template-list"><p class="template-loading">Loading recent events…</p></div>
+      </div>
+    </section>
+
+    <details class="sheet-connect-panel" id="sheet-connect-panel">
+      <summary><span><strong>Connect your event sheet</strong><small>Save the private Google Sheet link on this device for one-tap publishing.</small></span><span class="sheet-connect-state" id="sheet-connect-state">Not connected</span></summary>
+      <div class="sheet-connect-fields">
+        <label class="field"><span>Private Google Sheet editor link</span><input id="sheet-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/…/edit" autocomplete="url"></label>
+        <button type="button" class="button button-outline button-small" id="save-sheet-url">Save sheet link</button>
+        <a id="test-sheet-url" class="sheet-test-link" href="#" target="_blank" rel="noopener" hidden>Open saved sheet ↗</a>
+      </div>
+      <p class="field-help">This stores only the sheet URL in this browser. The sheet itself must remain private and accessible only to trusted editors signed into Google.</p>
+    </details>
+
     <div class="admin-workspace">
       <section class="composer-column">
         <div class="admin-card">
@@ -63,6 +95,11 @@
               <label for="audience">Who can participate?</label>
               <input id="audience" name="audience" maxlength="120" value="Open to all" placeholder="e.g. Open to all, initiated meditators, volunteers">
             </div>
+            <div class="date-shortcuts" id="date-shortcuts" aria-label="Quick date choices">
+              <span>Quick date</span><button type="button" data-date-preset="today">Today</button>
+              <button type="button" data-date-preset="tomorrow">Tomorrow</button>
+              <button type="button" data-date-preset="saturday">This Saturday</button>
+            </div>
             <div class="field-grid">
               <div class="field"><label for="date">Start date <span>*</span></label><input id="date" name="date" type="date" required></div>
               <div class="field"><label for="end-date">End date <small>(optional)</small></label><input id="end-date" name="end_date" type="date"></div>
@@ -86,10 +123,20 @@
 
             <div class="admin-divider"></div>
             <div class="admin-card-heading compact"><div><span class="step-kicker">03 / Where to join</span><h2>Add locations.</h2><p>An event can have multiple centers. Add each venue separately.</p></div><button class="button button-outline button-small" id="add-venue" type="button">＋ Add venue</button></div>
+            <div class="venue-shortcuts" id="venue-shortcuts" aria-label="Quick venue choices">
+              <span>Quick add</span>
+              <button type="button" data-center-preset="Electronic City">Electronic City</button>
+              <button type="button" data-center-preset="Singasandra">Singasandra</button>
+              <button type="button" data-center-preset="Chandapura">Chandapura</button>
+              <button type="button" data-center-preset="Begur">Begur</button>
+              <button type="button" data-center-preset="Sadhguru Sannidhi">Sadhguru Sannidhi</button>
+              <button type="button" data-center-preset="IYC Coimbatore">IYC Coimbatore</button>
+              <button type="button" data-center-preset="Online">Online</button>
+            </div>
             <div id="venues-list" class="venues-list"></div>
 
             <div class="admin-actions">
-              <button class="button button-dark" id="prepare-publish" type="button">Prepare publishing rows <span>→</span></button>
+              <button class="button button-dark" id="prepare-publish" type="button">Prepare event <span>→</span></button>
               <button class="button button-quiet" id="save-draft" type="button">Save draft</button>
               <button class="button button-quiet" id="clear-form" type="button">Clear</button>
             </div>
@@ -106,14 +153,15 @@
         <section class="admin-card publish-card" id="publish-panel" hidden>
           <div class="admin-card-heading"><div><span class="step-kicker">04 / Ready to publish</span><h2>Your event is ready.</h2><p>Review the rows, then paste them into the event sheet to publish.</p></div><span class="ready-mark">✓</span></div>
           <div class="publish-actions">
-            <a class="button button-dark" id="open-sheet" href="#" target="_blank" rel="noopener" aria-disabled="true">Open event sheet ↗</a>
+            <button class="button button-dark" id="copy-open-sheet" type="button">Copy rows & open Sheet ↗</button>
+            <a class="button button-outline" id="open-sheet" href="#" target="_blank" rel="noopener" aria-disabled="true">Open Sheet only</a>
             <button class="button button-outline" id="copy-rows" type="button">Copy rows</button>
             <button class="button button-outline" id="download-csv" type="button">Download CSV</button>
           </div>
-          <div class="sheet-not-configured" id="sheet-not-configured">Add the private Google Sheet editor URL in <code>assets/js/config.js</code> to enable the shortcut. The public calendar will continue to read the published CSV.</div>
+          <div class="sheet-not-configured" id="sheet-not-configured">Add your private Google Sheet link in the “Connect your event sheet” panel above. The public calendar continues to read its published CSV.</div>
           <label class="field"><span>Spreadsheet rows · tab-separated</span><textarea id="rows-output" rows="5" readonly spellcheck="false"></textarea></label>
           <p class="field-help">Copy the rows and paste into the first empty row of the event sheet. Each venue becomes its own row, while all rows share the same event ID.</p>
-          <div class="schema-warning" id="schema-warning"><strong>One-time sheet setup:</strong> add these columns after <code>map_link</code> in the sheet header: <code>status</code>, <code>poster_url</code>, <code>photo_urls</code>, <code>featured</code>. Existing events do not need to be changed.</div>
+          <div class="schema-warning" id="schema-warning"><strong>One-time sheet setup:</strong> add these columns after <code>map_link</code> in the sheet header: <code>status</code>, <code>poster_url</code>, <code>photo_urls</code>, <code>featured</code>, <code>scope</code>, <code>mode</code>, <code>audience</code>. Existing events do not need to be changed.</div>
         </section>
 
         <section class="admin-card drafts-card">
