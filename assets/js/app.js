@@ -3,8 +3,8 @@ import { parseCsv, groupEvents, formatDate, isPastEvent, localIsoDate } from "./
 
 const $ = selector => document.querySelector(selector);
 const state = {
-  events: [], view: "upcoming", category: "all", center: "all",
-  date: "", query: "", galleryEvent: null, galleryIndex: 0
+  events: [], view: "upcoming", category: "all", center: "all", scope: "local",
+  date: "", query: "", galleryEvent: null, galleryIndex: 0, dataNotice: ""
 };
 const today = localIsoDate();
 const dialog = $("#event-dialog");
@@ -23,6 +23,15 @@ function safeUrl(value) {
 }
 function slugCategory(value) {
   return String(value || "Sangha").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+}
+function scopeLabel(scope) {
+  return ({local:"ECity sector",bengaluru:"Bengaluru",ashram:"Ashram",online:"Online",global:"Isha-wide"})[scope || "local"] || "ECity sector";
+}
+function modeLabel(mode) {
+  return ({"in-person":"In person",online:"Online",hybrid:"Hybrid"})[mode || "in-person"] || "In person";
+}
+function matchesScope(event) {
+  return state.scope === "all" || (event.scope || "local") === state.scope;
 }
 function dateObject(iso) {
   return new Date(iso + "T12:00:00");
@@ -53,9 +62,10 @@ function toast(message) {
 }
 
 function renderStats() {
-  const upcoming = state.events.filter(event => !isPastEvent(event, today) && !["cancelled", "complete", "completed"].includes(event.status));
-  const centers = new Set(state.events.flatMap(event => event.venues.map(venue => venue.center || venue.name).filter(Boolean)));
-  const categories = new Set(state.events.map(event => event.category).filter(Boolean));
+  const scoped = state.events.filter(matchesScope);
+  const upcoming = scoped.filter(event => !isPastEvent(event, today) && !["cancelled", "complete", "completed"].includes(event.status));
+  const centers = new Set(scoped.flatMap(event => event.venues.map(venue => venue.center || venue.name).filter(Boolean)));
+  const categories = new Set(scoped.map(event => event.category).filter(Boolean));
   $("#stat-upcoming").textContent = String(upcoming.length);
   $("#stat-centers").textContent = String(centers.size);
   $("#stat-categories").textContent = String(categories.size);
@@ -72,7 +82,7 @@ function renderDateStrip() {
   }
   holder.innerHTML = days.map(iso => {
     const date = dateObject(iso);
-    const hasEvents = state.events.some(event => coversDate(event, iso) && !isPastEvent(event, today));
+    const hasEvents = state.events.some(event => matchesScope(event) && coversDate(event, iso) && !isPastEvent(event, today));
     const selected = state.date === iso;
     const todayClass = iso === today ? " today" : "";
     return '<button type="button" class="date-chip' + (hasEvents ? " has-events" : "") +
@@ -86,7 +96,8 @@ function renderDateStrip() {
 }
 
 function renderFilters() {
-  const categories = ["all", ...new Set(state.events.map(event => event.category).filter(Boolean))];
+  const scopedEvents = state.events.filter(matchesScope);
+  const categories = ["all", ...new Set(scopedEvents.map(event => event.category).filter(Boolean))];
   $("#category-filters").innerHTML = categories.map(category => {
     const label = category === "all" ? "All categories" : category;
     return '<button type="button" class="filter-chip' + (state.category === category ? " active" : "") +
@@ -94,7 +105,7 @@ function renderFilters() {
       escapeHtml(label) + '</button>';
   }).join("");
 
-  const centers = [...new Set(state.events.flatMap(event => event.venues.map(venue => venue.center || venue.name)).filter(Boolean))].sort();
+  const centers = [...new Set(scopedEvents.flatMap(event => event.venues.map(venue => venue.center || venue.name)).filter(Boolean))].sort();
   const select = $("#center-filter");
   const previous = state.center;
   select.innerHTML = '<option value="all">All centers</option>' + centers.map(center =>
@@ -115,7 +126,7 @@ function eventCard(event) {
       '<span class="card-category">' + escapeHtml(event.category) + '</span>' +
       (event.featured ? '<span class="featured-label">Featured</span>' : '') +
     '</div><div class="event-body">' +
-      '<div class="event-meta"><span>' + escapeHtml(date) + '</span>' +
+      '<div class="event-meta"><span class="scope-label">' + escapeHtml(scopeLabel(event.scope)) + '</span><span>' + escapeHtml(date) + '</span>' +
       (event.time ? '<span class="meta-sep"></span><span>' + escapeHtml(event.time) + '</span>' : '') + '</div>' +
       '<h4>' + escapeHtml(event.title) + '</h4>' +
       (event.description ? '<p class="event-desc">' + escapeHtml(event.description) + '</p>' : '') +
@@ -128,6 +139,7 @@ function eventCard(event) {
 function matchesFilters(event) {
   const past = isPastEvent(event, today);
   if (state.view === "upcoming" && past) return false;
+  if (!matchesScope(event)) return false;
   if (state.category !== "all" && event.category !== state.category) return false;
   if (state.center !== "all" && !event.venues.some(venue => (venue.center || venue.name) === state.center)) return false;
   if (state.date && !coversDate(event, state.date)) return false;
@@ -164,7 +176,7 @@ function renderEvents() {
 }
 
 function renderArchive() {
-  const past = state.events.filter(event => isPastEvent(event, today) && (event.photos.length || event.poster))
+  const past = state.events.filter(event => matchesScope(event) && isPastEvent(event, today) && (event.photos.length || event.poster))
     .sort((a,b) => (b.endDate || b.date).localeCompare(a.endDate || a.date));
   $("#archive-count").textContent = past.length ? past.length + " memories" : "Community archive";
   $("#gallery-grid").innerHTML = past.length ? past.map(event => {
@@ -201,9 +213,12 @@ function openEvent(id) {
     '<h2 id="dialog-title">' + escapeHtml(event.title) + '</h2>' +
     '<div class="dialog-meta"><span>' + escapeHtml(formatDate(event)) + '</span>' +
     (event.time ? '<span>' + escapeHtml(event.time) + '</span>' : '') +
-    (event.language ? '<span>' + escapeHtml(event.language) + '</span>' : '') + '</div>' +
+    (event.language ? '<span>' + escapeHtml(event.language) + '</span>' : '') +
+    '<span>' + escapeHtml(scopeLabel(event.scope)) + '</span><span>' + escapeHtml(modeLabel(event.mode)) + '</span></div>' +
+    (event.audience ? '<div class="dialog-audience">For: ' + escapeHtml(event.audience) + '</div>' : '') +
     (event.note ? '<div class="dialog-note">' + escapeHtml(event.note) + '</div>' : '') +
     (event.description ? '<p class="dialog-description">' + escapeHtml(event.description) + '</p>' : '') +
+    '<div class="dialog-share-row"><button type="button" class="dialog-share" data-share-event="' + escapeHtml(event.id) + '">Share this event ↗</button></div>' +
     '<div class="dialog-venues"><h3>Locations & registration</h3>' + venues + '</div>' +
     gallery + '</div>';
   dialog.showModal();
@@ -212,6 +227,39 @@ function openEvent(id) {
   });
 }
 
+async function shareEvent(id) {
+  const event = state.events.find(item => item.id === id);
+  if (!event) return;
+  const url = new URL(window.location.href);
+  url.searchParams.set("event", event.id);
+  url.hash = "offerings";
+  const details = [event.title,formatDate(event),event.time,venueLabel(event),scopeLabel(event.scope)].filter(Boolean).join(" · ");
+  try {
+    if (navigator.share) await navigator.share({title:event.title,text:details,url:url.href});
+    else if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(url.href);
+      toast("Event link copied. Share it with your community.");
+    } else window.prompt("Copy this event link",url.href);
+  } catch (error) {
+    if (error && error.name !== "AbortError") toast("Couldn't share this event. Please try again.");
+  }
+}
+function setScope(scope) {
+  state.scope = scope;
+  state.category = "all";
+  state.center = "all";
+  state.date = "";
+  document.querySelectorAll("[data-scope]").forEach(button => {
+    const active = button.dataset.scope === scope;
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-pressed",String(active));
+  });
+  renderStats();
+  renderFilters();
+  renderDateStrip();
+  renderEvents();
+  renderArchive();
+}
 function openLightbox(event, index) {
   const photos = event.photos.length ? event.photos : (event.poster ? [event.poster] : []);
   if (!photos.length) return;
@@ -253,6 +301,14 @@ function setView(view) {
 }
 
 function bindInteractions() {
+  $("#scope-switch").addEventListener("click", event => {
+    const button = event.target.closest("[data-scope]");
+    if (button) setScope(button.dataset.scope);
+  });
+  $("#dialog-content").addEventListener("click", event => {
+    const button = event.target.closest("[data-share-event]");
+    if (button) shareEvent(button.dataset.shareEvent);
+  });
   $("#date-strip").addEventListener("click", event => {
     const button = event.target.closest("[data-date]");
     if (!button) return;
@@ -313,29 +369,47 @@ function bindInteractions() {
 
 async function loadEvents() {
   const status = $("#data-status");
+  const cacheKey = "isha-ecity-events-cache-v2";
   try {
-    const response = await fetch(CONFIG.eventsCsvUrl, { cache: "no-store" });
+    const response = await fetch(CONFIG.eventsCsvUrl,{cache:"no-store"});
     if (!response.ok) throw new Error("The published event sheet returned " + response.status);
     const csv = await response.text();
     state.events = groupEvents(parseCsv(csv));
+    try { localStorage.setItem(cacheKey,JSON.stringify(state.events)); } catch (_) {}
     status.innerHTML = "<i></i> Live calendar";
+    status.classList.remove("is-error","is-cached");
     status.classList.add("is-live");
-    if (!state.events.length) {
-      $("#load-error").hidden = false;
-      $("#load-error").textContent = "The live sheet is connected, but it does not contain any published events yet.";
-    }
+    if (!state.events.length) state.dataNotice = "The live sheet is connected, but it does not contain any published events yet.";
   } catch (error) {
-    state.events = [];
-    status.innerHTML = "<i></i> Calendar unavailable";
-    status.classList.add("is-error");
-    $("#load-error").hidden = false;
-    $("#load-error").textContent = "We couldn't load the live event calendar. Please check your connection or try again. " + error.message;
+    let cached = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(cacheKey) || "[]");
+      if (Array.isArray(saved)) cached = saved;
+    } catch (_) {}
+    state.events = cached;
+    if (cached.length) {
+      status.innerHTML = "<i></i> Saved calendar";
+      status.classList.remove("is-error","is-live");
+      status.classList.add("is-cached");
+      state.dataNotice = "You're viewing the last saved calendar. Live updates are temporarily unavailable.";
+    } else {
+      status.innerHTML = "<i></i> Calendar unavailable";
+      status.classList.remove("is-live","is-cached");
+      status.classList.add("is-error");
+      state.dataNotice = "We couldn't load the live event calendar. Please check your connection or try again.";
+    }
   }
   renderStats();
   renderDateStrip();
   renderFilters();
   renderEvents();
   renderArchive();
+  if (state.dataNotice) {
+    $("#load-error").hidden = false;
+    $("#load-error").textContent = state.dataNotice;
+  }
+  const linkedEvent = new URLSearchParams(window.location.search).get("event");
+  if (linkedEvent) openEvent(linkedEvent);
 }
 
 bindInteractions();

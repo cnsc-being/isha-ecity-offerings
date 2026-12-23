@@ -1,7 +1,8 @@
 export const SHEET_COLUMNS = [
   "event_id", "title", "category", "date", "end_date", "time", "language",
   "note", "description", "ongoing", "venue_name", "area", "center",
-  "register_link", "map_link", "status", "poster_url", "photo_urls", "featured"
+  "register_link", "map_link", "status", "poster_url", "photo_urls", "featured",
+  "scope", "mode", "audience"
 ];
 
 export function parseCsv(text) {
@@ -59,6 +60,7 @@ export function normalizeImageUrl(value) {
   if (!text) return "";
   try {
     const url = new URL(text);
+    if (!["http:", "https:"].includes(url.protocol)) return "";
     if (url.hostname === "drive.google.com") {
       const id = url.pathname.match(/\/file\/d\/([^/]+)/)?.[1] || url.searchParams.get("id");
       if (id) return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w1600";
@@ -69,6 +71,34 @@ export function normalizeImageUrl(value) {
 
 function truthy(value) {
   return /^(yes|true|1|y|on)$/i.test(String(value || "").trim());
+}
+
+export function normalizeScope(value, row = {}) {
+  const text = String(value || "").trim().toLowerCase();
+  const aliases = {
+    local:"local", ecity:"local", "e-city":"local", "electronic city":"local", "electronic city sector":"local", sector:"local",
+    bengaluru:"bengaluru", bangalore:"bengaluru", city:"bengaluru",
+    ashram:"ashram", coimbatore:"ashram", "sadhguru sannidhi":"ashram",
+    online:"online", webinar:"online", virtual:"online",
+    global:"global", national:"global", "india-wide":"global", "isha-wide":"global"
+  };
+  if (aliases[text]) return aliases[text];
+  const place = [row.venue_name,row.venue,row.area,row.center,row.location].filter(Boolean).join(" ").toLowerCase();
+  if (/electronic city|ecity|singasandra|chandapura|begur|jigani|anekal/.test(place)) return "local";
+  if (/online|webinar|virtual|zoom|livestream|live stream/.test(place)) return "online";
+  if (/isha yoga center|coimbatore|sadhguru sannidhi|ashram/.test(place)) return "ashram";
+  if (/bengaluru|bangalore/.test(place)) return "bengaluru";
+  if (/national|india-wide|international|global/.test(place)) return "global";
+  return "local";
+}
+
+export function normalizeMode(value, scope, row = {}) {
+  const text = String(value || "").trim().toLowerCase().replace(/_/g, "-");
+  if (["online","virtual"].includes(text)) return "online";
+  if (["hybrid","both"].includes(text)) return "hybrid";
+  if (["in-person","in person","onsite","on-site"].includes(text)) return "in-person";
+  const place = [row.venue_name,row.venue,row.area,row.center,row.location].filter(Boolean).join(" ").toLowerCase();
+  return scope === "online" || /online|webinar|virtual|zoom|livestream|live stream/.test(place) ? "online" : "in-person";
 }
 
 export function groupEvents(rows) {
@@ -88,6 +118,9 @@ export function groupEvents(rows) {
         poster: normalizeImageUrl(row.poster_url || row.poster || ""),
         photos: parseImageList(row.photo_urls || row.photos || row.gallery_photos || ""),
         featured: truthy(row.featured),
+        scope: normalizeScope(row.scope || row.reach || row.region, row),
+        mode: normalizeMode(row.mode || row.format, normalizeScope(row.scope || row.reach || row.region, row), row),
+        audience: row.audience || row.eligibility || "Open to all",
         venues: []
       });
     }

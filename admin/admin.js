@@ -27,6 +27,9 @@ function slugify(value) {
   return String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,44) || "event";
 }
+function scopeName(value) {
+  return ({local:"ECity sector",bengaluru:"Bengaluru",ashram:"Ashram",online:"Online",global:"Isha-wide"})[value] || "ECity sector";
+}
 function dateForPreview() {
   return $("#ongoing").checked ? "Ongoing" : formatDate({
     date: $("#date").value,
@@ -40,9 +43,9 @@ function addVenue(values) {
   item.className = "venue-editor";
   item.innerHTML = '<div class="venue-editor-head"><span>Location ' + count + '</span><button class="remove-venue" type="button">Remove ×</button></div>' +
     '<div class="venue-fields">' +
-    '<div class="field full"><label>Venue name <span>*</span></label><input data-venue="name" required placeholder="e.g. Incture Technologies"></div>' +
+    '<div class="field full"><label>Venue name <span data-required-mark>*</span></label><input data-venue="name" placeholder="e.g. Incture Technologies"></div>' +
     '<div class="field"><label>Area / locality</label><input data-venue="area" placeholder="e.g. Electronic City Phase 1"></div>' +
-    '<div class="field"><label>Center</label><input data-venue="center" placeholder="e.g. Electronic City"></div>' +
+    '<div class="field"><label>Center</label><input data-venue="center" list="known-centers" placeholder="e.g. Electronic City"></div>' +
     '<div class="field"><label>Registration link</label><input data-venue="registerLink" type="url" placeholder="https://…"></div>' +
     '<div class="field"><label>Google Maps link</label><input data-venue="mapLink" type="url" placeholder="https://maps.app.goo.gl/…"></div>' +
     '</div>';
@@ -54,6 +57,7 @@ function addVenue(values) {
     item.querySelector('[data-venue="mapLink"]').value = values.mapLink || values.map_link || "";
   }
   venueList.append(item);
+  updateVenueRequirements();
   item.querySelector(".remove-venue").addEventListener("click", () => {
     if (venueList.querySelectorAll(".venue-editor").length === 1) {
       showToast("Keep at least one location. You can leave the venue name blank only for an online offering.");
@@ -92,6 +96,8 @@ function readEvent() {
     id, title, category: $("#category").value, date: ongoing ? "" : date,
     endDate: ongoing ? "" : $("#end-date").value, time: clean($("#time").value),
     language: $("#language").value, note: clean($("#note").value),
+    scope: $("#scope").value, mode: $("#mode").value,
+    audience: clean($("#audience").value) || "Open to all",
     description: clean($("#description").value), ongoing,
     status: $("#status").value, featured: $("#featured").checked,
     poster: normalizeImageUrl($("#poster-url").value),
@@ -102,6 +108,7 @@ function updatePreview() {
   const event = readEvent();
   $("#preview-title").textContent = event.title || "Your event title";
   $("#preview-category").textContent = event.category || "Sangha";
+  $("#preview-scope").textContent = scopeName(event.scope);
   $("#preview-date").textContent = dateForPreview();
   $("#preview-description").textContent = event.description || "A short description of what participants can expect will appear here.";
   const venue = event.venues[0];
@@ -141,7 +148,10 @@ function rowFor(event, venue) {
     status: event.status,
     poster_url: event.poster,
     photo_urls: event.photos.join("|"),
-    featured: event.featured ? "yes" : "no"
+    featured: event.featured ? "yes" : "no",
+    scope: event.scope,
+    mode: event.mode,
+    audience: event.audience
   };
 }
 function toTsv(rows) {
@@ -155,7 +165,17 @@ function toCsv(rows) {
   return [SHEET_COLUMNS.map(quoteCsv).join(",")]
     .concat(rows.map(row => SHEET_COLUMNS.map(column => quoteCsv(row[column])).join(","))).join("\r\n");
 }
+function updateVenueRequirements() {
+  const online = $("#mode").value === "online";
+  venueList.querySelectorAll('[data-venue="name"]').forEach(field => {
+    field.required = !online;
+    field.placeholder = online ? "Online venue (optional)" : "e.g. Incture Technologies";
+    const marker = field.parentElement.querySelector("[data-required-mark]");
+    if (marker) marker.hidden = online;
+  });
+}
 function validateForm() {
+  updateVenueRequirements();
   const ongoing = $("#ongoing").checked;
   $("#date").required = !ongoing;
   if (ongoing) { $("#date").value = ""; $("#end-date").value = ""; }
@@ -235,6 +255,9 @@ function loadDraft(id) {
   $("#event-id").value = event.id || "";
   $("#title").value = event.title || "";
   $("#category").value = event.category || "Sangha";
+  $("#scope").value = event.scope || "local";
+  $("#mode").value = event.mode || "in-person";
+  $("#audience").value = event.audience || "Open to all";
   $("#date").value = event.date || "";
   $("#end-date").value = event.endDate || "";
   $("#time").value = event.time || "";
@@ -250,6 +273,7 @@ function loadDraft(id) {
   (event.venues && event.venues.length ? event.venues : [{}]).forEach(addVenue);
   $("#publish-panel").hidden = true;
   updateDateControls();
+  updateVenueRequirements();
   updatePreview();
   window.scrollTo({top:0,behavior:"smooth"});
   showToast("Draft loaded.");
@@ -279,6 +303,7 @@ function bind() {
     clearForm();
   });
   $("#ongoing").addEventListener("change", () => { updateDateControls(); updatePreview(); });
+  $("#mode").addEventListener("change", () => { updateVenueRequirements(); updatePreview(); });
   form.addEventListener("input", updatePreview);
   form.addEventListener("change", updatePreview);
   $("#copy-rows").addEventListener("click", async () => {
