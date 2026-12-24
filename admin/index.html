@@ -89,16 +89,18 @@
               </div>
             </div>
             <div class="field-grid">
-              <div class="field"><label for="scope">Location group</label>
-                <select id="scope" name="scope">
-                  <option value="local">Electronic City Sector</option>
-                  <option value="ashram">Ashram · SSB / IYC Coimbatore</option>
-                  <option value="online">Online</option>
-                  <optgroup label="Other / legacy reach">
-                    <option value="bengaluru">Bengaluru-wide · other venues</option>
-                    <option value="global">Isha-wide / global</option>
-                  </optgroup>
+              <div class="field"><label for="organizer">Organiser <span>*</span></label>
+                <select id="organizer" name="organizer" required>
+                  <option value="Electronic City Sector">Electronic City Sector</option>
+                  <option value="ECity Center">ECity Center</option>
+                  <option value="Singasandra Center">Singasandra Center</option>
+                  <option value="Chandapura Center">Chandapura Center</option>
+                  <option value="Begur Sub-center">Begur Sub-center</option>
+                  <option value="Sadhguru Sannidhi Bengaluru (SSB)">Sadhguru Sannidhi Bengaluru (SSB)</option>
+                  <option value="Isha Yoga Center Coimbatore (IYC)">Isha Yoga Center Coimbatore (IYC)</option>
+                  <option value="Other / Joint">Other / Joint</option>
                 </select>
+                <small class="field-help">Who is organising or conducting this offering? This is separate from the venue.</small>
               </div>
               <div class="field"><label for="mode">How can people join?</label>
                 <select id="mode" name="mode">
@@ -137,18 +139,8 @@
             <div class="field"><label for="photo-urls">Past-event photos <small>(optional, one image link per line)</small></label><textarea id="photo-urls" name="photo_urls" rows="3" placeholder="https://drive.google.com/file/d/…&#10;https://drive.google.com/file/d/…"></textarea><small class="field-help">Add photos after the event. They will automatically appear in the Past moments gallery when the event date has passed.</small></div>
 
             <div class="admin-divider"></div>
-            <div class="admin-card-heading compact"><div><span class="step-kicker">03 / Where to join</span><h2>Add locations.</h2><p>An event can have multiple centers. Add each venue separately.</p></div><button class="button button-outline button-small" id="add-venue" type="button">＋ Add venue</button></div>
-            <div class="venue-shortcuts" id="venue-shortcuts" aria-label="Quick venue choices">
-              <span>Quick add</span>
-              <button type="button" data-center-preset="Electronic City">ECity (center)</button>
-              <button type="button" data-center-preset="Singasandra">Singasandra (center)</button>
-              <button type="button" data-center-preset="Chandapura">Chandapura (center)</button>
-              <button type="button" data-center-preset="Begur">Begur (sub-center)</button>
-              <button type="button" data-center-preset="Sadhguru Sannidhi">SSB · Bengaluru</button>
-              <button type="button" data-center-preset="IYC Coimbatore">IYC · Coimbatore</button>
-              <button type="button" data-center-preset="Online">Online</button>
-            </div>
-            <div id="venues-list" class="venues-list"></div>
+            <div class="admin-card-heading compact"><div><span class="step-kicker">03 / Venue details</span><h2>Add venues.</h2><p>Enter the actual place where people will gather. An event can have multiple venues, each with its own map and registration link.</p></div><button class="button button-outline button-small" id="add-venue" type="button">＋ Add venue</button></div>
+<div id="venues-list" class="venues-list"></div>
 
             <div class="admin-actions">
               <button class="button button-dark" id="prepare-publish" type="button">Prepare event <span>→</span></button>
@@ -156,14 +148,7 @@
               <button class="button button-quiet" id="clear-form" type="button">Clear</button>
             </div>
           </form>
-          <datalist id="known-centers">
-            <option value="Electronic City"></option><option value="ECity"></option>
-            <option value="Singasandra"></option><option value="Chandapura"></option>
-            <option value="Begur Sub-center"></option>
-            <option value="Sadhguru Sannidhi Bengaluru (SSB)"></option>
-            <option value="Isha Yoga Center Coimbatore (IYC)"></option>
-            <option value="Online"></option>
-          </datalist>
+
         </div>
 
         <section class="admin-card publish-card" id="publish-panel" hidden>
@@ -191,7 +176,7 @@
           <div class="preview-heading"><span class="step-kicker">Live preview</span><h2>How people will see it</h2><p>Changes update as you type.</p></div>
           <div class="preview-card" id="event-preview">
             <div class="preview-poster" id="preview-poster"><div class="preview-poster-art"><span>Isha ECity · Offering</span><strong>Your event title</strong><i>✳︎</i></div></div>
-            <div class="preview-card-body"><div class="preview-meta"><span id="preview-category">Sangha</span><span id="preview-scope">Electronic City Sector</span><span id="preview-date">Date to be announced</span></div><h3 id="preview-title">Your event title</h3><p id="preview-description">A short description of what participants can expect will appear here.</p><div class="preview-venue" id="preview-venue">⌖ Venue details appear here</div><div class="preview-card-footer"><span>Event details ↗</span><b>Register →</b></div></div>
+            <div class="preview-card-body"><div class="preview-meta"><span id="preview-category">Sangha</span><span id="preview-organizer">Electronic City Sector</span><span id="preview-date">Date to be announced</span></div><h3 id="preview-title">Your event title</h3><p id="preview-description">A short description of what participants can expect will appear here.</p><div class="preview-venue" id="preview-venue">⌖ Venue details appear here</div><div class="preview-card-footer"><span>Event details ↗</span><b>Register →</b></div></div>
           </div>
           <div class="preview-tip"><span>✳︎</span><p><strong>Publishing tip</strong><br>A clear title, specific time, location and poster help people decide quickly. Add gallery photos after the event to preserve the memory.</p></div>
           <div class="preview-checklist"><strong>Before publishing</strong><label><input type="checkbox"> Date and timing checked</label><label><input type="checkbox"> Venue and map verified</label><label><input type="checkbox"> Registration link tested</label><label><input type="checkbox"> Poster is publicly viewable</label></div>
