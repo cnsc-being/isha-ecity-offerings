@@ -118,7 +118,7 @@ img { max-width: 100%; }
 .event-poster { width: 100%; height: 176px; background: linear-gradient(135deg, #e8e9dd, #f3e4d2); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .event-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .poster-fallback { position: relative; width: 100%; height: 100%; padding: 21px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; color: var(--green); background: radial-gradient(circle at 78% 22%, rgba(223,164,99,.55), transparent 40%), linear-gradient(135deg, #e8eee3, #f8eee1); }
-.poster-fallback:after { content: "✳"; position: absolute; right: 15px; bottom: -35px; font-size: 130px; line-height: 1; opacity: .1; }
+.poster-fallback:after { content: "✳︎"; position: absolute; right: 15px; bottom: -35px; font-size: 130px; line-height: 1; opacity: .1; }
 .poster-kicker { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
 .poster-title { max-width: 82%; font-family: "Playfair Display", Georgia, serif; font-size: 23px; line-height: 1.04; position: relative; z-index: 1; }
 .card-category { position: absolute; top: 12px; left: 12px; padding: 6px 9px; border-radius: 999px; background: rgba(255,254,250,.9); color: var(--green); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; }
@@ -438,7 +438,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .event-poster{position:relative;height:178px;overflow:hidden;background:#ded2bd}
 .event-poster>img{width:100%;height:100%;display:block;object-fit:cover}
 .poster-fallback{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:end;align-items:flex-start;padding:22px;overflow:hidden;background:radial-gradient(circle at 76% 20%,rgba(255,244,216,.8) 0 8%,transparent 8.5%),radial-gradient(circle at 76% 20%,transparent 0 19%,rgba(255,245,220,.3) 19.5% 20%,transparent 20.5%),linear-gradient(125deg,#b45f36,#d49a61 53%,#e6cda6);color:#fffaf0}
-.poster-fallback:before{content:"✳";position:absolute;right:18px;top:-45px;color:rgba(255,249,232,.35);font-size:210px;line-height:1;transform:rotate(17deg)}
+.poster-fallback:before{content:"✳︎";position:absolute;right:18px;top:-45px;color:rgba(255,249,232,.35);font-size:210px;line-height:1;transform:rotate(17deg)}
 .poster-fallback:after{content:"";position:absolute;width:190px;height:190px;right:2px;top:-55px;border:1px solid rgba(255,250,235,.28);border-radius:50%;box-shadow:0 0 0 14px rgba(255,250,235,.06),0 0 0 29px rgba(255,250,235,.045)}
 .poster-kicker{position:relative;z-index:1;margin-bottom:7px;font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
 .poster-title{position:relative;z-index:1;max-width:75%;font:400 27px/1.05 var(--serif)}
@@ -583,3 +583,27 @@ button,a{-webkit-tap-highlight-color:transparent}
 
 /* Multi-location registration guidance */
 .dialog-venue-hint{margin:0 0 10px;padding:10px 12px;border-left:2px solid var(--saffron);border-radius:0 8px 8px 0;background:rgba(198,107,52,.075);color:#6f5b49;font-size:10px;line-height:1.55}
+
+
+/* Phone refinements: compact date header and text-style Isha motif */
+@media(max-width:760px){
+  .intro{padding:29px 0 18px}
+  .intro h1{font-size:clamp(38px,9.6vw,51px);line-height:.98}
+  .intro p{max-width:285px;font-size:11.5px;line-height:1.45;margin-top:9px}
+  .intro-bindu{right:1%;bottom:6px;width:58px;height:58px;font-size:32px}
+  .intro-bindu:before{inset:7px}
+  .intro-bindu:after{inset:15px}
+  .date-panel{padding:12px 11px 9px}
+  .date-panel-top{align-items:center;gap:8px;margin-bottom:9px}
+  .date-heading{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+  .date-heading .eyebrow{font-size:7px;letter-spacing:1.1px;white-space:nowrap}
+  .date-heading strong{font-size:17px;line-height:1.1;white-space:nowrap}
+  .date-tools{flex:0 0 auto;gap:8px;white-space:nowrap}
+  .date-month{font-size:8px;white-space:nowrap}
+  .today-button{white-space:nowrap}
+  .date-chip{flex-basis:49px;min-height:66px}
+  .discovery-tools{padding-top:11px;padding-bottom:3px}
+  .active-filters{padding-top:3px}
+}
+.poster-fallback:before{font-family:Georgia,serif;font-variant-emoji:text}
+.intro-bindu,.footer-mark,.poster-preview-symbol{font-variant-emoji:text}
