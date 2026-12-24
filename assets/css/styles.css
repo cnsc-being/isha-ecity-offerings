@@ -599,7 +599,7 @@ button,a{-webkit-tap-highlight-color:transparent}
   .date-heading .eyebrow{font-size:7px;letter-spacing:1.1px;white-space:nowrap}
   .date-heading strong{font-size:17px;line-height:1.1;white-space:nowrap}
   .date-tools{flex:0 0 auto;gap:8px;white-space:nowrap}
-  .date-month{font-size:8px;white-space:nowrap}
+  .date-month{display:block;font-size:8px;white-space:nowrap}
   .today-button{white-space:nowrap}
   .date-chip{flex-basis:49px;min-height:66px}
   .discovery-tools{padding-top:11px;padding-bottom:3px}
