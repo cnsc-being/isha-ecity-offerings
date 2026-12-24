@@ -180,9 +180,39 @@ function renderActiveFilters() {
   ).join("");
 }
 
+function driveImageFallbacks(source) {
+  try {
+    const url = new URL(source);
+    if (url.hostname !== "drive.google.com" && url.hostname !== "drive.usercontent.google.com") return [];
+    const id = url.searchParams.get("id") || url.pathname.match(/\/file\/d\/([^/]+)/)?.[1] || "";
+    if (!id) return [];
+    const encoded = encodeURIComponent(id);
+    return [
+      "https://lh3.googleusercontent.com/d/" + encoded + "=w1600",
+      "https://drive.google.com/uc?export=view&id=" + encoded
+    ];
+  } catch (_) {
+    return [];
+  }
+}
+
+function attachPosterFallback(image, fallback) {
+  if (!image) return;
+  let attempts = driveImageFallbacks(image.dataset.originalSrc || image.src);
+  image.addEventListener("error", function retryPoster() {
+    const next = attempts.shift();
+    if (next && next !== image.src) {
+      image.src = next;
+      return;
+    }
+    image.hidden = true;
+    if (fallback) fallback.hidden = false;
+  });
+}
+
 function eventCard(event) {
   const poster = event.poster
-    ? '<img data-poster src="' + escapeHtml(event.poster) + '" alt="Poster for ' + escapeHtml(event.title) + '" loading="lazy"><div class="poster-fallback" hidden><span class="poster-kicker">Isha ECity · Offering</span><span class="poster-title">' + escapeHtml(event.title) + '</span></div>'
+    ? '<img data-poster data-original-src="' + escapeHtml(event.poster) + '" src="' + escapeHtml(event.poster) + '" alt="Poster for ' + escapeHtml(event.title) + '" loading="lazy"><div class="poster-fallback" hidden><span class="poster-kicker">Isha ECity · Offering</span><span class="poster-title">' + escapeHtml(event.title) + '</span></div>'
     : '<div class="poster-fallback"><span class="poster-kicker">Isha ECity · ' + escapeHtml(event.category) + '</span><span class="poster-title">' + escapeHtml(event.title) + '</span></div>';
   const register = mainRegisterLink(event);
   const multipleLocations = event.venues.length > 1;
@@ -243,11 +273,7 @@ function renderEvents() {
   $("#load-error").hidden = Boolean(state.events.length);
   $("#load-error").textContent = "";
   document.querySelectorAll("[data-poster]").forEach(image => {
-    image.addEventListener("error", () => {
-      image.hidden = true;
-      const fallback = image.parentElement.querySelector(".poster-fallback");
-      if (fallback) fallback.hidden = false;
-    }, { once: true });
+    attachPosterFallback(image,image.parentElement.querySelector(".poster-fallback"));
   });
 }
 
@@ -286,7 +312,7 @@ function openEvent(id) {
   const gallery = event.photos.length ? '<div class="dialog-gallery"><h3>Event moments</h3><div class="dialog-gallery-grid">' +
     event.photos.slice(0,8).map((photo,index) => '<button type="button" data-dialog-photo="' + index + '" aria-label="View photo ' + (index+1) + '"><img src="' + escapeHtml(photo) + '" alt="" loading="lazy"></button>').join("") +
     '</div></div>' : "";
-  const poster = event.poster ? '<img class="dialog-poster" src="' + escapeHtml(event.poster) + '" alt="Poster for ' + escapeHtml(event.title) + '">' : "";
+  const poster = event.poster ? '<img class="dialog-poster" data-dialog-poster data-original-src="' + escapeHtml(event.poster) + '" src="' + escapeHtml(event.poster) + '" alt="Poster for ' + escapeHtml(event.title) + '">' : "";
   $("#dialog-content").innerHTML = poster + '<div class="dialog-content">' +
     '<div class="dialog-kicker">' + escapeHtml(event.category) + (event.featured ? " · Featured" : "") + '</div>' +
     '<h2 id="dialog-title">' + escapeHtml(event.title) + '</h2>' +
@@ -300,6 +326,7 @@ function openEvent(id) {
     '<div class="dialog-share-row"><button type="button" class="dialog-share" data-share-event="' + escapeHtml(event.id) + '">Share this event ↗</button></div>' +
     '<div class="dialog-venues"><h3>' + (event.venues.length > 1 ? 'Choose your location' : 'Location & registration') + '</h3>' + multiLocationNote + venues + '</div>' +
     gallery + '</div>';
+  attachPosterFallback($("#dialog-content [data-dialog-poster]"),null);
   dialog.showModal();
   dialog.querySelectorAll("[data-dialog-photo]").forEach(button => {
     button.addEventListener("click", () => openLightbox(event, Number(button.dataset.dialogPhoto)));
