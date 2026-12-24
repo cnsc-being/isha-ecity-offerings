@@ -233,3 +233,13 @@
   .publish-actions #copy-open-sheet,.publish-actions #open-sheet { grid-column:1/-1; }
   .publish-actions #copy-open-sheet { min-height:46px; }
 }
+
+
+/* Keep form controls inside their mobile grid cells, including native date inputs. */
+.admin-body,.admin-body *{box-sizing:border-box}
+@media(max-width:700px){
+  .field-grid,.venue-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .field-grid>* ,.venue-fields>*{min-width:0}
+  .field input,.field select,.field textarea{max-width:100%;box-sizing:border-box}
+  input[type="date"]{min-width:0;width:100%;max-width:100%;font-size:11px;padding-left:8px;padding-right:8px}
+}
