@@ -13,21 +13,6 @@ export const EVENT_CATEGORIES = [
   "Other"
 ];
 
-export const EVENT_CATEGORIES = [
-  "Sadhana Support",
-  "Inner Engineering (Program)",
-  "Hatha Yoga (Program)",
-  "Guru Pooja (Program)",
-  "Karma Sadhana (Volunteering)",
-  "Sangha",
-  "Sannidhi Pooja",
-  "Devi Pournami Pooja",
-  "Webinar",
-  "MoM Sessions",
-  "Free Yoga Sessions",
-  "Other"
-];
-
 export function normalizeCategory(value, title = "") {
   const raw = String(value || "").trim();
   const key = raw.toLowerCase().replace(/[’']/g, "").replace(/&/g, "and").replace(/\s+/g, " ");
