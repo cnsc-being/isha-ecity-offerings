@@ -607,3 +607,35 @@ button,a{-webkit-tap-highlight-color:transparent}
 }
 .poster-fallback:before{font-family:Georgia,serif;font-variant-emoji:text}
 .intro-bindu,.footer-mark,.poster-preview-symbol{font-variant-emoji:text}
+
+
+/* Featured badge: keep it content-sized on mobile as well as desktop.
+   The earlier mobile rule set bottom:7px; reset it so top+bottom
+   do not stretch this absolutely positioned span to poster height. */
+.featured-label{
+  top:12px;
+  right:12px;
+  bottom:auto;
+  left:auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:max-content;
+  height:auto;
+  min-height:0;
+  padding:6px 10px;
+  line-height:1.2;
+  white-space:nowrap;
+  box-sizing:border-box;
+}
+@media(max-width:760px){
+  .featured-label{
+    top:7px;
+    right:7px;
+    bottom:auto;
+    left:auto;
+    padding:4px 7px;
+    font-size:8px;
+    line-height:1.2;
+  }
+}
