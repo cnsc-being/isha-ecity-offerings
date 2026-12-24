@@ -13,8 +13,8 @@ The publishing workspace is a browser-based event composer. It does not write di
 ## Publishing an event
 
 1. Open \`/admin/\` on the site.
-2. Fill the event title, category, event reach, participation mode, audience, dates, time, language and description.
-3. Add one or more venues. Use one venue per row; the composer repeats the event details and keeps a shared event ID.
+2. Fill the event title, category, organiser, participation mode, audience, dates, time, language and description.
+3. Add one or more actual venues. Each venue has its own venue name, map link and registration link. The organiser is selected once for the event and repeated on each venue row.
 4. Add a public poster image URL. For Google Drive, upload the file, set General access to **Anyone with the link – Viewer**, then paste its share link. Drive file links are converted to thumbnail URLs.
 5. Add past-event photos in the gallery field, one image URL per line. Add these after the program has happened; completed events with photos are automatically included in the Past moments section.
 6. Choose **Published** to display it publicly or **Draft** to keep it out of the public calendar.
