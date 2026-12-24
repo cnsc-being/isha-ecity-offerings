@@ -1,3 +1,67 @@
+export const EVENT_CATEGORIES = [
+  "Sadhana Support",
+  "Inner Engineering (Program)",
+  "Hatha Yoga (Program)",
+  "Guru Pooja (Program)",
+  "Karma Sadhana (Volunteering)",
+  "Sangha",
+  "Sannidhi Pooja",
+  "Devi Pournami Pooja",
+  "Webinar",
+  "MoM Sessions",
+  "Free Yoga Sessions",
+  "Other"
+];
+
+export function normalizeCategory(value, title = "") {
+  const raw = String(value || "").trim();
+  const key = raw.toLowerCase().replace(/[’']/g, "").replace(/&/g, "and").replace(/\\s+/g, " ");
+  const name = String(title || "").toLowerCase();
+
+  // Prefer a specific title signal over older, broad category labels.
+  if (/inner engineering|\\bie\\b/.test(name)) return "Inner Engineering (Program)";
+  if (/hatha yoga|surya kriya|yogasana|bhuta shuddhi/.test(name)) return "Hatha Yoga (Program)";
+  if (/guru pooja|guru puja/.test(name)) return "Guru Pooja (Program)";
+  if (/sannidhi pooja|sannidhi puja/.test(name)) return "Sannidhi Pooja";
+  if (/devi pournami|devi pournama|pournami pooja|purnima pooja/.test(name)) return "Devi Pournami Pooja";
+  if (/miracle of mind|\\bmom\\b|7[- ]minute meditation/.test(name)) return "MoM Sessions";
+  if (/free yoga/.test(name)) return "Free Yoga Sessions";
+  if (/webinar|online session|virtual session/.test(name)) return "Webinar";
+  if (/monthly satsang|satsang|get[- ]together|community gathering|sangha|celebration|music and dance/.test(name)) return "Sangha";
+  if (/karma sadhana|volunteer|\\bseva\\b/.test(name)) return "Karma Sadhana (Volunteering)";
+  if (/sadhana support|sadhana|deep dive|practice support|kriya support/.test(name)) return "Sadhana Support";
+
+  const aliases = {
+    "sadhana":"Sadhana Support",
+    "sadhana support":"Sadhana Support",
+    "inner engineering":"Inner Engineering (Program)",
+    "inner engineering (program)":"Inner Engineering (Program)",
+    "hatha yoga":"Hatha Yoga (Program)",
+    "hatha yoga (program)":"Hatha Yoga (Program)",
+    "guru pooja":"Guru Pooja (Program)",
+    "guru puja":"Guru Pooja (Program)",
+    "guru pooja (program)":"Guru Pooja (Program)",
+    "karma sadhana":"Karma Sadhana (Volunteering)",
+    "seva":"Karma Sadhana (Volunteering)",
+    "volunteering":"Karma Sadhana (Volunteering)",
+    "karma sadhana (volunteering)":"Karma Sadhana (Volunteering)",
+    "sangha":"Sangha",
+    "community":"Sangha",
+    "celebration":"Sangha",
+    "sannidhi pooja":"Sannidhi Pooja",
+    "sannidhi puja":"Sannidhi Pooja",
+    "devi pournami pooja":"Devi Pournami Pooja",
+    "devi pournami puja":"Devi Pournami Pooja",
+    "webinar":"Webinar",
+    "mom":"MoM Sessions",
+    "miracle of mind":"MoM Sessions",
+    "mom sessions":"MoM Sessions",
+    "free yoga":"Free Yoga Sessions",
+    "free yoga sessions":"Free Yoga Sessions"
+  };
+  return aliases[key] || (EVENT_CATEGORIES.includes(raw) ? raw : "Other");
+}
+
 export const SHEET_COLUMNS = [
   "event_id", "title", "category", "date", "end_date", "time", "language",
   "note", "description", "ongoing", "venue_name", "area", "center",
@@ -75,18 +139,21 @@ function truthy(value) {
 
 export function normalizeScope(value, row = {}) {
   const text = String(value || "").trim().toLowerCase();
+  const place = [row.venue_name,row.venue,row.area,row.center,row.location].filter(Boolean).join(" ").toLowerCase();
+
+  // The two ashrams are both in-person ashram destinations, even when older rows say Bengaluru.
+  if (/sadhguru\\s*sannidhi|\\bssb\\b|isha yoga center|\\biyc\\b|coimbatore/.test(place)) return "ashram";
+  if (/online|webinar|virtual|zoom|livestream|live stream/.test(place)) return "online";
+
   const aliases = {
     local:"local", ecity:"local", "e-city":"local", "electronic city":"local", "electronic city sector":"local", sector:"local",
     bengaluru:"bengaluru", bangalore:"bengaluru", city:"bengaluru",
-    ashram:"ashram", coimbatore:"ashram", "sadhguru sannidhi":"ashram",
+    ashram:"ashram", coimbatore:"ashram", "sadhguru sannidhi":"ashram", ssb:"ashram", iyc:"ashram",
     online:"online", webinar:"online", virtual:"online",
     global:"global", national:"global", "india-wide":"global", "isha-wide":"global"
   };
   if (aliases[text]) return aliases[text];
-  const place = [row.venue_name,row.venue,row.area,row.center,row.location].filter(Boolean).join(" ").toLowerCase();
-  if (/electronic city|ecity|singasandra|chandapura|begur|jigani|anekal/.test(place)) return "local";
-  if (/online|webinar|virtual|zoom|livestream|live stream/.test(place)) return "online";
-  if (/isha yoga center|coimbatore|sadhguru sannidhi|ashram/.test(place)) return "ashram";
+  if (/electronic city|ecity|singasandra|chandapura|begur/.test(place)) return "local";
   if (/bengaluru|bangalore/.test(place)) return "bengaluru";
   if (/national|india-wide|international|global/.test(place)) return "global";
   return "local";
@@ -110,7 +177,7 @@ export function groupEvents(rows) {
     const id = row.event_id || row.id || (title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + date);
     if (!grouped.has(id)) {
       grouped.set(id, {
-        id, title, category: row.category || row.cat || "Sangha",
+        id, title, category: normalizeCategory(row.category || row.cat || "Sangha", title),
         date, endDate: normalizeDate(row.end_date),
         time: row.time || "", language: row.language || row.lang || "",
         note: row.note || "", description: row.description || row.desc || "",
