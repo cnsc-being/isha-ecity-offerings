@@ -15,6 +15,7 @@ export const EVENT_CATEGORIES = [
 
 export function normalizeCategory(value, title = "") {
   const raw = String(value || "").trim();
+  if (EVENT_CATEGORIES.includes(raw)) return raw;
   const key = raw.toLowerCase().replace(/[’']/g, "").replace(/&/g, "and").replace(/\s+/g, " ");
   const name = String(title || "").toLowerCase();
 
@@ -59,7 +60,7 @@ export function normalizeCategory(value, title = "") {
     "free yoga":"Free Yoga Sessions",
     "free yoga sessions":"Free Yoga Sessions"
   };
-  return aliases[key] || (EVENT_CATEGORIES.includes(raw) ? raw : "Other");
+  return aliases[key] || (raw ? "Other" : "Sangha");
 }
 
 export const SHEET_COLUMNS = [
@@ -177,7 +178,7 @@ export function groupEvents(rows) {
     const id = row.event_id || row.id || (title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + date);
     if (!grouped.has(id)) {
       grouped.set(id, {
-        id, title, category: normalizeCategory(row.category || row.cat || "Sangha", title),
+        id, title, category: normalizeCategory(row.category || row.cat || "", title),
         date, endDate: normalizeDate(row.end_date),
         time: row.time || "", language: row.language || row.lang || "",
         note: row.note || "", description: row.description || row.desc || "",
