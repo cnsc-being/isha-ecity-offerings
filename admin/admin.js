@@ -248,16 +248,16 @@ function updatePreview() {
   const holder = $("#preview-poster");
   holder.innerHTML = event.poster
     ? '<img src="' + safeText(event.poster) + '" alt="Event poster preview">'
-    : '<div class="preview-poster-art"><span>Isha ECity · ' + safeText(event.category) + '</span><strong>' + safeText(event.title || "Your event title") + '</strong><i>✳</i></div>';
+    : '<div class="preview-poster-art"><span>Isha ECity · ' + safeText(event.category) + '</span><strong>' + safeText(event.title || "Your event title") + '</strong><i>✳︎</i></div>';
   const posterPreview = $("#poster-preview");
   posterPreview.innerHTML = event.poster
     ? '<img src="' + safeText(event.poster) + '" alt="Poster preview">'
-    : '<span class="poster-preview-symbol">✳</span><span>Poster preview will appear here</span>';
+    : '<span class="poster-preview-symbol">✳︎</span><span>Poster preview will appear here</span>';
   holder.querySelector("img")?.addEventListener("error", () => {
-    holder.innerHTML = '<div class="preview-poster-art"><span>Poster could not load</span><strong>' + safeText(event.title || "Your event title") + '</strong><i>✳</i></div>';
+    holder.innerHTML = '<div class="preview-poster-art"><span>Poster could not load</span><strong>' + safeText(event.title || "Your event title") + '</strong><i>✳︎</i></div>';
   }, { once:true });
   posterPreview.querySelector("img")?.addEventListener("error", () => {
-    posterPreview.innerHTML = '<span class="poster-preview-symbol">✳</span><span>Could not load this image. Check the sharing settings.</span>';
+    posterPreview.innerHTML = '<span class="poster-preview-symbol">✳︎</span><span>Could not load this image. Check the sharing settings.</span>';
   }, { once:true });
 }
 function rowFor(event, venue) {
