@@ -75,10 +75,10 @@ function saveSheetConnection() {
 }
 function applyTemplate(name) {
   const templates = {
-    sangha:{category:"Sangha",scope:"local",mode:"in-person",audience:"Open to all",venue:{name:"Electronic City",area:"Electronic City",center:"Electronic City"}},
-    sadhana:{category:"Sadhana Support",scope:"local",mode:"in-person",audience:"Initiated meditators",venue:{name:"Electronic City",area:"Electronic City",center:"Electronic City"}},
-    hatha:{category:"Hatha Yoga (Program)",scope:"local",mode:"in-person",audience:"Open to all",venue:{name:"Electronic City",area:"Electronic City",center:"Electronic City"}},
-    seva:{category:"Karma Sadhana (Volunteering)",scope:"local",mode:"in-person",audience:"Volunteers",venue:{name:"Electronic City",area:"Electronic City",center:"Electronic City"}},
+    sangha:{category:"Sangha",scope:"local",mode:"in-person",audience:"Open to all",venue:{name:"Electronic City",area:"Electronic City",center:"ECity"}},
+    sadhana:{category:"Sadhana Support",scope:"local",mode:"in-person",audience:"Initiated meditators",venue:{name:"Electronic City",area:"Electronic City",center:"ECity"}},
+    hatha:{category:"Hatha Yoga (Program)",scope:"local",mode:"in-person",audience:"Open to all",venue:{name:"Electronic City",area:"Electronic City",center:"ECity"}},
+    seva:{category:"Karma Sadhana (Volunteering)",scope:"local",mode:"in-person",audience:"Volunteers",venue:{name:"Electronic City",area:"Electronic City",center:"ECity"}},
     bengaluru:{category:"Sannidhi Pooja",scope:"ashram",mode:"in-person",audience:"Open to all",venue:{name:"Sadhguru Sannidhi",area:"Bengaluru",center:"Sadhguru Sannidhi Bengaluru (SSB)"}},
     online:{category:"Webinar",scope:"online",mode:"online",audience:"Open to all",venue:{name:"Online",area:"",center:"Online"}},
     ashram:{category:"Other",scope:"ashram",mode:"in-person",audience:"Open to all",venue:{name:"Isha Yoga Center",area:"Coimbatore",center:"Isha Yoga Center Coimbatore (IYC)"}}
@@ -97,7 +97,7 @@ function applyTemplate(name) {
 }
 function setCenterPreset(name) {
   const presets = {
-    "Electronic City":{scope:"local",name:"Electronic City",area:"Electronic City",center:"Electronic City",mode:"in-person"},
+    "Electronic City":{scope:"local",name:"Electronic City",area:"Electronic City",center:"ECity",mode:"in-person"},
     "Singasandra":{scope:"local",name:"Singasandra",area:"Singasandra",center:"Singasandra",mode:"in-person"},
     "Chandapura":{scope:"local",name:"Chandapura",area:"Chandapura",center:"Chandapura",mode:"in-person"},
     "Begur":{scope:"local",name:"Begur",area:"Begur",center:"Begur Sub-center",mode:"in-person"},
