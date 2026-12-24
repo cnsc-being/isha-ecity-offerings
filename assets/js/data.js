@@ -221,17 +221,20 @@ export function normalizeOrganizer(value, row = {}) {
   if (EVENT_ORGANIZERS.includes(raw)) return raw;
   if (aliases[key]) return aliases[key];
 
-  // Backward compatibility: infer organiser from the old center/scope fields.
-  const legacy = [row.center,row.area,row.venue_name,row.venue,row.location].filter(Boolean).join(" ").toLowerCase();
-  if (/sadhguru\s*sannidhi|\bssb\b/.test(legacy)) return "Sadhguru Sannidhi Bengaluru (SSB)";
-  if (/isha\s*yoga\s*center|\biyc\b|coimbatore/.test(legacy)) return "Isha Yoga Center Coimbatore (IYC)";
-  if (/begur/.test(legacy)) return "Begur Sub-center";
-  if (/singasandra/.test(legacy)) return "Singasandra Center";
-  if (/chandapura/.test(legacy)) return "Chandapura Center";
-  if (/electronic\s*city\s*sector/.test(legacy)) return "Electronic City Sector";
-  if (/electronic\s*city|\becity\b/.test(legacy)) return "ECity Center";
-  if (/^(sector|local)$/.test(String(row.scope || "").toLowerCase())) return "Electronic City Sector";
-  if (String(row.scope || "").toLowerCase() === "ashram") return "Other / Joint";
+  // Backward compatibility: only the old centre field represented the organiser.
+  // Venue names are deliberately never used to infer who organised an event.
+  const oldCenter = String(row.center || "").toLowerCase().trim();
+  if (/sadhguru\s*sannidhi|\bssb\b/.test(oldCenter)) return "Sadhguru Sannidhi Bengaluru (SSB)";
+  if (/isha\s*yoga\s*center|\biyc\b|coimbatore/.test(oldCenter)) return "Isha Yoga Center Coimbatore (IYC)";
+  if (/begur/.test(oldCenter)) return "Begur Sub-center";
+  if (/singasandra/.test(oldCenter)) return "Singasandra Center";
+  if (/chandapura/.test(oldCenter)) return "Chandapura Center";
+  if (/electronic\s*city\s*sector/.test(oldCenter)) return "Electronic City Sector";
+  if (/electronic\s*city|\becity\b/.test(oldCenter)) return "ECity Center";
+  if (/^(other|joint|other \/ joint)$/.test(oldCenter)) return "Other / Joint";
+
+  // Legacy local scope was used for the Electronic City Sector as a whole.
+  if (String(row.scope || "").toLowerCase() === "local") return "Electronic City Sector";
   return "Other / Joint";
 }
 
