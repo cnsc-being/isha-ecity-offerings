@@ -45,7 +45,7 @@ function matchesOrganizer(event) {
   return state.organizer === "all" || event.organizer === state.organizer;
 }
 
-function dateObject(iso)function dateObject(iso) {
+function dateObject(iso) {
   return new Date(iso + "T12:00:00");
 }
 function coversDate(event, iso) {
