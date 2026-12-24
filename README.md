@@ -66,7 +66,7 @@ New events should use one of these exact `category` values:
 - Free Yoga Sessions
 - Other
 
-Older values such as `Sadhana`, `Seva`, `Program` and `Celebration` are normalized for display. Specific event titles are used to resolve broad legacy labels where possible; otherwise they fall back to `Other`. Existing spreadsheet rows do not need to be rewritten.
+Older values such as `Sadhana`, `Seva`, `Program` and `Celebration` are normalized for display. Explicit categories are preserved first (`Sadhana` becomes `Sadhana Support`, `Seva` becomes `Karma Sadhana (Volunteering)`, and `Celebration` becomes `Sangha`). Title inference is used only for broad or missing categories such as `Program`; existing spreadsheet rows do not need to be rewritten.
 
 ## Project structure
 
