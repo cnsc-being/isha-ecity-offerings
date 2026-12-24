@@ -400,7 +400,6 @@ function bindInteractions() {
   $("#event-search").addEventListener("input",event => { state.query=event.target.value.trim(); renderEvents(); renderActiveFilters(); updateFilterCount(); });
   $("#clear-date").addEventListener("click",() => { state.date=""; renderDateStrip(); renderEvents(); renderActiveFilters(); });
   document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click",() => setView(button.dataset.view)));
-  $("#reset-filters").addEventListener("click",resetFilters);
   $("#events-grid").addEventListener("click",event => {
     const button=event.target.closest("[data-open-event]");
     if(button) openEvent(button.dataset.openEvent);
