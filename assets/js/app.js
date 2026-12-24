@@ -1,9 +1,9 @@
 import { CONFIG } from "./config.js";
-import { EVENT_CATEGORIES, parseCsv, groupEvents, formatDate, isPastEvent, localIsoDate } from "./data.js";
+import { EVENT_CATEGORIES, EVENT_ORGANIZERS, parseCsv, groupEvents, formatDate, isPastEvent, localIsoDate } from "./data.js";
 
 const $ = selector => document.querySelector(selector);
 const state = {
-  events: [], view: "upcoming", category: "all", center: "all", scope: "all", area: "all",
+  events: [], view: "upcoming", category: "all", venue: "all", organizer: "all",
   mode: "all", language: "all", audience: "all", date: "", query: "",
   galleryEvent: null, galleryIndex: 0, dataNotice: ""
 };
@@ -26,49 +26,35 @@ function safeUrl(value) {
 function slugCategory(value) {
   return String(value || "Sangha").toLowerCase().replace(/[^a-z0-9]+/g, "-");
 }
-function scopeLabel(scope) {
-  return ({local:"Electronic City Sector",bengaluru:"Bengaluru",ashram:"Ashram",online:"Online",global:"Isha-wide"})[scope || "local"] || "Electronic City Sector";
+function organizerLabel(organizer) {
+  return ({
+    "Electronic City Sector":"Electronic City Sector",
+    "ECity Center":"ECity Center",
+    "Singasandra Center":"Singasandra Center",
+    "Chandapura Center":"Chandapura Center",
+    "Begur Sub-center":"Begur Sub-center",
+    "Sadhguru Sannidhi Bengaluru (SSB)":"SSB · Bengaluru",
+    "Isha Yoga Center Coimbatore (IYC)":"IYC · Coimbatore",
+    "Other / Joint":"Other / Joint"
+  })[organizer || ""] || "Organiser to be confirmed";
 }
 function modeLabel(mode) {
   return ({"in-person":"In person",online:"Online",hybrid:"Hybrid"})[mode || "in-person"] || "In person";
 }
-function eventPlaceText(event) {
-  return event.venues.flatMap(venue => [venue.name,venue.area,venue.center]).join(" ").toLowerCase();
+function matchesOrganizer(event) {
+  return state.organizer === "all" || event.organizer === state.organizer;
 }
-function matchesArea(event, area) {
-  const places = eventPlaceText(event);
-  if (area === "ecity") return /electronic\s*city|\becity\b/.test(places);
-  if (area === "singasandra") return /singasandra/.test(places);
-  if (area === "chandapura") return /chandapura/.test(places);
-  if (area === "begur") return /begur/.test(places);
-  if (area === "ssb") return /sadhguru\s*sannidhi|\bssb\b/.test(places);
-  if (area === "iyc") return /isha\s*yoga\s*center|\biyc\b|coimbatore/.test(places);
-  if (area === "online") return event.scope === "online" || ["online","hybrid"].includes(event.mode) || /online|webinar|virtual|zoom|livestream/.test(places);
-  return false;
-}
-function matchesScope(event) {
-  const reachMatches = state.scope === "all" || (event.scope || "local") === state.scope;
-  if (!reachMatches) return false;
-  if (state.area !== "all") return matchesArea(event,state.area);
-  if (state.scope === "local") {
-    const places = eventPlaceText(event);
-    const hasSectorCenter = /electronic\s*city|\becity\b|singasandra|chandapura|begur/.test(places);
-    const onlyOmittedOutskirts = /jigani|anekal/.test(places) && !hasSectorCenter;
-    if (onlyOmittedOutskirts) return false;
-  }
-  return true;
-}
-function dateObject(iso) {
+
+function dateObject(iso)function dateObject(iso) {
   return new Date(iso + "T12:00:00");
 }
 function coversDate(event, iso) {
   return Boolean(event.date && event.date <= iso && (event.endDate || event.date) >= iso);
 }
 function venueLabel(event) {
-  const first = event.venues[0];
-  if (!first) return "Details to be shared";
-  const location = [first.name, first.area].filter(Boolean).join(", ");
-  return location + (event.venues.length > 1 ? " +" + (event.venues.length - 1) + " more" : "");
+  const named = event.venues.map(venue => venue.name).filter(Boolean);
+  if (!named.length) return event.mode === "online" ? "Online" : "Venue to be shared";
+  return named[0] + (named.length > 1 ? " +" + (named.length - 1) + " more" : "");
 }
 function mainRegisterLink(event) {
   const venue = event.venues.find(item => safeUrl(item.registerLink));
@@ -87,12 +73,12 @@ function toast(message) {
 }
 
 function renderStats() {
-  const scoped = state.events.filter(matchesScope);
-  const upcoming = scoped.filter(event => !isPastEvent(event, today) && !["cancelled", "complete", "completed"].includes(event.status));
-  const centers = new Set(scoped.flatMap(event => event.venues.map(venue => venue.center || venue.name).filter(Boolean)));
+  const scoped = state.events.filter(matchesOrganizer);
+  const upcoming = scoped.filter(event => !isPastEvent(event, today) && !["cancelled","complete","completed"].includes(event.status));
+  const organisers = new Set(scoped.map(event => event.organizer).filter(Boolean));
   const categories = new Set(scoped.map(event => event.category).filter(Boolean));
   $("#stat-upcoming").textContent = String(upcoming.length);
-  $("#stat-centers").textContent = String(centers.size);
+  $("#stat-centers").textContent = String(organisers.size);
   $("#stat-categories").textContent = String(categories.size);
 }
 
@@ -122,8 +108,19 @@ function renderDateStrip() {
   $("#clear-date").hidden = !state.date;
 }
 
+function renderOrganizerFilters() {
+  const present = new Set(state.events.map(event => event.organizer).filter(Boolean));
+  const organisers = EVENT_ORGANIZERS.filter(name => present.has(name));
+  const holder = $("#organizer-filters");
+  holder.innerHTML = ['all',...organisers].map(value => {
+    const label = value === "all" ? "All" : organizerLabel(value);
+    const active = state.organizer === value;
+    return '<button type="button" class="scope-chip' + (active ? " active" : "") +
+      '" data-organizer="' + escapeHtml(value) + '" aria-pressed="' + active + '">' + escapeHtml(label) + '</button>';
+  }).join("");
+}
 function renderFilters() {
-  const scopedEvents = state.events.filter(matchesScope);
+  const scopedEvents = state.events.filter(matchesOrganizer);
   const presentCategories = new Set(scopedEvents.map(event => event.category).filter(Boolean));
   const categories = ["all", ...EVENT_CATEGORIES.filter(category => presentCategories.has(category))];
   $("#category-filters").innerHTML = categories.map(category => {
@@ -133,8 +130,7 @@ function renderFilters() {
       escapeHtml(label) + '</button>';
   }).join("");
 
-  const centers = [...new Set(scopedEvents.flatMap(event => event.venues.map(venue => venue.center || venue.name)).filter(Boolean))]
-    .filter(center => !/jigani|anekal/i.test(center)).sort();
+  const venues = [...new Set(scopedEvents.flatMap(event => event.venues.map(venue => venue.name).filter(Boolean)))].sort();
   const languages = [...new Set(scopedEvents.map(event => event.language).filter(Boolean))].sort();
   const audiences = [...new Set(scopedEvents.map(event => event.audience).filter(Boolean))].sort();
   const fill = (selector, values, label, selected) => {
@@ -144,7 +140,7 @@ function renderFilters() {
     select.value = values.includes(selected) ? selected : "all";
     return select.value;
   };
-  state.center = fill("#center-filter",centers,"All centers",state.center);
+  state.venue = fill("#venue-filter",venues,"All venues",state.venue);
   $("#mode-filter").value = state.mode;
   state.language = fill("#language-filter",languages,"Any language",state.language);
   state.audience = fill("#audience-filter",audiences,"Any audience",state.audience);
@@ -155,12 +151,9 @@ function renderFilters() {
 function activeFilterItems() {
   const items = [];
   if (state.date) items.push({key:"date",label:new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short"}).format(dateObject(state.date))});
-  if (state.area !== "all") {
-    const labels = {ecity:"ECity (Center)",singasandra:"Singasandra (Center)",chandapura:"Chandapura (Center)",begur:"Begur (Sub-center)",ssb:"SSB (Ashram)",iyc:"IYC (Ashram)",online:"Online"};
-    items.push({key:"area",label:labels[state.area] || state.area});
-  }
+  if (state.organizer !== "all") items.push({key:"organizer",label:organizerLabel(state.organizer)});
   if (state.category !== "all") items.push({key:"category",label:state.category});
-  if (state.center !== "all") items.push({key:"center",label:state.center});
+  if (state.venue !== "all") items.push({key:"venue",label:state.venue});
   if (state.mode !== "all") items.push({key:"mode",label:modeLabel(state.mode)});
   if (state.language !== "all") items.push({key:"language",label:state.language});
   if (state.audience !== "all") items.push({key:"audience",label:state.audience});
@@ -168,7 +161,7 @@ function activeFilterItems() {
   return items;
 }
 function updateFilterCount() {
-  const count = [state.area !== "all",state.center !== "all",state.mode !== "all",state.language !== "all",state.audience !== "all",Boolean(state.query)].filter(Boolean).length;
+  const count = [state.venue !== "all",state.mode !== "all",state.language !== "all",state.audience !== "all",Boolean(state.query)].filter(Boolean).length;
   const badge = $("#filter-count");
   badge.textContent = String(count);
   badge.hidden = count === 0;
@@ -228,7 +221,7 @@ function eventCard(event) {
       '<span class="card-category">' + escapeHtml(event.category) + '</span>' +
       (event.featured ? '<span class="featured-label">Featured</span>' : '') +
     '</div><div class="event-body">' +
-      '<div class="event-meta"><span class="scope-label">' + escapeHtml(scopeLabel(event.scope)) + '</span><span>' + escapeHtml(date) + '</span>' +
+      '<div class="event-meta"><span class="scope-label">' + escapeHtml(organizerLabel(event.organizer)) + '</span><span>' + escapeHtml(date) + '</span>' +
       (event.time ? '<span class="meta-sep"></span><span>' + escapeHtml(event.time) + '</span>' : '') + '</div>' +
       '<h4>' + escapeHtml(event.title) + '</h4>' +
       (event.description ? '<p class="event-desc">' + escapeHtml(event.description) + '</p>' : '') +
@@ -241,16 +234,16 @@ function eventCard(event) {
 function matchesFilters(event) {
   const past = isPastEvent(event, today);
   if (state.view === "upcoming" && past) return false;
-  if (!matchesScope(event)) return false;
+  if (!matchesOrganizer(event)) return false;
   if (state.category !== "all" && event.category !== state.category) return false;
   if (state.mode !== "all" && event.mode !== state.mode) return false;
   if (state.language !== "all" && event.language !== state.language) return false;
   if (state.audience !== "all" && event.audience !== state.audience) return false;
-  if (state.center !== "all" && !event.venues.some(venue => (venue.center || venue.name) === state.center)) return false;
+  if (state.venue !== "all" && !event.venues.some(venue => venue.name === state.venue)) return false;
   if (state.date && !coversDate(event, state.date)) return false;
   if (state.query) {
-    const haystack = [event.title,event.category,event.description,event.note,event.language,event.audience,event.scope,event.mode,
-      ...event.venues.flatMap(venue => [venue.name,venue.area,venue.center])].join(" ").toLowerCase();
+    const haystack = [event.title,event.category,event.description,event.note,event.language,event.audience,event.organizer,event.mode,
+      ...event.venues.map(venue => venue.name)].join(" ").toLowerCase();
     if (!haystack.includes(state.query.toLowerCase())) return false;
   }
   return true;
@@ -298,33 +291,33 @@ function openEvent(id) {
   const event = state.events.find(item => item.id === id);
   if (!event) return;
   const venues = event.venues.map(venue => {
-    const map = safeUrl(venue.mapLink) || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([venue.name, venue.area, venue.center].filter(Boolean).join(", "));
+    const name = venue.name || (event.mode === "online" ? "Online" : "Venue to be shared");
+    const map = venue.name ? (safeUrl(venue.mapLink) || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(venue.name)) : "";
     const register = safeUrl(venue.registerLink);
-    return '<div class="venue-row"><div><strong>' + escapeHtml(venue.name) + '</strong><small>' +
-      escapeHtml([venue.area, venue.center].filter(Boolean).join(" · ")) + '</small></div><div class="venue-actions">' +
-      '<a href="' + escapeHtml(map) + '" target="_blank" rel="noopener noreferrer">Map ↗</a>' +
+    return '<div class="venue-row"><div><strong>' + escapeHtml(name) + '</strong></div><div class="venue-actions">' +
+      (map ? '<a href="' + escapeHtml(map) + '" target="_blank" rel="noopener noreferrer">Map ↗</a>' : '') +
       (register ? '<a href="' + escapeHtml(register) + '" target="_blank" rel="noopener noreferrer">Register ↗</a>' : '') +
       '</div></div>';
   }).join("");
   const multiLocationNote = event.venues.length > 1
-    ? '<p class="dialog-venue-hint">This offering is happening at ' + event.venues.length + ' locations. Choose the location that works best for you, then use its own registration link.</p>'
+    ? '<p class="dialog-venue-hint">This offering is happening at ' + event.venues.length + ' venues. Choose the venue that works best for you, then use its registration link.</p>'
     : "";
   const gallery = event.photos.length ? '<div class="dialog-gallery"><h3>Event moments</h3><div class="dialog-gallery-grid">' +
     event.photos.slice(0,8).map((photo,index) => '<button type="button" data-dialog-photo="' + index + '" aria-label="View photo ' + (index+1) + '"><img src="' + escapeHtml(photo) + '" alt="" loading="lazy"></button>').join("") +
     '</div></div>' : "";
   const poster = event.poster ? '<img class="dialog-poster" data-dialog-poster data-original-src="' + escapeHtml(event.poster) + '" src="' + escapeHtml(event.poster) + '" alt="Poster for ' + escapeHtml(event.title) + '">' : "";
-  $("#dialog-content").innerHTML = poster + '<div class="dialog-content">' +
+  $( "#dialog-content").innerHTML = poster + '<div class="dialog-content">' +
     '<div class="dialog-kicker">' + escapeHtml(event.category) + (event.featured ? " · Featured" : "") + '</div>' +
     '<h2 id="dialog-title">' + escapeHtml(event.title) + '</h2>' +
     '<div class="dialog-meta"><span>' + escapeHtml(formatDate(event)) + '</span>' +
     (event.time ? '<span>' + escapeHtml(event.time) + '</span>' : '') +
     (event.language ? '<span>' + escapeHtml(event.language) + '</span>' : '') +
-    '<span>' + escapeHtml(scopeLabel(event.scope)) + '</span><span>' + escapeHtml(modeLabel(event.mode)) + '</span></div>' +
+    '<span>' + escapeHtml(organizerLabel(event.organizer)) + '</span><span>' + escapeHtml(modeLabel(event.mode)) + '</span></div>' +
     (event.audience ? '<div class="dialog-audience">For: ' + escapeHtml(event.audience) + '</div>' : '') +
     (event.note ? '<div class="dialog-note">' + escapeHtml(event.note) + '</div>' : '') +
     (event.description ? '<p class="dialog-description">' + escapeHtml(event.description) + '</p>' : '') +
     '<div class="dialog-share-row"><button type="button" class="dialog-share" data-share-event="' + escapeHtml(event.id) + '">Share this event ↗</button></div>' +
-    '<div class="dialog-venues"><h3>' + (event.venues.length > 1 ? 'Choose your location' : 'Location & registration') + '</h3>' + multiLocationNote + venues + '</div>' +
+    '<div class="dialog-venues"><h3>' + (event.venues.length > 1 ? 'Choose a venue' : 'Venue & registration') + '</h3>' + multiLocationNote + venues + '</div>' +
     gallery + '</div>';
   attachPosterFallback($("#dialog-content [data-dialog-poster]"),null);
   dialog.showModal();
@@ -339,7 +332,7 @@ async function shareEvent(id) {
   const url = new URL(window.location.href);
   url.searchParams.set("event", event.id);
   url.hash = "offerings";
-  const details = [event.title,formatDate(event),event.time,venueLabel(event),scopeLabel(event.scope)].filter(Boolean).join(" · ");
+  const details = [event.title,formatDate(event),event.time,organizerLabel(event.organizer),venueLabel(event)].filter(Boolean).join(" · ");
   try {
     if (navigator.share) await navigator.share({title:event.title,text:details,url:url.href});
     else if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -350,53 +343,39 @@ async function shareEvent(id) {
     if (error && error.name !== "AbortError") toast("Couldn't share this event. Please try again.");
   }
 }
-function updateReachControls() {
-  document.querySelectorAll("[data-scope]").forEach(button => {
-    const active = state.area === "all" && button.dataset.scope === state.scope;
-    button.classList.toggle("active",active);
-    button.setAttribute("aria-pressed",String(active));
-  });
-  document.querySelectorAll("[data-area]").forEach(button => {
-    const active = button.dataset.area === state.area;
+function updateOrganizerControls() {
+  document.querySelectorAll("[data-organizer]").forEach(button => {
+    const active = button.dataset.organizer === state.organizer;
     button.classList.toggle("active",active);
     button.setAttribute("aria-pressed",String(active));
   });
 }
 function renderAll() {
-  updateReachControls();
+  updateOrganizerControls();
+  renderOrganizerFilters();
   renderFilters();
   renderDateStrip();
   renderEvents();
   renderArchive();
 }
-function setScope(scope) {
-  state.scope = scope; state.area = "all";
-  state.category = "all"; state.center = "all"; state.mode = "all";
+function setOrganizer(organizer) {
+  state.organizer = organizer;
+  state.category = "all"; state.venue = "all"; state.mode = "all";
   state.language = "all"; state.audience = "all"; state.date = ""; state.query = "";
   $("#event-search").value = "";
-  updateReachControls();
-  renderAll();
-}
-function setArea(area) {
-  state.scope = ["ssb","iyc"].includes(area) ? "ashram" : area === "online" ? "online" : "local";
-  state.area = area;
-  state.category = "all"; state.center = "all"; state.mode = "all";
-  state.language = "all"; state.audience = "all"; state.date = ""; state.query = "";
-  $("#event-search").value = "";
-  updateReachControls();
   renderAll();
 }
 function resetFilters() {
-  state.scope = "all"; state.area = "all"; state.category = "all"; state.center = "all"; state.mode = "all";
+  state.organizer = "all"; state.category = "all"; state.venue = "all"; state.mode = "all";
   state.language = "all"; state.audience = "all"; state.date = ""; state.query = "";
   $("#event-search").value = "";
   renderAll();
 }
 function clearOneFilter(key) {
   if (key === "date") state.date = "";
-  if (key === "area") state.area = "all";
+  if (key === "organizer") state.organizer = "all";
   if (key === "category") state.category = "all";
-  if (key === "center") state.center = "all";
+  if (key === "venue") state.venue = "all";
   if (key === "mode") state.mode = "all";
   if (key === "language") state.language = "all";
   if (key === "audience") state.audience = "all";
@@ -447,11 +426,9 @@ function scrollRail(selector,direction) {
 }
 
 function bindInteractions() {
-  $("#scope-switch").addEventListener("click",event => {
-    const areaButton = event.target.closest("[data-area]");
-    const scopeButton = event.target.closest("[data-scope]");
-    if (areaButton) setArea(areaButton.dataset.area);
-    else if (scopeButton) setScope(scopeButton.dataset.scope);
+  $("#organizer-filters").addEventListener("click",event => {
+    const button = event.target.closest("[data-organizer]");
+    if (button) setOrganizer(button.dataset.organizer);
   });
   $("#date-strip").addEventListener("click",event => {
     const button = event.target.closest("[data-date]");
@@ -480,7 +457,7 @@ function bindInteractions() {
   $("#filters-close").addEventListener("click",() => filterDialog.close());
   $("#filters-done").addEventListener("click",() => filterDialog.close());
   $("#filters-reset").addEventListener("click",resetFilters);
-  $("#center-filter").addEventListener("change",event => { state.center=event.target.value; renderEvents(); renderActiveFilters(); updateFilterCount(); });
+  $("#venue-filter").addEventListener("change",event => { state.venue=event.target.value; renderEvents(); renderActiveFilters(); updateFilterCount(); });
   $("#mode-filter").addEventListener("change",event => { state.mode=event.target.value; renderEvents(); renderActiveFilters(); updateFilterCount(); });
   $("#language-filter").addEventListener("change",event => { state.language=event.target.value; renderEvents(); renderActiveFilters(); updateFilterCount(); });
   $("#audience-filter").addEventListener("change",event => { state.audience=event.target.value; renderEvents(); renderActiveFilters(); updateFilterCount(); });
