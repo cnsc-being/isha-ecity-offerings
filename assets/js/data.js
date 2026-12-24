@@ -13,22 +13,37 @@ export const EVENT_CATEGORIES = [
   "Other"
 ];
 
+export const EVENT_CATEGORIES = [
+  "Sadhana Support",
+  "Inner Engineering (Program)",
+  "Hatha Yoga (Program)",
+  "Guru Pooja (Program)",
+  "Karma Sadhana (Volunteering)",
+  "Sangha",
+  "Sannidhi Pooja",
+  "Devi Pournami Pooja",
+  "Webinar",
+  "MoM Sessions",
+  "Free Yoga Sessions",
+  "Other"
+];
+
 export function normalizeCategory(value, title = "") {
   const raw = String(value || "").trim();
-  const key = raw.toLowerCase().replace(/[’']/g, "").replace(/&/g, "and").replace(/\\s+/g, " ");
+  const key = raw.toLowerCase().replace(/[’']/g, "").replace(/&/g, "and").replace(/\s+/g, " ");
   const name = String(title || "").toLowerCase();
 
-  // Prefer a specific title signal over older, broad category labels.
-  if (/inner engineering|\\bie\\b/.test(name)) return "Inner Engineering (Program)";
+  // Prefer specific title signals over legacy broad category labels.
+  if (/inner engineering|\bie\b/.test(name)) return "Inner Engineering (Program)";
   if (/hatha yoga|surya kriya|yogasana|bhuta shuddhi/.test(name)) return "Hatha Yoga (Program)";
   if (/guru pooja|guru puja/.test(name)) return "Guru Pooja (Program)";
   if (/sannidhi pooja|sannidhi puja/.test(name)) return "Sannidhi Pooja";
   if (/devi pournami|devi pournama|pournami pooja|purnima pooja/.test(name)) return "Devi Pournami Pooja";
-  if (/miracle of mind|\\bmom\\b|7[- ]minute meditation/.test(name)) return "MoM Sessions";
+  if (/miracle of mind|\bmom\b|7[- ]minute meditation/.test(name)) return "MoM Sessions";
   if (/free yoga/.test(name)) return "Free Yoga Sessions";
   if (/webinar|online session|virtual session/.test(name)) return "Webinar";
   if (/monthly satsang|satsang|get[- ]together|community gathering|sangha|celebration|music and dance/.test(name)) return "Sangha";
-  if (/karma sadhana|volunteer|\\bseva\\b/.test(name)) return "Karma Sadhana (Volunteering)";
+  if (/karma sadhana|volunteer|\bseva\b/.test(name)) return "Karma Sadhana (Volunteering)";
   if (/sadhana support|sadhana|deep dive|practice support|kriya support/.test(name)) return "Sadhana Support";
 
   const aliases = {
@@ -141,8 +156,8 @@ export function normalizeScope(value, row = {}) {
   const text = String(value || "").trim().toLowerCase();
   const place = [row.venue_name,row.venue,row.area,row.center,row.location].filter(Boolean).join(" ").toLowerCase();
 
-  // The two ashrams are both in-person ashram destinations, even when older rows say Bengaluru.
-  if (/sadhguru\\s*sannidhi|\\bssb\\b|isha yoga center|\\biyc\\b|coimbatore/.test(place)) return "ashram";
+  // The two ashrams are both ashram destinations, even when older rows say Bengaluru.
+  if (/sadhguru\s*sannidhi|\bssb\b|isha yoga center|\biyc\b|coimbatore/.test(place)) return "ashram";
   if (/online|webinar|virtual|zoom|livestream|live stream/.test(place)) return "online";
 
   const aliases = {
