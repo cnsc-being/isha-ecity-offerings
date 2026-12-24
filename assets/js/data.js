@@ -71,7 +71,7 @@ export const SHEET_COLUMNS = [
   "event_id", "title", "category", "date", "end_date", "time", "language",
   "note", "description", "ongoing", "venue_name", "area", "center",
   "register_link", "map_link", "status", "poster_url", "photo_urls", "featured",
-  "scope", "mode", "audience"
+  "scope", "mode", "audience", "organizer"
 ];
 
 export function parseCsv(text) {
@@ -179,6 +179,61 @@ export function normalizeScope(value, row = {}) {
   return "local";
 }
 
+export const EVENT_ORGANIZERS = [
+  "Electronic City Sector",
+  "ECity Center",
+  "Singasandra Center",
+  "Chandapura Center",
+  "Begur Sub-center",
+  "Sadhguru Sannidhi Bengaluru (SSB)",
+  "Isha Yoga Center Coimbatore (IYC)",
+  "Other / Joint"
+];
+
+export function normalizeOrganizer(value, row = {}) {
+  const raw = String(value || "").trim();
+  const key = raw.toLowerCase().replace(/[’']/g, "").replace(/[()]/g, "").replace(/\s+/g, " ").trim();
+  const aliases = {
+    "electronic city sector":"Electronic City Sector",
+    "sector":"Electronic City Sector",
+    "ecity sector":"Electronic City Sector",
+    "electronic city":"ECity Center",
+    "ecity":"ECity Center",
+    "ecity center":"ECity Center",
+    "singasandra":"Singasandra Center",
+    "singasandra center":"Singasandra Center",
+    "chandapura":"Chandapura Center",
+    "chandapura center":"Chandapura Center",
+    "begur":"Begur Sub-center",
+    "begur sub center":"Begur Sub-center",
+    "sadhguru sannidhi":"Sadhguru Sannidhi Bengaluru (SSB)",
+    "sadhguru sannidhi bengaluru":"Sadhguru Sannidhi Bengaluru (SSB)",
+    "ssb":"Sadhguru Sannidhi Bengaluru (SSB)",
+    "sadhguru sannidhi bengaluru ssb":"Sadhguru Sannidhi Bengaluru (SSB)",
+    "isha yoga center":"Isha Yoga Center Coimbatore (IYC)",
+    "isha yoga center coimbatore":"Isha Yoga Center Coimbatore (IYC)",
+    "iyc":"Isha Yoga Center Coimbatore (IYC)",
+    "isha yoga center coimbatore iyc":"Isha Yoga Center Coimbatore (IYC)",
+    "other":"Other / Joint",
+    "joint":"Other / Joint",
+    "other / joint":"Other / Joint"
+  };
+  if (EVENT_ORGANIZERS.includes(raw)) return raw;
+  if (aliases[key]) return aliases[key];
+
+  // Backward compatibility: infer organiser from the old center/scope fields.
+  const legacy = [row.center,row.area,row.venue_name,row.venue,row.location].filter(Boolean).join(" ").toLowerCase();
+  if (/sadhguru\s*sannidhi|\bssb\b/.test(legacy)) return "Sadhguru Sannidhi Bengaluru (SSB)";
+  if (/isha\s*yoga\s*center|\biyc\b|coimbatore/.test(legacy)) return "Isha Yoga Center Coimbatore (IYC)";
+  if (/begur/.test(legacy)) return "Begur Sub-center";
+  if (/singasandra/.test(legacy)) return "Singasandra Center";
+  if (/chandapura/.test(legacy)) return "Chandapura Center";
+  if (/electronic\s*city|\becity\b/.test(legacy)) return "ECity Center";
+  if (/electronic\s*city\s*sector/.test(legacy) || /^(sector|local)$/.test(String(row.scope || "").toLowerCase())) return "Electronic City Sector";
+  if (String(row.scope || "").toLowerCase() === "ashram") return "Other / Joint";
+  return "Other / Joint";
+}
+
 export function normalizeMode(value, scope, row = {}) {
   const text = String(value || "").trim().toLowerCase().replace(/_/g, "-");
   if (["online","virtual"].includes(text)) return "online";
@@ -205,6 +260,7 @@ export function groupEvents(rows) {
         poster: normalizeImageUrl(row.poster_url || row.poster || ""),
         photos: parseImageList(row.photo_urls || row.photos || row.gallery_photos || ""),
         featured: truthy(row.featured),
+        organizer: normalizeOrganizer(row.organizer || row.organiser, row),
         scope: normalizeScope(row.scope || row.reach || row.region, row),
         mode: normalizeMode(row.mode || row.format, normalizeScope(row.scope || row.reach || row.region, row), row),
         audience: row.audience || row.eligibility || "Open to all",
@@ -212,15 +268,16 @@ export function groupEvents(rows) {
       });
     }
     const event = grouped.get(id);
-    const venueName = row.venue_name || row.venue || row.center || "";
-    if (venueName) {
-      const venue = {
-        name: venueName, area: row.area || "", center: row.center || "",
-        registerLink: row.register_link || row.link || "",
-        mapLink: row.map_link || row.map || ""
-      };
-      const duplicate = event.venues.some(item => item.name === venue.name && item.center === venue.center);
+    const venueName = row.venue_name || row.venue || "";
+    const registerLink = row.register_link || row.link || "";
+    const mapLink = row.map_link || row.map || "";
+    if (venueName || registerLink || mapLink) {
+      const venue = { name: venueName, registerLink, mapLink };
+      const duplicate = event.venues.some(item => item.name === venue.name && item.registerLink === venue.registerLink);
       if (!duplicate) event.venues.push(venue);
+    }
+    if ((!event.organizer || event.organizer === "Other / Joint") && (row.organizer || row.organiser)) {
+      event.organizer = normalizeOrganizer(row.organizer || row.organiser, row);
     }
     if (!event.poster && row.poster_url) event.poster = normalizeImageUrl(row.poster_url);
     if (!event.photos.length && (row.photo_urls || row.photos)) event.photos = parseImageList(row.photo_urls || row.photos);
@@ -229,7 +286,7 @@ export function groupEvents(rows) {
   return [...grouped.values()]
     .filter(event => !["draft", "hidden", "private", "unpublished", "cancelled", "canceled"].includes(event.status))
     .map(event => {
-      if (!event.venues.length) event.venues.push({ name: event.title, area: "", center: "", registerLink: "", mapLink: "" });
+      if (!event.venues.length && event.mode !== "online") event.venues.push({ name: "", registerLink: "", mapLink: "" });
       return event;
     });
 }
