@@ -228,8 +228,9 @@ export function normalizeOrganizer(value, row = {}) {
   if (/begur/.test(legacy)) return "Begur Sub-center";
   if (/singasandra/.test(legacy)) return "Singasandra Center";
   if (/chandapura/.test(legacy)) return "Chandapura Center";
+  if (/electronic\s*city\s*sector/.test(legacy)) return "Electronic City Sector";
   if (/electronic\s*city|\becity\b/.test(legacy)) return "ECity Center";
-  if (/electronic\s*city\s*sector/.test(legacy) || /^(sector|local)$/.test(String(row.scope || "").toLowerCase())) return "Electronic City Sector";
+  if (/^(sector|local)$/.test(String(row.scope || "").toLowerCase())) return "Electronic City Sector";
   if (String(row.scope || "").toLowerCase() === "ashram") return "Other / Joint";
   return "Other / Joint";
 }
