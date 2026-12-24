@@ -5,7 +5,7 @@ A simple, mobile-first event discovery page created by volunteers of Isha Electr
 ## Public experience
 
 - Event-first layout with a swipeable horizontal date ribbon
-- Reach filters for ECity, Singasandra, Chandapura, Bengaluru, Ashram, Online and Isha-wide offerings
+- Reach filters for All, Electronic City Sector (ECity, Singasandra, Chandapura and Begur), Bengaluru, Ashram, Online and Isha-wide offerings, with separate locality filters for the sector centers
 - Quick category chips plus a compact filter drawer for center, format, language, audience and search
 - Horizontal event cards with posters, timing, locations, registration and shareable detail views; multi-location events ask people to choose a venue before registering
 - A small photo reel for completed events; it appears only when real event photos are available
