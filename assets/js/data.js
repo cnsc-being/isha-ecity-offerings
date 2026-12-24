@@ -100,6 +100,21 @@ export function keyName(value) {
   return String(value || "").trim().toLowerCase().replace(/[\s-]+/g, "_");
 }
 
+export function normalizeSheetTime(value) {
+  const raw = String(value == null ? "" : value).trim();
+  if (!raw) return "";
+  // Google Sheets exports time-only cells as a fraction of one day (for example 0.75 = 6:00 PM).
+  if (/^(?:0(?:\.\d+)?|1(?:\.0+)?)$/.test(raw)) {
+    const fraction = Number(raw);
+    const minutes = Math.round(fraction * 24 * 60) % (24 * 60);
+    const hour24 = Math.floor(minutes / 60);
+    const minute = minutes % 60;
+    const hour12 = hour24 % 12 || 12;
+    return hour12 + ":" + String(minute).padStart(2,"0") + " " + (hour24 >= 12 ? "PM" : "AM");
+  }
+  return raw;
+}
+
 export function normalizeDate(value) {
   const text = String(value || "").trim();
   if (!text) return "";
@@ -180,7 +195,7 @@ export function groupEvents(rows) {
       grouped.set(id, {
         id, title, category: normalizeCategory(row.category || row.cat || "", title),
         date, endDate: normalizeDate(row.end_date),
-        time: row.time || "", language: row.language || row.lang || "",
+        time: normalizeSheetTime(row.time || ""), language: row.language || row.lang || "",
         note: row.note || "", description: row.description || row.desc || "",
         ongoing: truthy(row.ongoing), status: (row.status || "published").toLowerCase(),
         poster: normalizeImageUrl(row.poster_url || row.poster || ""),
