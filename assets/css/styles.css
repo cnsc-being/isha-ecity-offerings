@@ -580,3 +580,6 @@ button,a{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Multi-location registration guidance */
+.dialog-venue-hint{margin:0 0 10px;padding:10px 12px;border-left:2px solid var(--saffron);border-radius:0 8px 8px 0;background:rgba(198,107,52,.075);color:#6f5b49;font-size:10px;line-height:1.55}
