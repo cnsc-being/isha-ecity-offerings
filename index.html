@@ -12,154 +12,104 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="./" aria-label="Isha ECity home">
-        <img src="./assets/brand-mark.svg" width="42" height="42" alt="">
-        <span><strong>Isha ECity</strong><small>Offerings · Sangha · Community</small></span>
-      </a>
-      <nav class="main-nav" aria-label="Main navigation">
-        <a href="#offerings" class="nav-link active">Offerings</a>
-        <a href="#moments" class="nav-link">Past moments</a>
-        <a href="#about" class="nav-link">Our community</a>
-      </nav>
-      <a class="header-cta" href="#offerings">Explore programs <span aria-hidden="true">↗</span></a>
-      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav">
-        <span></span><span></span>
-      </button>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="./" aria-label="Isha ECity community calendar">
+      <span class="brand-seal"><img src="./assets/brand-mark.svg" width="34" height="34" alt=""></span>
+      <span class="brand-copy"><strong>Isha <i>ECity</i></strong><small>THE LOCAL SANGHA CALENDAR</small></span>
+    </a>
+    <div class="header-actions">
+      <span class="data-status is-loading" id="data-status" role="status"><i></i> Connecting</span>
+      <a class="admin-link" href="./admin/" aria-label="Open volunteer publishing studio">＋ <span>Publish</span></a>
     </div>
-    <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
-      <a href="#offerings">Offerings</a>
-      <a href="#moments">Past moments</a>
-      <a href="#about">Our community</a>
-    </nav>
-  </header>
+  </div>
+</header>
 
-  <main id="main">
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> Electronic City · Bengaluru</div>
-        <h1>Make space for<br><em>what matters.</em></h1>
-        <p>Find a program, deepen your sadhana, or simply come together. Your next step begins here.</p>
-        <div class="hero-actions">
-          <a class="button button-dark" href="#offerings">Explore offerings <span aria-hidden="true">→</span></a>
-          <a class="text-link" href="#moments">See our community moments <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="sun-disc"></div>
-        <div class="hero-note"><span class="note-mark">✳</span><span>Come as<br>you are.</span></div>
-        <div class="hero-caption">A space to explore.<br>A community to belong.</div>
-      </div>
-      <div class="hero-bottom">
-        <div><strong id="stat-upcoming">—</strong><span>upcoming offerings</span></div>
-        <div><strong id="stat-centers">—</strong><span>active locations</span></div>
-        <div><strong id="stat-categories">—</strong><span>ways to participate</span></div>
-        <span class="data-status" id="data-status" role="status"><i></i> Connecting to live calendar</span>
-      </div>
-    </section>
+<main id="main" class="page-shell">
+  <div class="quiet-stats" aria-hidden="true"><span id="stat-upcoming"></span><span id="stat-centers"></span><span id="stat-categories"></span></div>
+  <section class="intro" aria-labelledby="page-title">
+    <div class="intro-kicker"><span class="kicker-line"></span> FOR THE PEOPLE OF ELECTRONIC CITY</div>
+    <h1 id="page-title">Find your <em>next moment.</em></h1>
+    <p>Practices, programs and little moments to come together.</p>
+    <span class="intro-bindu" aria-hidden="true">✳</span>
+  </section>
 
-    <section class="section offerings-section" id="offerings">
-      <div class="section-heading">
-        <div>
-          <div class="eyebrow">Find your next step</div>
-          <h2>Explore offerings</h2>
-          <p class="section-intro">Programs, practices and ways to connect with the community.</p>
-        </div>
-        <div class="view-switch" role="tablist" aria-label="Choose event view">
-          <button class="view-tab active" type="button" role="tab" aria-selected="true" data-view="upcoming">Upcoming</button>
-          <button class="view-tab" type="button" role="tab" aria-selected="false" data-view="all">All events</button>
-        </div>
-      </div>
-
-      <div class="date-panel">
-        <div class="date-panel-top">
-          <div><strong>Choose a day</strong><span class="muted"> · Tap a date to see what's happening</span></div>
-          <button class="small-text-button" id="clear-date" type="button" hidden>Clear date ×</button>
-        </div>
-        <div class="date-strip" id="date-strip" aria-label="Upcoming dates">
-          <div class="skeleton-line"></div>
-        </div>
-      </div>
-
+  <section class="discovery" id="offerings" aria-label="Find an offering">
+    <div class="scope-row">
+      <span class="rail-label">EXPLORE</span>
       <div class="scope-switch" id="scope-switch" role="group" aria-label="Choose event reach">
-        <span class="scope-switch-label">Explore</span>
-        <button type="button" class="scope-chip active" data-scope="local" aria-pressed="true">ECity sector</button>
+        <button type="button" class="scope-chip active" data-scope="local" aria-pressed="true">ECity</button>
         <button type="button" class="scope-chip" data-scope="bengaluru" aria-pressed="false">Bengaluru</button>
-        <button type="button" class="scope-chip" data-scope="ashram" aria-pressed="false">Ashrams</button>
+        <button type="button" class="scope-chip" data-scope="ashram" aria-pressed="false">Ashram</button>
         <button type="button" class="scope-chip" data-scope="online" aria-pressed="false">Online</button>
         <button type="button" class="scope-chip" data-scope="global" aria-pressed="false">Isha-wide</button>
-        <button type="button" class="scope-chip" data-scope="all" aria-pressed="false">All events</button>
+        <button type="button" class="scope-chip" data-scope="all" aria-pressed="false">All</button>
       </div>
-
-      <div class="filter-tools">
-        <label class="search-box">
-          <span aria-hidden="true">⌕</span>
-          <input id="event-search" type="search" placeholder="Search programs, locations…" autocomplete="off">
-          <kbd>⌘ K</kbd>
-        </label>
-        <label class="select-wrap">
-          <span class="sr-only">Filter by center</span>
-          <select id="center-filter"><option value="all">All centers</option></select>
-        </label>
-      </div>
-      <div class="category-filters" id="category-filters" aria-label="Filter by category"></div>
-
-      <div class="results-heading">
-        <div><h3 id="results-title">Coming up</h3><span id="results-count" class="muted">Loading offerings…</span></div>
-        <button class="small-text-button" id="reset-filters" type="button">Reset filters</button>
-      </div>
-      <div class="events-grid" id="events-grid" aria-live="polite">
-        <div class="loading-card"></div><div class="loading-card"></div><div class="loading-card"></div>
-      </div>
-      <div class="load-error" id="load-error" hidden></div>
-    </section>
-
-    <section class="moments-section" id="moments">
-      <div class="section moments-inner">
-        <div class="section-heading moments-heading">
-          <div>
-            <div class="eyebrow">A community in motion</div>
-            <h2>Past moments</h2>
-            <p class="section-intro">A glimpse of the people, places and experiences we've shared.</p>
-          </div>
-          <span class="archive-count" id="archive-count">Community archive</span>
-        </div>
-        <div class="gallery-grid" id="gallery-grid" aria-live="polite">
-          <div class="gallery-empty">
-            <span class="gallery-empty-icon">✳</span>
-            <h3>Memories belong here.</h3>
-            <p>Photos from completed programs will appear here. Add a photo album to a past event from the publishing workspace.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="community-section" id="about">
-      <div class="section community-inner">
-        <div class="community-symbol">✳</div>
-        <div>
-          <div class="eyebrow">The ECity sangha</div>
-          <h2>Many paths.<br><em>One community.</em></h2>
-        </div>
-        <p>Whether you're exploring a program for the first time or looking to connect with fellow meditators, there's a place for you in the community.</p>
-        <a class="button button-light" href="#offerings">Find an offering <span aria-hidden="true">→</span></a>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <a class="brand footer-brand" href="./">
-        <img src="./assets/brand-mark.svg" width="34" height="34" alt="">
-        <span><strong>Isha ECity</strong><small>Offerings · Sangha · Community</small></span>
-      </a>
-      <p>A community space for Isha offerings across Electronic City and nearby centers.</p>
-      <div class="footer-links"><a href="#offerings">Offerings</a><a href="#moments">Past moments</a><a href="./admin/">Publishing workspace ↗</a></div>
-      <small class="copyright">Made with care for the ECity sangha.</small>
     </div>
-  </footer>
+
+    <div class="date-panel">
+      <div class="date-panel-top">
+        <div class="date-heading"><span class="eyebrow">MAKE A LITTLE SPACE</span><strong>Choose a day</strong></div>
+        <div class="date-tools"><span id="date-month" class="date-month"></span><button class="today-button" id="today-jump" type="button">Today ↗</button><button class="clear-date" id="clear-date" type="button" hidden>Clear</button></div>
+      </div>
+      <div class="date-viewport"><div class="date-strip" id="date-strip" aria-label="Upcoming dates"><div class="skeleton-line"></div></div></div>
+    </div>
+
+    <div class="discovery-tools">
+      <div class="category-lane"><span class="rail-label">BY INTEREST</span><div class="category-filters" id="category-filters" aria-label="Filter by category"></div></div>
+      <button class="filter-open" id="filters-open" type="button" aria-haspopup="dialog" aria-controls="filter-dialog"><span class="filter-icon" aria-hidden="true">☷</span><span>Filters</span><span class="filter-count" id="filter-count" hidden>0</span></button>
+    </div>
+    <div class="active-filters" id="active-filters" aria-live="polite"></div>
+  </section>
+
+  <section class="events-section" aria-labelledby="results-title">
+    <div class="results-heading">
+      <div class="results-title-wrap"><span class="eyebrow" id="results-eyebrow">YOUR NEXT STEPS</span><h2 id="results-title">Coming up</h2><span id="results-count" class="results-count">Finding offerings…</span></div>
+      <div class="results-actions">
+        <div class="view-switch" role="tablist" aria-label="Choose event time range">
+          <button class="view-tab active" type="button" role="tab" aria-selected="true" data-view="upcoming">Upcoming</button>
+          <button class="view-tab" type="button" role="tab" aria-selected="false" data-view="all">Everything</button>
+        </div>
+        <div class="rail-controls" aria-label="Scroll event cards">
+          <button class="rail-arrow" id="events-prev" type="button" aria-label="Previous events">←</button>
+          <button class="rail-arrow" id="events-next" type="button" aria-label="Next events">→</button>
+        </div>
+      </div>
+    </div>
+    <div class="events-viewport"><div class="events-grid" id="events-grid" aria-live="polite"><div class="loading-card"></div><div class="loading-card"></div></div></div>
+    <div class="load-error" id="load-error" hidden></div>
+    <div class="swipe-hint" aria-hidden="true"><span></span> SWIPE TO EXPLORE <span></span></div>
+  </section>
+
+  <section class="memory-section" id="memories" aria-labelledby="memory-title" hidden>
+    <div class="memory-heading">
+      <div><span class="eyebrow">LITTLE MOMENTS, BIG MEMORIES</span><h2 id="memory-title">From our circle</h2></div>
+      <div class="memory-actions"><span class="archive-count" id="archive-count"></span><div class="rail-controls"><button class="rail-arrow" id="memory-prev" type="button" aria-label="Previous memories">←</button><button class="rail-arrow" id="memory-next" type="button" aria-label="Next memories">→</button></div></div>
+    </div>
+    <div class="gallery-viewport"><div class="gallery-grid" id="gallery-grid" aria-live="polite"></div></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-top"><span class="footer-mark" aria-hidden="true">✳</span><div><strong>Made in the spirit of togetherness.</strong><p>For the people of Electronic City.</p></div></div>
+  <div class="footer-bottom">
+    <p><strong>An unofficial, volunteer-created community resource.</strong> Created by volunteers of Isha Electronic City for people of Electronic City. This page is independently maintained and is <strong>not an official Isha Foundation website or communication channel.</strong> Please verify program details with the relevant official Isha channels.</p>
+    <a href="./admin/">Volunteer publishing studio ↗</a>
+  </div>
+  <div class="footer-meta"><span>ISHA ECITY · COMMUNITY CALENDAR</span><span>WITH CARE, BY VOLUNTEERS</span></div>
+</footer>
+
+<dialog class="filter-dialog" id="filter-dialog" aria-labelledby="filter-title">
+  <div class="dialog-top"><div><span class="eyebrow">NARROW YOUR SEARCH</span><h2 id="filter-title">Find what fits.</h2></div><button class="filter-close" id="filters-close" type="button" aria-label="Close filters">×</button></div>
+  <div class="filter-form">
+    <label class="filter-field filter-search"><span>Search</span><input id="event-search" type="search" placeholder="A program, place or practice…" autocomplete="off"><small>Tip: press ⌘ K (or Ctrl K) anytime.</small></label>
+    <label class="filter-field"><span>Center / location</span><select id="center-filter"><option value="all">All centers</option></select></label>
+    <label class="filter-field"><span>How would you like to join?</span><select id="mode-filter"><option value="all">Any format</option><option value="in-person">In person</option><option value="online">Online</option><option value="hybrid">Hybrid</option></select></label>
+    <label class="filter-field"><span>Language</span><select id="language-filter"><option value="all">Any language</option></select></label>
+    <label class="filter-field"><span>Who is it for?</span><select id="audience-filter"><option value="all">Everyone / any audience</option></select></label>
+  </div>
+  <div class="dialog-actions"><button class="filter-reset" id="filters-reset" type="button">Reset filters</button><button class="filter-done" id="filters-done" type="button">Show offerings <span>↗</span></button></div>
+</dialog>
 
   <dialog class="event-dialog" id="event-dialog" aria-labelledby="dialog-title">
     <button class="dialog-close" type="button" aria-label="Close event details">×</button>
