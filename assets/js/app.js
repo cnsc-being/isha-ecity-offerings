@@ -4,11 +4,13 @@ import { parseCsv, groupEvents, formatDate, isPastEvent, localIsoDate } from "./
 const $ = selector => document.querySelector(selector);
 const state = {
   events: [], view: "upcoming", category: "all", center: "all", scope: "local",
-  date: "", query: "", galleryEvent: null, galleryIndex: 0, dataNotice: ""
+  mode: "all", language: "all", audience: "all", date: "", query: "",
+  galleryEvent: null, galleryIndex: 0, dataNotice: ""
 };
 const today = localIsoDate();
 const dialog = $("#event-dialog");
 const lightbox = $("#lightbox");
+const filterDialog = $("#filter-dialog");
 
 function escapeHtml(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, char => ({
@@ -80,18 +82,20 @@ function renderDateStrip() {
     date.setDate(base.getDate() + offset);
     days.push(localIsoDate(date));
   }
-  holder.innerHTML = days.map(iso => {
+  holder.innerHTML = days.map((iso, offset) => {
     const date = dateObject(iso);
     const hasEvents = state.events.some(event => matchesScope(event) && coversDate(event, iso) && !isPastEvent(event, today));
     const selected = state.date === iso;
     const todayClass = iso === today ? " today" : "";
     return '<button type="button" class="date-chip' + (hasEvents ? " has-events" : "") +
       (selected ? " selected" : "") + todayClass + '" data-date="' + iso + '" aria-pressed="' + selected + '">' +
-      '<span class="day-name">' + new Intl.DateTimeFormat("en-IN", { weekday: "short" }).format(date) + '</span>' +
+      '<span class="day-name">' + new Intl.DateTimeFormat("en-IN", {weekday:"short"}).format(date) + '</span>' +
       '<span class="day-number">' + date.getDate() + '</span>' +
-      '<span class="month-name">' + (offset === 0 || date.getDate() === 1 ? new Intl.DateTimeFormat("en-IN", { month: "short" }).format(date) : "&nbsp;") + '</span>' +
+      '<span class="month-name">' + (offset === 0 || date.getDate() === 1 ? new Intl.DateTimeFormat("en-IN", {month:"short"}).format(date) : "&nbsp;") + '</span>' +
       '<span class="event-dot"></span></button>';
   }).join("");
+  const month = state.date ? dateObject(state.date) : base;
+  $("#date-month").textContent = new Intl.DateTimeFormat("en-IN", {month:"long",year:"numeric"}).format(month);
   $("#clear-date").hidden = !state.date;
 }
 
@@ -99,20 +103,52 @@ function renderFilters() {
   const scopedEvents = state.events.filter(matchesScope);
   const categories = ["all", ...new Set(scopedEvents.map(event => event.category).filter(Boolean))];
   $("#category-filters").innerHTML = categories.map(category => {
-    const label = category === "all" ? "All categories" : category;
+    const label = category === "all" ? "Everything" : category;
     return '<button type="button" class="filter-chip' + (state.category === category ? " active" : "") +
       '" data-category="' + escapeHtml(category) + '" aria-pressed="' + (state.category === category) + '">' +
       escapeHtml(label) + '</button>';
   }).join("");
 
   const centers = [...new Set(scopedEvents.flatMap(event => event.venues.map(venue => venue.center || venue.name)).filter(Boolean))].sort();
-  const select = $("#center-filter");
-  const previous = state.center;
-  select.innerHTML = '<option value="all">All centers</option>' + centers.map(center =>
-    '<option value="' + escapeHtml(center) + '">' + escapeHtml(center) + '</option>'
+  const languages = [...new Set(scopedEvents.map(event => event.language).filter(Boolean))].sort();
+  const audiences = [...new Set(scopedEvents.map(event => event.audience).filter(Boolean))].sort();
+  const fill = (selector, values, label, selected) => {
+    const select = $(selector);
+    select.innerHTML = '<option value="all">' + label + '</option>' +
+      values.map(value => '<option value="' + escapeHtml(value) + '">' + escapeHtml(value) + '</option>').join("");
+    select.value = values.includes(selected) ? selected : "all";
+    return select.value;
+  };
+  state.center = fill("#center-filter",centers,"All centers",state.center);
+  $("#mode-filter").value = state.mode;
+  state.language = fill("#language-filter",languages,"Any language",state.language);
+  state.audience = fill("#audience-filter",audiences,"Any audience",state.audience);
+  updateFilterCount();
+  renderActiveFilters();
+}
+
+function activeFilterItems() {
+  const items = [];
+  if (state.date) items.push({key:"date",label:new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short"}).format(dateObject(state.date))});
+  if (state.category !== "all") items.push({key:"category",label:state.category});
+  if (state.center !== "all") items.push({key:"center",label:state.center});
+  if (state.mode !== "all") items.push({key:"mode",label:modeLabel(state.mode)});
+  if (state.language !== "all") items.push({key:"language",label:state.language});
+  if (state.audience !== "all") items.push({key:"audience",label:state.audience});
+  if (state.query) items.push({key:"query",label:'“' + state.query + '”'});
+  return items;
+}
+function updateFilterCount() {
+  const count = [state.center !== "all",state.mode !== "all",state.language !== "all",state.audience !== "all",Boolean(state.query)].filter(Boolean).length;
+  const badge = $("#filter-count");
+  badge.textContent = String(count);
+  badge.hidden = count === 0;
+}
+function renderActiveFilters() {
+  $("#active-filters").innerHTML = activeFilterItems().map(item =>
+    '<button class="active-filter" type="button" data-clear-filter="' + item.key + '">' +
+    escapeHtml(item.label) + ' <span>×</span></button>'
   ).join("");
-  select.value = centers.includes(previous) ? previous : "all";
-  state.center = select.value;
 }
 
 function eventCard(event) {
@@ -141,11 +177,14 @@ function matchesFilters(event) {
   if (state.view === "upcoming" && past) return false;
   if (!matchesScope(event)) return false;
   if (state.category !== "all" && event.category !== state.category) return false;
+  if (state.mode !== "all" && event.mode !== state.mode) return false;
+  if (state.language !== "all" && event.language !== state.language) return false;
+  if (state.audience !== "all" && event.audience !== state.audience) return false;
   if (state.center !== "all" && !event.venues.some(venue => (venue.center || venue.name) === state.center)) return false;
   if (state.date && !coversDate(event, state.date)) return false;
   if (state.query) {
-    const haystack = [event.title, event.category, event.description, event.note,
-      ...event.venues.flatMap(venue => [venue.name, venue.area, venue.center])].join(" ").toLowerCase();
+    const haystack = [event.title,event.category,event.description,event.note,event.language,event.audience,event.scope,event.mode,
+      ...event.venues.flatMap(venue => [venue.name,venue.area,venue.center])].join(" ").toLowerCase();
     if (!haystack.includes(state.query.toLowerCase())) return false;
   }
   return true;
@@ -159,6 +198,7 @@ function renderEvents() {
   });
   $("#results-title").textContent = state.view === "all" ? "All events" : (state.date ? "On this day" : "Coming up");
   $("#results-count").textContent = events.length + (events.length === 1 ? " offering" : " offerings");
+  const eyebrow = $("#results-eyebrow"); if (eyebrow) eyebrow.textContent = state.date ? "A DAY TO LOOK FORWARD TO" : "YOUR NEXT STEPS";
   $("#events-grid").innerHTML = events.length
     ? events.map(eventCard).join("")
     : emptyState("Nothing to show just yet", state.view === "upcoming"
@@ -176,20 +216,20 @@ function renderEvents() {
 }
 
 function renderArchive() {
-  const past = state.events.filter(event => matchesScope(event) && isPastEvent(event, today) && (event.photos.length || event.poster))
+  const past = state.events.filter(event => matchesScope(event) && isPastEvent(event,today) && event.photos.length)
     .sort((a,b) => (b.endDate || b.date).localeCompare(a.endDate || a.date));
-  $("#archive-count").textContent = past.length ? past.length + " memories" : "Community archive";
-  $("#gallery-grid").innerHTML = past.length ? past.map(event => {
-    const cover = event.photos[0] || event.poster;
-    const countLabel = event.photos.length ? event.photos.length + (event.photos.length === 1 ? " photo" : " photos") : "Event poster";
-    const location = venueLabel(event);
+  const section = $("#memories");
+  section.hidden = past.length === 0;
+  $("#archive-count").textContent = past.length ? past.length + (past.length === 1 ? " memory" : " memories") : "";
+  $("#gallery-grid").innerHTML = past.map(event => {
+    const cover = event.photos[0];
+    const countLabel = event.photos.length + (event.photos.length === 1 ? " photo" : " photos");
     return '<button class="gallery-card" type="button" data-open-gallery="' + escapeHtml(event.id) + '">' +
       '<div class="gallery-cover"><img src="' + escapeHtml(cover) + '" alt="' + escapeHtml(event.title) + '" loading="lazy">' +
       '<span class="gallery-photo-count">' + escapeHtml(countLabel) + '</span></div>' +
       '<div class="gallery-info"><span class="gallery-date">' + escapeHtml(formatDate(event)) + '</span>' +
-      '<h3>' + escapeHtml(event.title) + '</h3><p>' + escapeHtml(location) + '</p></div></button>';
-  }).join("") : '<div class="gallery-empty"><span class="gallery-empty-icon">✳</span><h3>Memories belong here.</h3>' +
-    '<p>Photos from completed programs will appear here. Add an album in the publishing workspace and it will show up automatically.</p></div>';
+      '<h3>' + escapeHtml(event.title) + '</h3><p>' + escapeHtml(venueLabel(event)) + '</p></div></button>';
+  }).join("");
 }
 
 function openEvent(id) {
@@ -244,22 +284,41 @@ async function shareEvent(id) {
     if (error && error.name !== "AbortError") toast("Couldn't share this event. Please try again.");
   }
 }
-function setScope(scope) {
-  state.scope = scope;
-  state.category = "all";
-  state.center = "all";
-  state.date = "";
-  document.querySelectorAll("[data-scope]").forEach(button => {
-    const active = button.dataset.scope === scope;
-    button.classList.toggle("active",active);
-    button.setAttribute("aria-pressed",String(active));
-  });
-  renderStats();
+function renderAll() {
   renderFilters();
   renderDateStrip();
   renderEvents();
   renderArchive();
 }
+function setScope(scope) {
+  state.scope = scope;
+  state.category = "all"; state.center = "all"; state.mode = "all";
+  state.language = "all"; state.audience = "all"; state.date = ""; state.query = "";
+  $("#event-search").value = "";
+  document.querySelectorAll("[data-scope]").forEach(button => {
+    const active = button.dataset.scope === scope;
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-pressed",String(active));
+  });
+  renderAll();
+}
+function resetFilters() {
+  state.category = "all"; state.center = "all"; state.mode = "all";
+  state.language = "all"; state.audience = "all"; state.date = ""; state.query = "";
+  $("#event-search").value = "";
+  renderAll();
+}
+function clearOneFilter(key) {
+  if (key === "date") state.date = "";
+  if (key === "category") state.category = "all";
+  if (key === "center") state.center = "all";
+  if (key === "mode") state.mode = "all";
+  if (key === "language") state.language = "all";
+  if (key === "audience") state.audience = "all";
+  if (key === "query") { state.query = ""; $("#event-search").value = ""; }
+  renderAll();
+}
+
 function openLightbox(event, index) {
   const photos = event.photos.length ? event.photos : (event.poster ? [event.poster] : []);
   if (!photos.length) return;
@@ -290,80 +349,88 @@ function setView(view) {
   state.view = view;
   document.querySelectorAll("[data-view]").forEach(button => {
     const active = button.dataset.view === view;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-selected", String(active));
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-selected",String(active));
   });
-  if (view === "all" && state.date) {
-    state.date = "";
-    renderDateStrip();
-  }
-  renderEvents();
+  if (view === "all" && state.date) state.date = "";
+  renderDateStrip(); renderEvents(); renderActiveFilters();
+}
+function scrollRail(selector,direction) {
+  const rail = $(selector);
+  if (!rail) return;
+  rail.scrollBy({left:direction * Math.max(rail.clientWidth * .78,280),behavior:"smooth"});
 }
 
 function bindInteractions() {
-  $("#scope-switch").addEventListener("click", event => {
+  $("#scope-switch").addEventListener("click",event => {
     const button = event.target.closest("[data-scope]");
     if (button) setScope(button.dataset.scope);
   });
-  $("#dialog-content").addEventListener("click", event => {
-    const button = event.target.closest("[data-share-event]");
-    if (button) shareEvent(button.dataset.shareEvent);
-  });
-  $("#date-strip").addEventListener("click", event => {
+  $("#date-strip").addEventListener("click",event => {
     const button = event.target.closest("[data-date]");
     if (!button) return;
     state.date = state.date === button.dataset.date ? "" : button.dataset.date;
     if (state.date) setView("upcoming");
-    renderDateStrip();
-    renderEvents();
+    renderDateStrip(); renderEvents(); renderActiveFilters();
   });
-  $("#category-filters").addEventListener("click", event => {
+  $("#today-jump").addEventListener("click",() => {
+    state.date = today;
+    setView("upcoming");
+    renderDateStrip(); renderEvents(); renderActiveFilters();
+    document.querySelector('[data-date="' + today + '"]')?.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});
+  });
+  $("#category-filters").addEventListener("click",event => {
     const button = event.target.closest("[data-category]");
     if (!button) return;
     state.category = button.dataset.category;
-    renderFilters();
-    renderEvents();
+    renderFilters(); renderEvents();
   });
-  $("#center-filter").addEventListener("change", event => { state.center = event.target.value; renderEvents(); });
-  $("#event-search").addEventListener("input", event => { state.query = event.target.value.trim(); renderEvents(); });
-  $("#reset-filters").addEventListener("click", () => {
-    state.category = "all"; state.center = "all"; state.date = ""; state.query = "";
-    $("#event-search").value = "";
-    renderFilters(); renderDateStrip(); renderEvents();
+  $("#active-filters").addEventListener("click",event => {
+    const button = event.target.closest("[data-clear-filter]");
+    if (button) clearOneFilter(button.dataset.clearFilter);
   });
-  $("#clear-date").addEventListener("click", () => { state.date = ""; renderDateStrip(); renderEvents(); });
-  document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => setView(button.dataset.view)));
-  $("#events-grid").addEventListener("click", event => {
-    const button = event.target.closest("[data-open-event]");
-    if (button) openEvent(button.dataset.openEvent);
+  $("#filters-open").addEventListener("click",() => filterDialog.showModal());
+  $("#filters-close").addEventListener("click",() => filterDialog.close());
+  $("#filters-done").addEventListener("click",() => filterDialog.close());
+  $("#filters-reset").addEventListener("click",resetFilters);
+  $("#center-filter").addEventListener("change",event => { state.center=event.target.value; renderEvents(); renderActiveFilters(); updateFilterCount(); });
+  $("#mode-filter").addEventListener("change",event => { state.mode=event.target.value; renderEvents(); renderActiveFilters(); updateFilterCount(); });
+  $("#language-filter").addEventListener("change",event => { state.language=event.target.value; renderEvents(); renderActiveFilters(); updateFilterCount(); });
+  $("#audience-filter").addEventListener("change",event => { state.audience=event.target.value; renderEvents(); renderActiveFilters(); updateFilterCount(); });
+  $("#event-search").addEventListener("input",event => { state.query=event.target.value.trim(); renderEvents(); renderActiveFilters(); updateFilterCount(); });
+  $("#clear-date").addEventListener("click",() => { state.date=""; renderDateStrip(); renderEvents(); renderActiveFilters(); });
+  document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click",() => setView(button.dataset.view)));
+  $("#reset-filters").addEventListener("click",resetFilters);
+  $("#events-grid").addEventListener("click",event => {
+    const button=event.target.closest("[data-open-event]");
+    if(button) openEvent(button.dataset.openEvent);
   });
-  $("#gallery-grid").addEventListener("click", event => {
-    const button = event.target.closest("[data-open-gallery]");
-    if (button) openEvent(button.dataset.openGallery);
+  $("#gallery-grid").addEventListener("click",event => {
+    const button=event.target.closest("[data-open-gallery]");
+    if(button) openEvent(button.dataset.openGallery);
   });
-  $(".dialog-close").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
-  lightbox.querySelector(".dialog-close").addEventListener("click", () => lightbox.close());
-  lightbox.addEventListener("click", event => { if (event.target === lightbox) lightbox.close(); });
-  $(".lightbox-prev").addEventListener("click", () => stepLightbox(-1));
-  $(".lightbox-next").addEventListener("click", () => stepLightbox(1));
-  $(".menu-toggle").addEventListener("click", () => {
-    const nav = $("#mobile-nav");
-    const opened = $(".menu-toggle").getAttribute("aria-expanded") === "true";
-    $(".menu-toggle").setAttribute("aria-expanded", String(!opened));
-    nav.hidden = opened;
+  $("#dialog-content").addEventListener("click",event => {
+    const button=event.target.closest("[data-share-event]");
+    if(button) shareEvent(button.dataset.shareEvent);
   });
-  $("#mobile-nav").querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-    $("#mobile-nav").hidden = true;
-    $(".menu-toggle").setAttribute("aria-expanded", "false");
-  }));
-  document.addEventListener("keydown", event => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-      event.preventDefault(); $("#event-search").focus();
-    } else if (event.key === "Escape" && lightbox.open) {
-      lightbox.close();
-    } else if (lightbox.open && event.key === "ArrowLeft") stepLightbox(-1);
-    else if (lightbox.open && event.key === "ArrowRight") stepLightbox(1);
+  dialog.querySelector(".dialog-close").addEventListener("click",() => dialog.close());
+  dialog.addEventListener("click",event => { if(event.target===dialog) dialog.close(); });
+  lightbox.querySelector(".dialog-close").addEventListener("click",() => lightbox.close());
+  lightbox.addEventListener("click",event => { if(event.target===lightbox) lightbox.close(); });
+  $(".lightbox-prev").addEventListener("click",() => stepLightbox(-1));
+  $(".lightbox-next").addEventListener("click",() => stepLightbox(1));
+  $("#events-prev").addEventListener("click",() => scrollRail("#events-grid",-1));
+  $("#events-next").addEventListener("click",() => scrollRail("#events-grid",1));
+  $("#memory-prev").addEventListener("click",() => scrollRail("#gallery-grid",-1));
+  $("#memory-next").addEventListener("click",() => scrollRail("#gallery-grid",1));
+  document.addEventListener("keydown",event => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase()==="k") {
+      event.preventDefault();
+      if(!filterDialog.open) filterDialog.showModal();
+      $("#event-search").focus();
+    } else if(event.key==="Escape" && lightbox.open) lightbox.close();
+    else if(lightbox.open && event.key==="ArrowLeft") stepLightbox(-1);
+    else if(lightbox.open && event.key==="ArrowRight") stepLightbox(1);
   });
 }
 
