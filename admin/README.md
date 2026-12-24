@@ -50,3 +50,35 @@ Drafts and the private Sheet editor link are held in that browser's local storag
 - `audience`: brief participation guidance, for example `Open to all`, `Initiated meditators`, or `Volunteers`.
 
 For online-only events, set the participation mode to **Online**. A physical venue name is then optional; the composer will generate an `Online` row when no venue is entered.
+
+## Location and center conventions
+
+Use the broad location group and the center field consistently:
+
+- **Electronic City Sector** — choose the `local` scope. Centers in this sector are ECity, Singasandra, Chandapura and Begur (sub-center).
+- **SSB · Bengaluru** — choose the `ashram` scope and set the center to `Sadhguru Sannidhi Bengaluru (SSB)`.
+- **IYC · Coimbatore** — choose the `ashram` scope and set the center to `Isha Yoga Center Coimbatore (IYC)`.
+- **Online** — choose the `online` scope and set the center to `Online`.
+
+For the venue name, enter the actual building, hall or meeting place. The center field identifies which Isha center or location group it belongs to. Add multiple venues as separate rows under the same event ID when one event is offered at multiple sector centers.
+
+Jigani and Anekal are intentionally omitted from the quick-add and supported center lists.
+
+## Category values
+
+Choose one of the following exact categories in the composer:
+
+- `Sadhana Support`
+- `Inner Engineering (Program)`
+- `Hatha Yoga (Program)`
+- `Guru Pooja (Program)`
+- `Karma Sadhana (Volunteering)`
+- `Sangha` — togetherness activities and community gatherings
+- `Sannidhi Pooja`
+- `Devi Pournami Pooja`
+- `Webinar`
+- `MoM Sessions`
+- `Free Yoga Sessions`
+- `Other`
+
+Older published rows using broad labels such as `Sadhana`, `Seva`, `Program` or `Celebration` are normalized on the public page. The title is used to recognize specific offerings where possible, so existing sheet rows do not need to be bulk-edited.
