@@ -80,7 +80,7 @@ function applyTemplate(name) {
     hatha:{category:"Hatha Yoga (Program)",organizer:"ECity Center",mode:"in-person",audience:"Open to all"},
     seva:{category:"Karma Sadhana (Volunteering)",organizer:"ECity Center",mode:"in-person",audience:"Volunteers"},
     bengaluru:{category:"Sannidhi Pooja",organizer:"Sadhguru Sannidhi Bengaluru (SSB)",mode:"in-person",audience:"Open to all"},
-    online:{category:"Webinar",organizer:"Electronic City Sector",mode:"online",audience:"Open to all"},
+    online:{category:"Webinar",organizer:"Other / Joint",mode:"online",audience:"Open to all"},
     ashram:{category:"Other",organizer:"Isha Yoga Center Coimbatore (IYC)",mode:"in-person",audience:"Open to all"}
   };
   const preset = templates[name]; if (!preset) return;
