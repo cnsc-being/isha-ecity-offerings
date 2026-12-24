@@ -1,5 +1,5 @@
 import { CONFIG } from "../assets/js/config.js";
-import { SHEET_COLUMNS, normalizeImageUrl, normalizeCategory, formatDate, parseCsv, groupEvents } from "../assets/js/data.js";
+import { SHEET_COLUMNS, normalizeImageUrl, normalizeCategory, normalizeOrganizer, formatDate, parseCsv, groupEvents } from "../assets/js/data.js";
 
 const $ = selector => document.querySelector(selector);
 const form = $("#event-form");
@@ -29,8 +29,8 @@ function slugify(value) {
   return String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,44) || "event";
 }
-function scopeName(value) {
-  return ({local:"Electronic City Sector",bengaluru:"Bengaluru",ashram:"Ashram · SSB / IYC",online:"Online",global:"Isha-wide"})[value] || "Electronic City Sector";
+function organizerName(value) {
+  return value || "Organiser to be confirmed";
 }
 
 function todayIso() {
@@ -75,44 +75,25 @@ function saveSheetConnection() {
 }
 function applyTemplate(name) {
   const templates = {
-    sangha:{category:"Sangha",scope:"local",mode:"in-person",audience:"Open to all",venue:{name:"Electronic City",area:"Electronic City",center:"ECity"}},
-    sadhana:{category:"Sadhana Support",scope:"local",mode:"in-person",audience:"Initiated meditators",venue:{name:"Electronic City",area:"Electronic City",center:"ECity"}},
-    hatha:{category:"Hatha Yoga (Program)",scope:"local",mode:"in-person",audience:"Open to all",venue:{name:"Electronic City",area:"Electronic City",center:"ECity"}},
-    seva:{category:"Karma Sadhana (Volunteering)",scope:"local",mode:"in-person",audience:"Volunteers",venue:{name:"Electronic City",area:"Electronic City",center:"ECity"}},
-    bengaluru:{category:"Sannidhi Pooja",scope:"ashram",mode:"in-person",audience:"Open to all",venue:{name:"Sadhguru Sannidhi",area:"Bengaluru",center:"Sadhguru Sannidhi Bengaluru (SSB)"}},
-    online:{category:"Webinar",scope:"online",mode:"online",audience:"Open to all",venue:{name:"Online",area:"",center:"Online"}},
-    ashram:{category:"Other",scope:"ashram",mode:"in-person",audience:"Open to all",venue:{name:"Isha Yoga Center",area:"Coimbatore",center:"Isha Yoga Center Coimbatore (IYC)"}}
+    sangha:{category:"Sangha",organizer:"Electronic City Sector",mode:"in-person",audience:"Open to all"},
+    sadhana:{category:"Sadhana Support",organizer:"ECity Center",mode:"in-person",audience:"Initiated meditators"},
+    hatha:{category:"Hatha Yoga (Program)",organizer:"ECity Center",mode:"in-person",audience:"Open to all"},
+    seva:{category:"Karma Sadhana (Volunteering)",organizer:"ECity Center",mode:"in-person",audience:"Volunteers"},
+    bengaluru:{category:"Sannidhi Pooja",organizer:"Sadhguru Sannidhi Bengaluru (SSB)",mode:"in-person",audience:"Open to all"},
+    online:{category:"Webinar",organizer:"Electronic City Sector",mode:"online",audience:"Open to all"},
+    ashram:{category:"Other",organizer:"Isha Yoga Center Coimbatore (IYC)",mode:"in-person",audience:"Open to all"}
   };
   const preset = templates[name]; if (!preset) return;
   clearForm();
-  $("#category").value = preset.category; $("#scope").value = preset.scope;
-  $("#mode").value = preset.mode; $("#audience").value = preset.audience;
-  const node = venueList.querySelector(".venue-editor");
-  node.querySelector('[data-venue="name"]').value = preset.venue.name;
-  node.querySelector('[data-venue="area"]').value = preset.venue.area;
-  node.querySelector('[data-venue="center"]').value = preset.venue.center;
+  $("#category").value = preset.category;
+  $("#organizer").value = preset.organizer;
+  $("#mode").value = preset.mode;
+  $("#audience").value = preset.audience;
   updateVenueRequirements(); updatePreview(); $("#title").focus();
   $("#event-form").scrollIntoView({behavior:"smooth",block:"start"});
-  showToast("Template ready. Add the event name, date and exact venue.");
+  showToast("Template ready. Add the event name, date and actual venue.");
 }
-function setCenterPreset(name) {
-  const presets = {
-    "Electronic City":{scope:"local",name:"Electronic City",area:"Electronic City",center:"ECity",mode:"in-person"},
-    "Singasandra":{scope:"local",name:"Singasandra",area:"Singasandra",center:"Singasandra",mode:"in-person"},
-    "Chandapura":{scope:"local",name:"Chandapura",area:"Chandapura",center:"Chandapura",mode:"in-person"},
-    "Begur":{scope:"local",name:"Begur",area:"Begur",center:"Begur Sub-center",mode:"in-person"},
-    "Sadhguru Sannidhi":{scope:"ashram",name:"Sadhguru Sannidhi",area:"Bengaluru",center:"Sadhguru Sannidhi Bengaluru (SSB)",mode:"in-person"},
-    "IYC Coimbatore":{scope:"ashram",name:"Isha Yoga Center",area:"Coimbatore",center:"Isha Yoga Center Coimbatore (IYC)",mode:"in-person"},
-    "Online":{scope:"online",name:"Online",area:"",center:"Online",mode:"online"}
-  };
-  const preset = presets[name]; if (!preset) return;
-  const node = venueList.querySelector(".venue-editor") || (addVenue(),venueList.lastElementChild);
-  node.querySelector('[data-venue="name"]').value = preset.name;
-  node.querySelector('[data-venue="area"]').value = preset.area;
-  node.querySelector('[data-venue="center"]').value = preset.center;
-  $("#scope").value = preset.scope; $("#mode").value = preset.mode;
-  updateVenueRequirements(); updatePreview();
-}
+
 function renderPublishedTemplates() {
   const holder = $("#recent-template-list");
   const query = ($("#template-search").value || "").trim().toLowerCase();
@@ -138,7 +119,7 @@ async function loadPublishedTemplates() {
 function populateForm(event,duplicate=false) {
   $("#event-id").value = duplicate ? "" : (event.id || "");
   $("#title").value = event.title || ""; $("#category").value = normalizeCategory(event.category || "Sangha",event.title || "");
-  $("#scope").value = event.scope || "local"; $("#mode").value = event.mode || "in-person";
+  $("#organizer").value = normalizeOrganizer(event.organizer || "",event); $("#mode").value = event.mode || "in-person";
   $("#audience").value = event.audience || "Open to all";
   $("#date").value = duplicate ? "" : (event.date || "");
   $("#end-date").value = duplicate ? "" : (event.endDate || "");
@@ -173,18 +154,14 @@ function addVenue(values) {
   const count = venueList.querySelectorAll(".venue-editor").length + 1;
   const item = document.createElement("div");
   item.className = "venue-editor";
-  item.innerHTML = '<div class="venue-editor-head"><span>Location ' + count + '</span><button class="remove-venue" type="button">Remove ×</button></div>' +
+  item.innerHTML = '<div class="venue-editor-head"><span>Venue ' + count + '</span><button class="remove-venue" type="button">Remove ×</button></div>' +
     '<div class="venue-fields">' +
-    '<div class="field full"><label>Venue name <span data-required-mark>*</span></label><input data-venue="name" placeholder="e.g. Incture Technologies"></div>' +
-    '<div class="field"><label>Area / locality</label><input data-venue="area" placeholder="e.g. Electronic City Phase 1"></div>' +
-    '<div class="field"><label>Center</label><input data-venue="center" list="known-centers" placeholder="e.g. Electronic City"></div>' +
+    '<div class="field full"><label>Venue / hall / building <span data-required-mark>*</span></label><input data-venue="name" placeholder="e.g. Incture Technologies"></div>' +
     '<div class="field"><label>Registration link</label><input data-venue="registerLink" type="url" placeholder="https://…"></div>' +
     '<div class="field"><label>Google Maps link</label><input data-venue="mapLink" type="url" placeholder="https://maps.app.goo.gl/…"></div>' +
     '</div>';
   if (values) {
     item.querySelector('[data-venue="name"]').value = values.name || "";
-    item.querySelector('[data-venue="area"]').value = values.area || "";
-    item.querySelector('[data-venue="center"]').value = values.center || "";
     item.querySelector('[data-venue="registerLink"]').value = values.registerLink || values.register_link || "";
     item.querySelector('[data-venue="mapLink"]').value = values.mapLink || values.map_link || "";
   }
@@ -192,7 +169,7 @@ function addVenue(values) {
   updateVenueRequirements();
   item.querySelector(".remove-venue").addEventListener("click", () => {
     if (venueList.querySelectorAll(".venue-editor").length === 1) {
-      showToast("Keep at least one location. You can leave the venue name blank only for an online offering.");
+      showToast("Keep one venue. For online-only offerings, the venue can be left blank.");
       return;
     }
     item.remove();
@@ -204,17 +181,15 @@ function addVenue(values) {
 }
 function renumberVenues() {
   venueList.querySelectorAll(".venue-editor").forEach((item,index) => {
-    item.querySelector(".venue-editor-head span").textContent = "Location " + (index+1);
+    item.querySelector(".venue-editor-head span").textContent = "Venue " + (index+1);
   });
 }
 function readVenues() {
   return [...venueList.querySelectorAll(".venue-editor")].map(item => ({
     name: clean(item.querySelector('[data-venue="name"]').value),
-    area: clean(item.querySelector('[data-venue="area"]').value),
-    center: clean(item.querySelector('[data-venue="center"]').value),
     registerLink: clean(item.querySelector('[data-venue="registerLink"]').value),
     mapLink: clean(item.querySelector('[data-venue="mapLink"]').value)
-  })).filter(venue => venue.name || venue.center || venue.registerLink || venue.mapLink);
+  })).filter(venue => venue.name || venue.registerLink || venue.mapLink);
 }
 function readPhotos() {
   return $("#photo-urls").value.split(/[|\n;]/).map(value => normalizeImageUrl(value)).filter(Boolean);
@@ -228,7 +203,7 @@ function readEvent() {
     id, title, category: $("#category").value, date: ongoing ? "" : date,
     endDate: ongoing ? "" : $("#end-date").value, time: clean($("#time").value),
     language: $("#language").value, note: clean($("#note").value),
-    scope: $("#scope").value, mode: $("#mode").value,
+    organizer: $("#organizer").value, mode: $("#mode").value,
     audience: clean($("#audience").value) || "Open to all",
     description: clean($("#description").value), ongoing,
     status: $("#status").value, featured: $("#featured").checked,
@@ -240,7 +215,7 @@ function updatePreview() {
   const event = readEvent();
   $("#preview-title").textContent = event.title || "Your event title";
   $("#preview-category").textContent = event.category || "Sangha";
-  $("#preview-scope").textContent = scopeName(event.scope);
+  $("#preview-organizer").textContent = organizerName(event.organizer);
   $("#preview-date").textContent = dateForPreview();
   $("#preview-description").textContent = event.description || "A short description of what participants can expect will appear here.";
   const venue = event.venues[0];
@@ -273,17 +248,18 @@ function rowFor(event, venue) {
     description: event.description,
     ongoing: event.ongoing ? "yes" : "no",
     venue_name: venue.name,
-    area: venue.area,
-    center: venue.center,
+    area: "",
+    center: "",
     register_link: venue.registerLink,
     map_link: venue.mapLink,
     status: event.status,
     poster_url: event.poster,
     photo_urls: event.photos.join("|"),
     featured: event.featured ? "yes" : "no",
-    scope: event.scope,
+    scope: "",
     mode: event.mode,
-    audience: event.audience
+    audience: event.audience,
+    organizer: event.organizer
   };
 }
 function toTsv(rows) {
@@ -333,8 +309,8 @@ function prepareRows() {
   if (!validateForm()) return;
   const event = readEvent();
   if (!event.title) { $("#title").focus(); return; }
-  if (!event.venues.length) event.venues.push({name:"Online",area:"",center:"Online",registerLink:"",mapLink:""});
-  if (!event.venues[0].name && !event.venues[0].center) event.venues[0].name = "Online";
+  if (!event.venues.length) event.venues.push({name:"",registerLink:"",mapLink:""});
+  if (!event.venues[0].name && event.mode !== "online") { showToast("Add the actual venue before preparing this event."); return; }
   preparedId = event.id;
   $("#event-id").value = event.id;
   preparedRows = event.venues.map(venue => rowFor(event, venue));
@@ -407,9 +383,6 @@ function bind() {
     const preset = button.dataset.datePreset;
     const date = preset==="today" ? todayIso() : preset==="tomorrow" ? offsetDate(1) : offsetDate((6-new Date().getDay()+7)%7);
     $("#ongoing").checked=false; updateDateControls(); $("#date").value=date; updatePreview();
-  });
-  $("#venue-shortcuts").addEventListener("click", event => {
-    const button = event.target.closest("[data-center-preset]"); if(button)setCenterPreset(button.dataset.centerPreset);
   });
   $("#template-search").addEventListener("input", renderPublishedTemplates);
   $("#recent-template-list").addEventListener("click", event => {
