@@ -5,9 +5,8 @@ The publishing workspace is a browser-based event composer. It does not write di
 ## One-time setup
 
 1. Open the private event Google Sheet as an editor.
-2. Keep the existing columns in their current order:
-   \`event_id, title, category, date, end_date, time, language, note, description, ongoing, venue_name, area, center, register_link, map_link\`
-3. Add these columns after \`map_link\`: \`status, poster_url, photo_urls, featured, scope, mode, audience\`.
+2. Keep the current 22 columns in their existing order.
+3. Append one new column after \`audience\`: \`organizer\` (column W). Do not move or delete existing columns.
 4. In \`assets/js/config.js\`, set \`sheetEditorUrl\` to the private Google Sheets editor URL. Do not use the published CSV URL here.
 5. Keep the published CSV link in \`eventsCsvUrl\` unchanged unless the sheet's published tab changes.
 
@@ -51,18 +50,30 @@ Drafts and the private Sheet editor link are held in that browser's local storag
 
 For online-only events, set the participation mode to **Online**. A physical venue name is then optional; the composer will generate an `Online` row when no venue is entered.
 
-## Location and center conventions
+## Organiser, venue and participation fields
 
-Use the broad location group and the center field consistently:
+The event-level `organizer` field answers **who is conducting or organising this offering?** Choose one exact value:
 
-- **Electronic City Sector** — choose the `local` scope. Centers in this sector are ECity, Singasandra, Chandapura and Begur (sub-center).
-- **SSB · Bengaluru** — choose the `ashram` scope and set the center to `Sadhguru Sannidhi Bengaluru (SSB)`.
-- **IYC · Coimbatore** — choose the `ashram` scope and set the center to `Isha Yoga Center Coimbatore (IYC)`.
-- **Online** — choose the `online` scope and set the center to `Online`.
+- `Electronic City Sector`
+- `ECity Center`
+- `Singasandra Center`
+- `Chandapura Center`
+- `Begur Sub-center`
+- `Sadhguru Sannidhi Bengaluru (SSB)`
+- `Isha Yoga Center Coimbatore (IYC)`
+- `Other / Joint`
 
-For the venue name, enter the actual building, hall or meeting place. The center field identifies which Isha center or location group it belongs to. Add multiple venues as separate rows under the same event ID when one event is offered at multiple sector centers.
+The venue-level `venue_name` field answers **where is this event physically happening?** Enter only the actual hall, school, cafe, building or venue name. Do not repeat the organiser or center in the venue field unless the event is taking place there. Add multiple venues as separate rows under the same event ID; the organiser is repeated for each row.
 
-Jigani and Anekal are intentionally omitted from the quick-add and supported center lists.
+For online-only events, choose `mode=online`. The venue name can be blank. Online is not an organiser.
+
+The existing `area`, `center` and `scope` columns are retained in their current positions for backwards compatibility. New rows leave them blank. Existing published rows without an organiser value are mapped from those legacy fields when possible; the sheet does not need a bulk migration.
+
+## Participation fields
+
+- `mode`: `in-person`, `online`, or `hybrid`.
+- `audience`: brief participation guidance, for example `Open to all`, `Initiated meditators`, or `Volunteers`.
+- `status`: `published`, `draft`, `hidden`, `private`, or `unpublished`.
 
 ## Category values
 
