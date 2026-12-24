@@ -162,7 +162,7 @@
           <div class="sheet-not-configured" id="sheet-not-configured">Add your private Google Sheet link in the “Connect your event sheet” panel above. The public calendar continues to read its published CSV.</div>
           <label class="field"><span>Spreadsheet rows · tab-separated</span><textarea id="rows-output" rows="5" readonly spellcheck="false"></textarea></label>
           <p class="field-help">Copy the rows and paste into the first empty row of the event sheet. Each venue becomes its own row, while all rows share the same event ID.</p>
-          <div class="schema-warning" id="schema-warning"><strong>One-time sheet setup:</strong> add these columns after <code>map_link</code> in the sheet header: <code>status</code>, <code>poster_url</code>, <code>photo_urls</code>, <code>featured</code>, <code>scope</code>, <code>mode</code>, <code>audience</code>. Existing events do not need to be changed.</div>
+          <div class="schema-warning" id="schema-warning"><strong>One-time sheet setup:</strong> add a new header called <code>organizer</code> in the next empty column, immediately after <code>audience</code> (column W in the current sheet). Do not move existing columns. The old <code>area</code>, <code>center</code> and <code>scope</code> columns are retained for compatibility but will be blank in new rows.</div>
         </section>
 
         <section class="admin-card drafts-card">
