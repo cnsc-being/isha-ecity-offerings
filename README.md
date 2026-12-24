@@ -15,7 +15,7 @@ A simple, mobile-first event discovery page created by volunteers of Isha Electr
 
 ## Admin publishing workspace
 
-Open the publishing workspace at **`/admin/`**. Admin Studio supports quick-start templates, reuse of recent events, date and center shortcuts, event details, posters, photo albums, multiple venues, drafts and publishing. It previews the public card and prepares spreadsheet rows. Admins can save their private Sheet editor link on each device, then copy rows and open the Sheet in one action.
+Open the publishing workspace at **`/admin/`**. Admin Studio supports quick-start templates, reuse of recent events, date shortcuts, organiser selection and event details, posters, photo albums, multiple venues, drafts and publishing. It previews the public card and prepares spreadsheet rows. Admins can save their private Sheet editor link on each device, then copy rows and open the Sheet in one action.
 
 The Admin Studio is intended for trusted admins who know its direct URL; it is not linked from the public calendar. The workspace does not contain Google credentials or direct write access. Google Sheets remains the source of truth and should stay private to trusted editors. See [admin/README.md](admin/README.md) for setup and publishing steps.
 
