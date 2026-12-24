@@ -1,12 +1,12 @@
 {
-  "name": "Isha ECity — Offerings & Community",
+  "name": "Isha ECity — Community Calendar",
   "short_name": "Isha ECity",
-  "description": "Explore Isha programs, practices and community offerings across Electronic City and nearby centers.",
+  "description": "A volunteer-created calendar of Isha offerings and community gatherings in Electronic City.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f5ef",
-  "theme_color": "#f7f5ef",
+  "background_color": "#f6f2e9",
+  "theme_color": "#f6f2e9",
   "icons": [
     {
       "src": "./assets/brand-mark.svg",
