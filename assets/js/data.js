@@ -264,7 +264,9 @@ export function groupEvents(rows) {
         poster: normalizeImageUrl(row.poster_url || row.poster || ""),
         photos: parseImageList(row.photo_urls || row.photos || row.gallery_photos || ""),
         featured: truthy(row.featured),
-        organizer: normalizeOrganizer(row.organizer || row.organiser, row),
+        organizer: "Other / Joint",
+        _organizerExplicit: false,
+        _legacyOrganizers: new Set(),
         scope: normalizeScope(row.scope || row.reach || row.region, row),
         mode: normalizeMode(row.mode || row.format, normalizeScope(row.scope || row.reach || row.region, row), row),
         audience: row.audience || row.eligibility || "Open to all",
@@ -272,6 +274,14 @@ export function groupEvents(rows) {
       });
     }
     const event = grouped.get(id);
+    const explicitOrganizer = row.organizer || row.organiser;
+    if (explicitOrganizer && !event._organizerExplicit) {
+      event.organizer = normalizeOrganizer(explicitOrganizer, row);
+      event._organizerExplicit = true;
+    } else if (!explicitOrganizer && !event._organizerExplicit) {
+      event._legacyOrganizers.add(normalizeOrganizer("", row));
+    }
+
     const venueName = row.venue_name || row.venue || "";
     const registerLink = row.register_link || row.link || "";
     const mapLink = row.map_link || row.map || "";
@@ -280,9 +290,6 @@ export function groupEvents(rows) {
       const duplicate = event.venues.some(item => item.name === venue.name && item.registerLink === venue.registerLink);
       if (!duplicate) event.venues.push(venue);
     }
-    if ((!event.organizer || event.organizer === "Other / Joint") && (row.organizer || row.organiser)) {
-      event.organizer = normalizeOrganizer(row.organizer || row.organiser, row);
-    }
     if (!event.poster && row.poster_url) event.poster = normalizeImageUrl(row.poster_url);
     if (!event.photos.length && (row.photo_urls || row.photos)) event.photos = parseImageList(row.photo_urls || row.photos);
     if (truthy(row.featured)) event.featured = true;
@@ -290,6 +297,19 @@ export function groupEvents(rows) {
   return [...grouped.values()]
     .filter(event => !["draft", "hidden", "private", "unpublished", "cancelled", "canceled"].includes(event.status))
     .map(event => {
+      if (!event._organizerExplicit) {
+        const legacy = [...event._legacyOrganizers];
+        const sectorCenters = new Set([
+          "Electronic City Sector","ECity Center","Singasandra Center",
+          "Chandapura Center","Begur Sub-center"
+        ]);
+        const localOrganizers = new Set(legacy.filter(value => sectorCenters.has(value)));
+        event.organizer = localOrganizers.size > 1
+          ? "Electronic City Sector"
+          : (legacy[0] || "Other / Joint");
+      }
+      delete event._organizerExplicit;
+      delete event._legacyOrganizers;
       if (!event.venues.length && event.mode !== "online") event.venues.push({ name: "", registerLink: "", mapLink: "" });
       return event;
     });
