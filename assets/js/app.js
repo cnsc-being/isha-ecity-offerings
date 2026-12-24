@@ -1,5 +1,5 @@
 import { CONFIG } from "./config.js";
-import { parseCsv, groupEvents, formatDate, isPastEvent, localIsoDate } from "./data.js";
+import { EVENT_CATEGORIES, parseCsv, groupEvents, formatDate, isPastEvent, localIsoDate } from "./data.js";
 
 const $ = selector => document.querySelector(selector);
 const state = {
@@ -32,13 +32,31 @@ function scopeLabel(scope) {
 function modeLabel(mode) {
   return ({"in-person":"In person",online:"Online",hybrid:"Hybrid"})[mode || "in-person"] || "In person";
 }
+function eventPlaceText(event) {
+  return event.venues.flatMap(venue => [venue.name,venue.area,venue.center]).join(" ").toLowerCase();
+}
+function matchesArea(event, area) {
+  const places = eventPlaceText(event);
+  if (area === "ecity") return /electronic\\s*city|\\becity\\b/.test(places);
+  if (area === "singasandra") return /singasandra/.test(places);
+  if (area === "chandapura") return /chandapura/.test(places);
+  if (area === "begur") return /begur/.test(places);
+  if (area === "ssb") return /sadhguru\\s*sannidhi|\\bssb\\b/.test(places);
+  if (area === "iyc") return /isha\\s*yoga\\s*center|\\biyc\\b|coimbatore/.test(places);
+  if (area === "online") return event.scope === "online" || ["online","hybrid"].includes(event.mode) || /online|webinar|virtual|zoom|livestream/.test(places);
+  return false;
+}
 function matchesScope(event) {
   const reachMatches = state.scope === "all" || (event.scope || "local") === state.scope;
   if (!reachMatches) return false;
-  if (state.area === "all") return true;
-  const places = event.venues.flatMap(venue => [venue.name,venue.area,venue.center]).join(" ").toLowerCase();
-  if (state.area === "ecity") return /electronic\s*city|ecity/.test(places);
-  return places.includes(state.area.toLowerCase());
+  if (state.area !== "all") return matchesArea(event,state.area);
+  if (state.scope === "local") {
+    const places = eventPlaceText(event);
+    const hasSectorCenter = /electronic\\s*city|\\becity\\b|singasandra|chandapura|begur/.test(places);
+    const onlyOmittedOutskirts = /jigani|anekal/.test(places) && !hasSectorCenter;
+    if (onlyOmittedOutskirts) return false;
+  }
+  return true;
 }
 function dateObject(iso) {
   return new Date(iso + "T12:00:00");
@@ -106,7 +124,8 @@ function renderDateStrip() {
 
 function renderFilters() {
   const scopedEvents = state.events.filter(matchesScope);
-  const categories = ["all", ...new Set(scopedEvents.map(event => event.category).filter(Boolean))];
+  const presentCategories = new Set(scopedEvents.map(event => event.category).filter(Boolean));
+  const categories = ["all", ...EVENT_CATEGORIES.filter(category => presentCategories.has(category))];
   $("#category-filters").innerHTML = categories.map(category => {
     const label = category === "all" ? "Everything" : category;
     return '<button type="button" class="filter-chip' + (state.category === category ? " active" : "") +
@@ -114,7 +133,8 @@ function renderFilters() {
       escapeHtml(label) + '</button>';
   }).join("");
 
-  const centers = [...new Set(scopedEvents.flatMap(event => event.venues.map(venue => venue.center || venue.name)).filter(Boolean))].sort();
+  const centers = [...new Set(scopedEvents.flatMap(event => event.venues.map(venue => venue.center || venue.name)).filter(Boolean))]
+    .filter(center => !/jigani|anekal/i.test(center)).sort();
   const languages = [...new Set(scopedEvents.map(event => event.language).filter(Boolean))].sort();
   const audiences = [...new Set(scopedEvents.map(event => event.audience).filter(Boolean))].sort();
   const fill = (selector, values, label, selected) => {
@@ -135,7 +155,10 @@ function renderFilters() {
 function activeFilterItems() {
   const items = [];
   if (state.date) items.push({key:"date",label:new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short"}).format(dateObject(state.date))});
-  if (state.area !== "all") items.push({key:"area",label:state.area});
+  if (state.area !== "all") {
+    const labels = {ecity:"ECity (Center)",singasandra:"Singasandra (Center)",chandapura:"Chandapura (Center)",begur:"Begur (Sub-center)",ssb:"SSB (Ashram)",iyc:"IYC (Ashram)",online:"Online"};
+    items.push({key:"area",label:labels[state.area] || state.area});
+  }
   if (state.category !== "all") items.push({key:"category",label:state.category});
   if (state.center !== "all") items.push({key:"center",label:state.center});
   if (state.mode !== "all") items.push({key:"mode",label:modeLabel(state.mode)});
@@ -328,7 +351,7 @@ function setScope(scope) {
   renderAll();
 }
 function setArea(area) {
-  state.scope = "local";
+  state.scope = ["ssb","iyc"].includes(area) ? "ashram" : area === "online" ? "online" : "local";
   state.area = area;
   state.category = "all"; state.center = "all"; state.mode = "all";
   state.language = "all"; state.audience = "all"; state.date = ""; state.query = "";
