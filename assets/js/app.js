@@ -312,6 +312,7 @@ function updateReachControls() {
   });
 }
 function renderAll() {
+  updateReachControls();
   renderFilters();
   renderDateStrip();
   renderEvents();
