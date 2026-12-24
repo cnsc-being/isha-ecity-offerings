@@ -3,7 +3,7 @@ import { parseCsv, groupEvents, formatDate, isPastEvent, localIsoDate } from "./
 
 const $ = selector => document.querySelector(selector);
 const state = {
-  events: [], view: "upcoming", category: "all", center: "all", scope: "local", area: "all",
+  events: [], view: "upcoming", category: "all", center: "all", scope: "all", area: "all",
   mode: "all", language: "all", audience: "all", date: "", query: "",
   galleryEvent: null, galleryIndex: 0, dataNotice: ""
 };
@@ -37,6 +37,7 @@ function matchesScope(event) {
   if (!reachMatches) return false;
   if (state.area === "all") return true;
   const places = event.venues.flatMap(venue => [venue.name,venue.area,venue.center]).join(" ").toLowerCase();
+  if (state.area === "ecity") return /electronic\s*city|ecity/.test(places);
   return places.includes(state.area.toLowerCase());
 }
 function dateObject(iso) {
@@ -336,7 +337,7 @@ function setArea(area) {
   renderAll();
 }
 function resetFilters() {
-  state.area = "all"; state.category = "all"; state.center = "all"; state.mode = "all";
+  state.scope = "all"; state.area = "all"; state.category = "all"; state.center = "all"; state.mode = "all";
   state.language = "all"; state.audience = "all"; state.date = ""; state.query = "";
   $("#event-search").value = "";
   renderAll();
