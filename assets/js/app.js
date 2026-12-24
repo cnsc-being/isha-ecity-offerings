@@ -290,7 +290,7 @@ function renderArchive() {
 function openEvent(id) {
   const event = state.events.find(item => item.id === id);
   if (!event) return;
-  const venues = event.venues.map(venue => {
+  const venueRows = event.venues.map(venue => {
     const name = venue.name || (event.mode === "online" ? "Online" : "Venue to be shared");
     const map = venue.name ? (safeUrl(venue.mapLink) || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(venue.name)) : "";
     const register = safeUrl(venue.registerLink);
@@ -299,6 +299,9 @@ function openEvent(id) {
       (register ? '<a href="' + escapeHtml(register) + '" target="_blank" rel="noopener noreferrer">Register ↗</a>' : '') +
       '</div></div>';
   }).join("");
+  const venues = venueRows || '<div class="venue-row"><div><strong>' +
+    (event.mode === "online" ? "Online offering" : "Venue to be shared") +
+    '</strong></div></div>';
   const multiLocationNote = event.venues.length > 1
     ? '<p class="dialog-venue-hint">This offering is happening at ' + event.venues.length + ' venues. Choose the venue that works best for you, then use its registration link.</p>'
     : "";
@@ -317,7 +320,7 @@ function openEvent(id) {
     (event.note ? '<div class="dialog-note">' + escapeHtml(event.note) + '</div>' : '') +
     (event.description ? '<p class="dialog-description">' + escapeHtml(event.description) + '</p>' : '') +
     '<div class="dialog-share-row"><button type="button" class="dialog-share" data-share-event="' + escapeHtml(event.id) + '">Share this event ↗</button></div>' +
-    '<div class="dialog-venues"><h3>' + (event.venues.length > 1 ? 'Choose a venue' : 'Venue & registration') + '</h3>' + multiLocationNote + venues + '</div>' +
+    '<div class="dialog-venues"><h3>' + (event.venues.length > 1 ? 'Choose a venue' : event.mode === "online" ? 'Join online' : 'Venue & registration') + '</h3>' + multiLocationNote + venues + '</div>' +
     gallery + '</div>';
   attachPosterFallback($("#dialog-content [data-dialog-poster]"),null);
   dialog.showModal();
