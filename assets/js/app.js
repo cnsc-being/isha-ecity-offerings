@@ -3,7 +3,7 @@ import { parseCsv, groupEvents, formatDate, isPastEvent, localIsoDate } from "./
 
 const $ = selector => document.querySelector(selector);
 const state = {
-  events: [], view: "upcoming", category: "all", center: "all", scope: "local",
+  events: [], view: "upcoming", category: "all", center: "all", scope: "local", area: "all",
   mode: "all", language: "all", audience: "all", date: "", query: "",
   galleryEvent: null, galleryIndex: 0, dataNotice: ""
 };
@@ -33,7 +33,11 @@ function modeLabel(mode) {
   return ({"in-person":"In person",online:"Online",hybrid:"Hybrid"})[mode || "in-person"] || "In person";
 }
 function matchesScope(event) {
-  return state.scope === "all" || (event.scope || "local") === state.scope;
+  const reachMatches = state.scope === "all" || (event.scope || "local") === state.scope;
+  if (!reachMatches) return false;
+  if (state.area === "all") return true;
+  const places = event.venues.flatMap(venue => [venue.name,venue.area,venue.center]).join(" ").toLowerCase();
+  return places.includes(state.area.toLowerCase());
 }
 function dateObject(iso) {
   return new Date(iso + "T12:00:00");
@@ -130,6 +134,7 @@ function renderFilters() {
 function activeFilterItems() {
   const items = [];
   if (state.date) items.push({key:"date",label:new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short"}).format(dateObject(state.date))});
+  if (state.area !== "all") items.push({key:"area",label:state.area});
   if (state.category !== "all") items.push({key:"category",label:state.category});
   if (state.center !== "all") items.push({key:"center",label:state.center});
   if (state.mode !== "all") items.push({key:"mode",label:modeLabel(state.mode)});
@@ -139,7 +144,7 @@ function activeFilterItems() {
   return items;
 }
 function updateFilterCount() {
-  const count = [state.center !== "all",state.mode !== "all",state.language !== "all",state.audience !== "all",Boolean(state.query)].filter(Boolean).length;
+  const count = [state.area !== "all",state.center !== "all",state.mode !== "all",state.language !== "all",state.audience !== "all",Boolean(state.query)].filter(Boolean).length;
   const badge = $("#filter-count");
   badge.textContent = String(count);
   badge.hidden = count === 0;
@@ -156,6 +161,13 @@ function eventCard(event) {
     ? '<img data-poster src="' + escapeHtml(event.poster) + '" alt="Poster for ' + escapeHtml(event.title) + '" loading="lazy"><div class="poster-fallback" hidden><span class="poster-kicker">Isha ECity · Offering</span><span class="poster-title">' + escapeHtml(event.title) + '</span></div>'
     : '<div class="poster-fallback"><span class="poster-kicker">Isha ECity · ' + escapeHtml(event.category) + '</span><span class="poster-title">' + escapeHtml(event.title) + '</span></div>';
   const register = mainRegisterLink(event);
+  const multipleLocations = event.venues.length > 1;
+  const registrationAction = multipleLocations
+    ? '<button class="card-register" type="button" data-open-event="' + escapeHtml(event.id) + '">Choose location <span>↗</span></button>'
+    : (register
+      ? '<a class="card-register" href="' + escapeHtml(register) + '" target="_blank" rel="noopener noreferrer">Register <span>↗</span></a>'
+      : '<button class="card-register" type="button" data-open-event="' + escapeHtml(event.id) + '">Know more <span>→</span></button>');
+  const cardPlace = multipleLocations ? event.venues.length + ' locations · choose yours' : venueLabel(event);
   const date = formatDate(event);
   return '<article class="event-card">' +
     '<div class="event-poster">' + poster +
@@ -166,9 +178,9 @@ function eventCard(event) {
       (event.time ? '<span class="meta-sep"></span><span>' + escapeHtml(event.time) + '</span>' : '') + '</div>' +
       '<h4>' + escapeHtml(event.title) + '</h4>' +
       (event.description ? '<p class="event-desc">' + escapeHtml(event.description) + '</p>' : '') +
-      '<div class="event-venue"><span class="pin">⌖</span><span>' + escapeHtml(venueLabel(event)) + '</span></div>' +
+      '<div class="event-venue"><span class="pin">⌖</span><span>' + escapeHtml(cardPlace) + '</span></div>' +
       '<div class="card-actions"><button class="card-link" type="button" data-open-event="' + escapeHtml(event.id) + '">Event details ↗</button>' +
-      (register ? '<a class="card-register" href="' + escapeHtml(register) + '" target="_blank" rel="noopener noreferrer">Register <span>↗</span></a>' : '<button class="card-register" type="button" data-open-event="' + escapeHtml(event.id) + '">Know more <span>→</span></button>') +
+      registrationAction +
       '</div></div></article>';
 }
 
@@ -244,6 +256,9 @@ function openEvent(id) {
       (register ? '<a href="' + escapeHtml(register) + '" target="_blank" rel="noopener noreferrer">Register ↗</a>' : '') +
       '</div></div>';
   }).join("");
+  const multiLocationNote = event.venues.length > 1
+    ? '<p class="dialog-venue-hint">This offering is happening at ' + event.venues.length + ' locations. Choose the location that works best for you, then use its own registration link.</p>'
+    : "";
   const gallery = event.photos.length ? '<div class="dialog-gallery"><h3>Event moments</h3><div class="dialog-gallery-grid">' +
     event.photos.slice(0,8).map((photo,index) => '<button type="button" data-dialog-photo="' + index + '" aria-label="View photo ' + (index+1) + '"><img src="' + escapeHtml(photo) + '" alt="" loading="lazy"></button>').join("") +
     '</div></div>' : "";
@@ -259,7 +274,7 @@ function openEvent(id) {
     (event.note ? '<div class="dialog-note">' + escapeHtml(event.note) + '</div>' : '') +
     (event.description ? '<p class="dialog-description">' + escapeHtml(event.description) + '</p>' : '') +
     '<div class="dialog-share-row"><button type="button" class="dialog-share" data-share-event="' + escapeHtml(event.id) + '">Share this event ↗</button></div>' +
-    '<div class="dialog-venues"><h3>Locations & registration</h3>' + venues + '</div>' +
+    '<div class="dialog-venues"><h3>' + (event.venues.length > 1 ? 'Choose your location' : 'Location & registration') + '</h3>' + multiLocationNote + venues + '</div>' +
     gallery + '</div>';
   dialog.showModal();
   dialog.querySelectorAll("[data-dialog-photo]").forEach(button => {
@@ -284,6 +299,18 @@ async function shareEvent(id) {
     if (error && error.name !== "AbortError") toast("Couldn't share this event. Please try again.");
   }
 }
+function updateReachControls() {
+  document.querySelectorAll("[data-scope]").forEach(button => {
+    const active = state.area === "all" && button.dataset.scope === state.scope;
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-pressed",String(active));
+  });
+  document.querySelectorAll("[data-area]").forEach(button => {
+    const active = button.dataset.area === state.area;
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-pressed",String(active));
+  });
+}
 function renderAll() {
   renderFilters();
   renderDateStrip();
@@ -291,25 +318,31 @@ function renderAll() {
   renderArchive();
 }
 function setScope(scope) {
-  state.scope = scope;
+  state.scope = scope; state.area = "all";
   state.category = "all"; state.center = "all"; state.mode = "all";
   state.language = "all"; state.audience = "all"; state.date = ""; state.query = "";
   $("#event-search").value = "";
-  document.querySelectorAll("[data-scope]").forEach(button => {
-    const active = button.dataset.scope === scope;
-    button.classList.toggle("active",active);
-    button.setAttribute("aria-pressed",String(active));
-  });
+  updateReachControls();
+  renderAll();
+}
+function setArea(area) {
+  state.scope = "local";
+  state.area = area;
+  state.category = "all"; state.center = "all"; state.mode = "all";
+  state.language = "all"; state.audience = "all"; state.date = ""; state.query = "";
+  $("#event-search").value = "";
+  updateReachControls();
   renderAll();
 }
 function resetFilters() {
-  state.category = "all"; state.center = "all"; state.mode = "all";
+  state.area = "all"; state.category = "all"; state.center = "all"; state.mode = "all";
   state.language = "all"; state.audience = "all"; state.date = ""; state.query = "";
   $("#event-search").value = "";
   renderAll();
 }
 function clearOneFilter(key) {
   if (key === "date") state.date = "";
+  if (key === "area") state.area = "all";
   if (key === "category") state.category = "all";
   if (key === "center") state.center = "all";
   if (key === "mode") state.mode = "all";
@@ -363,8 +396,10 @@ function scrollRail(selector,direction) {
 
 function bindInteractions() {
   $("#scope-switch").addEventListener("click",event => {
-    const button = event.target.closest("[data-scope]");
-    if (button) setScope(button.dataset.scope);
+    const areaButton = event.target.closest("[data-area]");
+    const scopeButton = event.target.closest("[data-scope]");
+    if (areaButton) setArea(areaButton.dataset.area);
+    else if (scopeButton) setScope(scopeButton.dataset.scope);
   });
   $("#date-strip").addEventListener("click",event => {
     const button = event.target.closest("[data-date]");
