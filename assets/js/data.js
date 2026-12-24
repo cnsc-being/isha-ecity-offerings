@@ -16,23 +16,9 @@ export const EVENT_CATEGORIES = [
 export function normalizeCategory(value, title = "") {
   const raw = String(value || "").trim();
   if (EVENT_CATEGORIES.includes(raw)) return raw;
+
   const key = raw.toLowerCase().replace(/[’']/g, "").replace(/&/g, "and").replace(/\s+/g, " ");
-  const name = String(title || "").toLowerCase();
-
-  // Prefer specific title signals over legacy broad category labels.
-  if (/inner engineering|\bie\b/.test(name)) return "Inner Engineering (Program)";
-  if (/hatha yoga|surya kriya|yogasana|bhuta shuddhi/.test(name)) return "Hatha Yoga (Program)";
-  if (/guru pooja|guru puja/.test(name)) return "Guru Pooja (Program)";
-  if (/sannidhi pooja|sannidhi puja/.test(name)) return "Sannidhi Pooja";
-  if (/devi pournami|devi pournama|pournami pooja|purnima pooja/.test(name)) return "Devi Pournami Pooja";
-  if (/miracle of mind|\bmom\b|7[- ]minute meditation/.test(name)) return "MoM Sessions";
-  if (/free yoga/.test(name)) return "Free Yoga Sessions";
-  if (/webinar|online session|virtual session/.test(name)) return "Webinar";
-  if (/monthly satsang|satsang|get[- ]together|community gathering|sangha|celebration|music and dance/.test(name)) return "Sangha";
-  if (/karma sadhana|volunteer|\bseva\b/.test(name)) return "Karma Sadhana (Volunteering)";
-  if (/sadhana support|sadhana|deep dive|practice support|kriya support/.test(name)) return "Sadhana Support";
-
-  const aliases = {
+  const legacyAliases = {
     "sadhana":"Sadhana Support",
     "sadhana support":"Sadhana Support",
     "inner engineering":"Inner Engineering (Program)",
@@ -60,7 +46,25 @@ export function normalizeCategory(value, title = "") {
     "free yoga":"Free Yoga Sessions",
     "free yoga sessions":"Free Yoga Sessions"
   };
-  return aliases[key] || (raw ? "Other" : "Sangha");
+
+  // Explicit sheet categories take precedence over title guesses.
+  // Only broad/legacy buckets such as "Program" are inferred from the title.
+  if (legacyAliases[key]) return legacyAliases[key];
+
+  const name = String(title || "").toLowerCase();
+  if (/inner engineering|\bie\b/.test(name)) return "Inner Engineering (Program)";
+  if (/hatha yoga|surya kriya|yogasana|bhuta shuddhi/.test(name)) return "Hatha Yoga (Program)";
+  if (/guru pooja|guru puja/.test(name)) return "Guru Pooja (Program)";
+  if (/sannidhi pooja|sannidhi puja/.test(name)) return "Sannidhi Pooja";
+  if (/devi pournami|devi pournama|pournami pooja|purnima pooja/.test(name)) return "Devi Pournami Pooja";
+  if (/miracle of mind|\bmom\b|7[- ]minute meditation/.test(name)) return "MoM Sessions";
+  if (/free yoga/.test(name)) return "Free Yoga Sessions";
+  if (/webinar|online session|virtual session/.test(name)) return "Webinar";
+  if (/monthly satsang|satsang|get[- ]together|community gathering|sangha|celebration|music and dance/.test(name)) return "Sangha";
+  if (/karma sadhana|volunteer|\bseva\b/.test(name)) return "Karma Sadhana (Volunteering)";
+  if (/sadhana support|sadhana|deep dive|practice support|kriya support/.test(name)) return "Sadhana Support";
+
+  return raw ? "Other" : "Sangha";
 }
 
 export const SHEET_COLUMNS = [
