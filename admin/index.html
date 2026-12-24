@@ -70,7 +70,18 @@
             <div class="field-grid">
               <div class="field"><label for="category">Category <span>*</span></label>
                 <select id="category" name="category" required>
-                  <option value="Sangha">Sangha</option><option value="Sadhana">Sadhana</option><option value="Program">Program</option><option value="Seva">Seva</option><option value="Hatha Yoga">Hatha Yoga</option><option value="Webinar">Webinar</option><option value="Celebration">Celebration</option><option value="Initiative">Initiative</option><option value="Youth">Youth</option><option value="Other">Other</option>
+                  <option value="Sadhana Support">Sadhana Support</option>
+                  <option value="Inner Engineering (Program)">Inner Engineering (Program)</option>
+                  <option value="Hatha Yoga (Program)">Hatha Yoga (Program)</option>
+                  <option value="Guru Pooja (Program)">Guru Pooja (Program)</option>
+                  <option value="Karma Sadhana (Volunteering)">Karma Sadhana (Volunteering)</option>
+                  <option value="Sangha">Sangha</option>
+                  <option value="Sannidhi Pooja">Sannidhi Pooja</option>
+                  <option value="Devi Pournami Pooja">Devi Pournami Pooja</option>
+                  <option value="Webinar">Webinar</option>
+                  <option value="MoM Sessions">MoM Sessions</option>
+                  <option value="Free Yoga Sessions">Free Yoga Sessions</option>
+                  <option value="Other">Other</option>
                 </select>
               </div>
               <div class="field"><label for="language">Language</label>
@@ -80,9 +91,13 @@
             <div class="field-grid">
               <div class="field"><label for="scope">Event reach</label>
                 <select id="scope" name="scope">
-                  <option value="local">Electronic City sector</option><option value="bengaluru">Bengaluru-wide</option>
-                  <option value="ashram">Ashram / Isha Yoga Center</option><option value="online">Online / Webinar</option>
-                  <option value="global">National / Global Isha</option>
+                  <option value="local">Electronic City Sector</option>
+                  <option value="ashram">Ashram · SSB / IYC Coimbatore</option>
+                  <option value="online">Online</option>
+                  <optgroup label="Other / legacy reach">
+                    <option value="bengaluru">Bengaluru-wide · other venues</option>
+                    <option value="global">Isha-wide / global</option>
+                  </optgroup>
                 </select>
               </div>
               <div class="field"><label for="mode">How can people join?</label>
@@ -125,12 +140,12 @@
             <div class="admin-card-heading compact"><div><span class="step-kicker">03 / Where to join</span><h2>Add locations.</h2><p>An event can have multiple centers. Add each venue separately.</p></div><button class="button button-outline button-small" id="add-venue" type="button">＋ Add venue</button></div>
             <div class="venue-shortcuts" id="venue-shortcuts" aria-label="Quick venue choices">
               <span>Quick add</span>
-              <button type="button" data-center-preset="Electronic City">Electronic City</button>
-              <button type="button" data-center-preset="Singasandra">Singasandra</button>
-              <button type="button" data-center-preset="Chandapura">Chandapura</button>
-              <button type="button" data-center-preset="Begur">Begur</button>
-              <button type="button" data-center-preset="Sadhguru Sannidhi">Sadhguru Sannidhi</button>
-              <button type="button" data-center-preset="IYC Coimbatore">IYC Coimbatore</button>
+              <button type="button" data-center-preset="Electronic City">ECity (center)</button>
+              <button type="button" data-center-preset="Singasandra">Singasandra (center)</button>
+              <button type="button" data-center-preset="Chandapura">Chandapura (center)</button>
+              <button type="button" data-center-preset="Begur">Begur (sub-center)</button>
+              <button type="button" data-center-preset="Sadhguru Sannidhi">SSB · Bengaluru</button>
+              <button type="button" data-center-preset="IYC Coimbatore">IYC · Coimbatore</button>
               <button type="button" data-center-preset="Online">Online</button>
             </div>
             <div id="venues-list" class="venues-list"></div>
@@ -142,11 +157,12 @@
             </div>
           </form>
           <datalist id="known-centers">
-            <option value="Electronic City"></option><option value="Singasandra"></option>
-            <option value="Chandapura"></option><option value="Begur Sub-center"></option>
-            <option value="Jigani"></option><option value="Anekal"></option>
-            <option value="Electronic City Sector"></option><option value="Sadhguru Sannidhi Bengaluru"></option>
-            <option value="Isha Yoga Center Coimbatore"></option><option value="Online"></option>
+            <option value="Electronic City"></option><option value="ECity"></option>
+            <option value="Singasandra"></option><option value="Chandapura"></option>
+            <option value="Begur Sub-center"></option>
+            <option value="Sadhguru Sannidhi Bengaluru (SSB)"></option>
+            <option value="Isha Yoga Center Coimbatore (IYC)"></option>
+            <option value="Online"></option>
           </datalist>
         </div>
 
