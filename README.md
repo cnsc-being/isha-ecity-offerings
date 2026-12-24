@@ -5,7 +5,7 @@ A simple, mobile-first event discovery page created by volunteers of Isha Electr
 ## Public experience
 
 - Event-first layout with a swipeable horizontal date ribbon
-- Reach filters for All, Electronic City Sector (ECity, Singasandra, Chandapura and Begur), Bengaluru, Ashram, Online and Isha-wide offerings, with separate locality filters for the sector centers
+- Location filters for All, Electronic City Sector, ECity, Singasandra, Chandapura, Begur, Sadhguru Sannidhi Bengaluru (SSB), Isha Yoga Center Coimbatore (IYC) and Online
 - Quick category chips plus a compact filter drawer for center, format, language, audience and search
 - Horizontal event cards with posters, timing, locations, registration and shareable detail views; multi-location events ask people to choose a venue before registering
 - A small photo reel for completed events; it appears only when real event photos are available
@@ -37,6 +37,36 @@ Expected columns:
 - Multiple venue rows share one `event_id`; each row defines one venue and its registration/map links.
 
 Completed events appear in the photo reel only when they have at least one image in `photo_urls`. Event posters are not used as substitutes for community photos.
+
+## Location taxonomy
+
+Use the `scope` field for the broad location group and the `center` field for the specific Isha center:
+
+- `local`: Electronic City Sector (ECity, Singasandra, Chandapura and Begur).
+- `ashram`: Sadhguru Sannidhi Bengaluru (SSB) or Isha Yoga Center Coimbatore (IYC); distinguish them with the `center` value.
+- `online`: online offerings.
+- Older `bengaluru` and `global` scope values remain readable for compatibility.
+
+Jigani and Anekal are intentionally not included in the supported sector quick filters.
+
+## Category taxonomy
+
+New events should use one of these exact `category` values:
+
+- Sadhana Support
+- Inner Engineering (Program)
+- Hatha Yoga (Program)
+- Guru Pooja (Program)
+- Karma Sadhana (Volunteering)
+- Sangha
+- Sannidhi Pooja
+- Devi Pournami Pooja
+- Webinar
+- MoM Sessions
+- Free Yoga Sessions
+- Other
+
+Older values such as `Sadhana`, `Seva`, `Program` and `Celebration` are normalized for display. Specific event titles are used to resolve broad legacy labels where possible; otherwise they fall back to `Other`. Existing spreadsheet rows do not need to be rewritten.
 
 ## Project structure
 
