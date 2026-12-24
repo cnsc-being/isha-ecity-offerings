@@ -1,5 +1,5 @@
 import { CONFIG } from "../assets/js/config.js";
-import { SHEET_COLUMNS, normalizeImageUrl, formatDate, parseCsv, groupEvents } from "../assets/js/data.js";
+import { SHEET_COLUMNS, normalizeImageUrl, normalizeCategory, formatDate, parseCsv, groupEvents } from "../assets/js/data.js";
 
 const $ = selector => document.querySelector(selector);
 const form = $("#event-form");
@@ -30,7 +30,7 @@ function slugify(value) {
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,44) || "event";
 }
 function scopeName(value) {
-  return ({local:"ECity sector",bengaluru:"Bengaluru",ashram:"Ashram",online:"Online",global:"Isha-wide"})[value] || "ECity sector";
+  return ({local:"Electronic City Sector",bengaluru:"Bengaluru",ashram:"Ashram · SSB / IYC",online:"Online",global:"Isha-wide"})[value] || "Electronic City Sector";
 }
 
 function todayIso() {
@@ -76,12 +76,12 @@ function saveSheetConnection() {
 function applyTemplate(name) {
   const templates = {
     sangha:{category:"Sangha",scope:"local",mode:"in-person",audience:"Open to all",venue:{name:"Electronic City",area:"Electronic City",center:"Electronic City"}},
-    sadhana:{category:"Sadhana",scope:"local",mode:"in-person",audience:"Initiated meditators",venue:{name:"Electronic City",area:"Electronic City",center:"Electronic City"}},
-    hatha:{category:"Hatha Yoga",scope:"local",mode:"in-person",audience:"Open to all",venue:{name:"Electronic City",area:"Electronic City",center:"Electronic City"}},
-    seva:{category:"Seva",scope:"local",mode:"in-person",audience:"Volunteers",venue:{name:"Electronic City",area:"Electronic City",center:"Electronic City"}},
-    bengaluru:{category:"Program",scope:"bengaluru",mode:"in-person",audience:"Open to all",venue:{name:"Bengaluru venue",area:"Bengaluru",center:"Bengaluru"}},
+    sadhana:{category:"Sadhana Support",scope:"local",mode:"in-person",audience:"Initiated meditators",venue:{name:"Electronic City",area:"Electronic City",center:"Electronic City"}},
+    hatha:{category:"Hatha Yoga (Program)",scope:"local",mode:"in-person",audience:"Open to all",venue:{name:"Electronic City",area:"Electronic City",center:"Electronic City"}},
+    seva:{category:"Karma Sadhana (Volunteering)",scope:"local",mode:"in-person",audience:"Volunteers",venue:{name:"Electronic City",area:"Electronic City",center:"Electronic City"}},
+    bengaluru:{category:"Sannidhi Pooja",scope:"ashram",mode:"in-person",audience:"Open to all",venue:{name:"Sadhguru Sannidhi",area:"Bengaluru",center:"Sadhguru Sannidhi Bengaluru (SSB)"}},
     online:{category:"Webinar",scope:"online",mode:"online",audience:"Open to all",venue:{name:"Online",area:"",center:"Online"}},
-    ashram:{category:"Program",scope:"ashram",mode:"in-person",audience:"Open to all",venue:{name:"Isha Yoga Center",area:"Coimbatore",center:"Isha Yoga Center Coimbatore"}}
+    ashram:{category:"Other",scope:"ashram",mode:"in-person",audience:"Open to all",venue:{name:"Isha Yoga Center",area:"Coimbatore",center:"Isha Yoga Center Coimbatore (IYC)"}}
   };
   const preset = templates[name]; if (!preset) return;
   clearForm();
@@ -101,8 +101,8 @@ function setCenterPreset(name) {
     "Singasandra":{scope:"local",name:"Singasandra",area:"Singasandra",center:"Singasandra",mode:"in-person"},
     "Chandapura":{scope:"local",name:"Chandapura",area:"Chandapura",center:"Chandapura",mode:"in-person"},
     "Begur":{scope:"local",name:"Begur",area:"Begur",center:"Begur Sub-center",mode:"in-person"},
-    "Sadhguru Sannidhi":{scope:"ashram",name:"Sadhguru Sannidhi",area:"Bengaluru",center:"Sadhguru Sannidhi Bengaluru",mode:"in-person"},
-    "IYC Coimbatore":{scope:"ashram",name:"Isha Yoga Center",area:"Coimbatore",center:"Isha Yoga Center Coimbatore",mode:"in-person"},
+    "Sadhguru Sannidhi":{scope:"ashram",name:"Sadhguru Sannidhi",area:"Bengaluru",center:"Sadhguru Sannidhi Bengaluru (SSB)",mode:"in-person"},
+    "IYC Coimbatore":{scope:"ashram",name:"Isha Yoga Center",area:"Coimbatore",center:"Isha Yoga Center Coimbatore (IYC)",mode:"in-person"},
     "Online":{scope:"online",name:"Online",area:"",center:"Online",mode:"online"}
   };
   const preset = presets[name]; if (!preset) return;
@@ -137,7 +137,7 @@ async function loadPublishedTemplates() {
 }
 function populateForm(event,duplicate=false) {
   $("#event-id").value = duplicate ? "" : (event.id || "");
-  $("#title").value = event.title || ""; $("#category").value = event.category || "Sangha";
+  $("#title").value = event.title || ""; $("#category").value = normalizeCategory(event.category || "Sangha",event.title || "");
   $("#scope").value = event.scope || "local"; $("#mode").value = event.mode || "in-person";
   $("#audience").value = event.audience || "Open to all";
   $("#date").value = duplicate ? "" : (event.date || "");
