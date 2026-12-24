@@ -406,7 +406,8 @@ function bindInteractions() {
   });
   $("#gallery-grid").addEventListener("click",event => {
     const button=event.target.closest("[data-open-gallery]");
-    if(button) openEvent(button.dataset.openGallery);
+    const eventItem = button && state.events.find(item => item.id === button.dataset.openGallery);
+    if(eventItem) openLightbox(eventItem,0);
   });
   $("#dialog-content").addEventListener("click",event => {
     const button=event.target.closest("[data-share-event]");
@@ -443,7 +444,7 @@ async function loadEvents() {
     state.events = groupEvents(parseCsv(csv));
     try { localStorage.setItem(cacheKey,JSON.stringify(state.events)); } catch (_) {}
     status.innerHTML = "<i></i> Live calendar";
-    status.classList.remove("is-error","is-cached");
+    status.classList.remove("is-error","is-cached","is-loading");
     status.classList.add("is-live");
     if (!state.events.length) state.dataNotice = "The live sheet is connected, but it does not contain any published events yet.";
   } catch (error) {
@@ -455,12 +456,12 @@ async function loadEvents() {
     state.events = cached;
     if (cached.length) {
       status.innerHTML = "<i></i> Saved calendar";
-      status.classList.remove("is-error","is-live");
+      status.classList.remove("is-error","is-live","is-loading");
       status.classList.add("is-cached");
       state.dataNotice = "You're viewing the last saved calendar. Live updates are temporarily unavailable.";
     } else {
       status.innerHTML = "<i></i> Calendar unavailable";
-      status.classList.remove("is-live","is-cached");
+      status.classList.remove("is-live","is-cached","is-loading");
       status.classList.add("is-error");
       state.dataNotice = "We couldn't load the live event calendar. Please check your connection or try again.";
     }
