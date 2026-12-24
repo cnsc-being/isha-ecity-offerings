@@ -98,11 +98,11 @@ function renderPublishedTemplates() {
   const holder = $("#recent-template-list");
   const query = ($("#template-search").value || "").trim().toLowerCase();
   const events = publishedEvents
-    .filter(event => [event.title,event.category,event.scope,...event.venues.flatMap(v => [v.name,v.area,v.center])].join(" ").toLowerCase().includes(query))
+    .filter(event => [event.title,event.category,event.organizer,...event.venues.map(v => v.name)].join(" ").toLowerCase().includes(query))
     .sort((a,b) => String(b.endDate || b.date || "").localeCompare(String(a.endDate || a.date || "")))
     .slice(0,8);
   holder.innerHTML = events.length ? events.map(event => {
-    const place = event.venues.map(v => [v.name,v.area].filter(Boolean).join(", ")).filter(Boolean).join(" / ") || scopeName(event.scope);
+    const place = event.venues.map(v => v.name).filter(Boolean).join(" / ") || organizerName(event.organizer);
     return '<article class="recent-template"><div><strong>' + safeText(event.title) + '</strong><small>' + safeText(formatDate(event)) + ' · ' + safeText(place) + '</small></div><button type="button" data-use-template="' + safeText(event.id) + '">Use as template ↗</button></article>';
   }).join("") : '<p class="template-loading">' + (publishedEvents.length ? "No matching events. Try a different search." : "No published events are available to reuse yet.") + '</p>';
 }
