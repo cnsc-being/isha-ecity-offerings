@@ -5,8 +5,9 @@ A simple, mobile-first event discovery page created by volunteers of Isha Electr
 ## Public experience
 
 - Event-first layout with a swipeable horizontal date ribbon
-- Location filters for All, Electronic City Sector, ECity, Singasandra, Chandapura, Begur, Sadhguru Sannidhi Bengaluru (SSB), Isha Yoga Center Coimbatore (IYC) and Online
-- Quick category chips plus a compact filter drawer for center, format, language, audience and search
+- Organiser filters for Electronic City Sector, ECity Center, Singasandra Center, Chandapura Center, Begur Sub-center, SSB and IYC
+- A separate venue filter for the actual hall, building or online venue
+- Quick category chips plus a compact filter drawer for venue, participation mode, language, audience and search
 - Horizontal event cards with posters, timing, locations, registration and shareable detail views; multi-location events ask people to choose a venue before registering
 - A small photo reel for completed events; it appears only when real event photos are available
 - Mobile-first touch scrolling with desktop rail controls
@@ -24,30 +25,41 @@ The public page reads the published CSV configured in `assets/js/config.js`. Kee
 
 Expected columns:
 
-`event_id, title, category, date, end_date, time, language, note, description, ongoing, venue_name, area, center, register_link, map_link, status, poster_url, photo_urls, featured, scope, mode, audience`
+`event_id, title, category, date, end_date, time, language, note, description, ongoing, venue_name, area, center, register_link, map_link, status, poster_url, photo_urls, featured, scope, mode, audience, organizer`
 
 - `status`: `published` (default), `draft`, `hidden`, `private`, or `unpublished`.
 - `poster_url`: one publicly viewable event-poster URL.
 - `photo_urls`: multiple publicly viewable photo URLs separated by `|`.
 - `featured`: `yes` or `no`.
-- `scope`: `local`, `bengaluru`, `ashram`, `online`, or `global`.
+- `organizer`: who is organising/conducting the offering. Use one of the canonical organiser values listed below.
 - `mode`: `in-person`, `online`, or `hybrid`.
+- `area`, `center` and `scope`: legacy columns retained in their existing positions for compatibility. Leave them blank for new rows.
 - `audience`: brief guidance such as `Open to all`, `Initiated meditators`, or `Volunteers`.
 - `ongoing`: `yes` or `no`.
 - Multiple venue rows share one `event_id`; each row defines one venue and its registration/map links.
 
 Completed events appear in the photo reel only when they have at least one image in `photo_urls`. Event posters are not used as substitutes for community photos.
 
-## Location taxonomy
+## Organiser and venue model
 
-Use the `scope` field for the broad location group and the `center` field for the specific Isha center:
+The organiser answers **who is conducting the offering?** The venue answers **where will people meet?** They are independent fields.
 
-- `local`: Electronic City Sector (ECity, Singasandra, Chandapura and Begur).
-- `ashram`: Sadhguru Sannidhi Bengaluru (SSB) or Isha Yoga Center Coimbatore (IYC); distinguish them with the `center` value.
-- `online`: online offerings.
-- Older `bengaluru` and `global` scope values remain readable for compatibility.
+Use one of these exact `organizer` values:
 
-Jigani and Anekal are intentionally not included in the supported sector quick filters.
+- `Electronic City Sector`
+- `ECity Center`
+- `Singasandra Center`
+- `Chandapura Center`
+- `Begur Sub-center`
+- `Sadhguru Sannidhi Bengaluru (SSB)`
+- `Isha Yoga Center Coimbatore (IYC)`
+- `Other / Joint`
+
+Use `venue_name` for the actual hall, building, school, cafe, address label or other venue. Do not put an Isha center or organiser name into the venue field unless the event is physically taking place at that center. Use `register_link` and `map_link` for each venue row.
+
+For an online offering, set `mode=online`; the physical venue name can be blank. Online is a participation mode, not an organiser.
+
+For backward compatibility, existing rows without an `organizer` value are mapped from their old `center`, `area` and `scope` values. New rows should use `organizer` and leave the legacy fields `area`, `center` and `scope` blank. Jigani and Anekal are not part of the supported organiser choices.
 
 ## Category taxonomy
 
