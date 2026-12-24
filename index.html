@@ -35,17 +35,9 @@
 
   <section class="discovery" id="offerings" aria-label="Find an offering">
     <div class="scope-row">
-      <span class="rail-label">AREA / REACH</span>
-      <div class="scope-switch" id="scope-switch" role="group" aria-label="Choose event reach or center">
-        <button type="button" class="scope-chip active" data-scope="all" aria-pressed="true">All</button>
-        <button type="button" class="scope-chip" data-scope="local" aria-pressed="false" title="ECity, Singasandra, Chandapura and Begur">Electronic City Sector</button>
-        <button type="button" class="scope-chip" data-area="ecity" aria-pressed="false">ECity (Center)</button>
-        <button type="button" class="scope-chip" data-area="singasandra" aria-pressed="false">Singasandra (Center)</button>
-        <button type="button" class="scope-chip" data-area="chandapura" aria-pressed="false">Chandapura (Center)</button>
-        <button type="button" class="scope-chip" data-area="begur" aria-pressed="false">Begur (Sub-center)</button>
-        <button type="button" class="scope-chip" data-area="ssb" aria-pressed="false">SSB (Ashram)</button>
-        <button type="button" class="scope-chip" data-area="iyc" aria-pressed="false">IYC (Ashram)</button>
-        <button type="button" class="scope-chip" data-area="online" aria-pressed="false">Online</button>
+      <span class="rail-label">ORGANISED BY</span>
+      <div class="scope-switch" id="organizer-filters" role="group" aria-label="Filter by organiser">
+        <button type="button" class="scope-chip active" data-organizer="all" aria-pressed="true">All</button>
       </div>
     </div>
 
@@ -104,7 +96,7 @@
   <div class="dialog-top"><div><span class="eyebrow">NARROW YOUR SEARCH</span><h2 id="filter-title">Find what fits.</h2></div><button class="filter-close" id="filters-close" type="button" aria-label="Close filters">×</button></div>
   <div class="filter-form">
     <label class="filter-field filter-search"><span>Search</span><input id="event-search" type="search" placeholder="A program, place or practice…" autocomplete="off"><small>Tip: press ⌘ K (or Ctrl K) anytime.</small></label>
-    <label class="filter-field"><span>Center / location</span><select id="center-filter"><option value="all">All centers</option></select></label>
+    <label class="filter-field"><span>Venue</span><select id="venue-filter"><option value="all">All venues</option></select></label>
     <label class="filter-field"><span>How would you like to join?</span><select id="mode-filter"><option value="all">Any format</option><option value="in-person">In person</option><option value="online">Online</option><option value="hybrid">Hybrid</option></select></label>
     <label class="filter-field"><span>Language</span><select id="language-filter"><option value="all">Any language</option></select></label>
     <label class="filter-field"><span>Who is it for?</span><select id="audience-filter"><option value="all">Everyone / any audience</option></select></label>
