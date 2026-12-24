@@ -27,7 +27,7 @@ function slugCategory(value) {
   return String(value || "Sangha").toLowerCase().replace(/[^a-z0-9]+/g, "-");
 }
 function scopeLabel(scope) {
-  return ({local:"ECity sector",bengaluru:"Bengaluru",ashram:"Ashram",online:"Online",global:"Isha-wide"})[scope || "local"] || "ECity sector";
+  return ({local:"Electronic City Sector",bengaluru:"Bengaluru",ashram:"Ashram",online:"Online",global:"Isha-wide"})[scope || "local"] || "Electronic City Sector";
 }
 function modeLabel(mode) {
   return ({"in-person":"In person",online:"Online",hybrid:"Hybrid"})[mode || "in-person"] || "In person";
