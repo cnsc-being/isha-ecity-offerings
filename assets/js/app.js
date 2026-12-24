@@ -37,12 +37,12 @@ function eventPlaceText(event) {
 }
 function matchesArea(event, area) {
   const places = eventPlaceText(event);
-  if (area === "ecity") return /electronic\\s*city|\\becity\\b/.test(places);
+  if (area === "ecity") return /electronic\s*city|\becity\b/.test(places);
   if (area === "singasandra") return /singasandra/.test(places);
   if (area === "chandapura") return /chandapura/.test(places);
   if (area === "begur") return /begur/.test(places);
-  if (area === "ssb") return /sadhguru\\s*sannidhi|\\bssb\\b/.test(places);
-  if (area === "iyc") return /isha\\s*yoga\\s*center|\\biyc\\b|coimbatore/.test(places);
+  if (area === "ssb") return /sadhguru\s*sannidhi|\bssb\b/.test(places);
+  if (area === "iyc") return /isha\s*yoga\s*center|\biyc\b|coimbatore/.test(places);
   if (area === "online") return event.scope === "online" || ["online","hybrid"].includes(event.mode) || /online|webinar|virtual|zoom|livestream/.test(places);
   return false;
 }
@@ -52,7 +52,7 @@ function matchesScope(event) {
   if (state.area !== "all") return matchesArea(event,state.area);
   if (state.scope === "local") {
     const places = eventPlaceText(event);
-    const hasSectorCenter = /electronic\\s*city|\\becity\\b|singasandra|chandapura|begur/.test(places);
+    const hasSectorCenter = /electronic\s*city|\becity\b|singasandra|chandapura|begur/.test(places);
     const onlyOmittedOutskirts = /jigani|anekal/.test(places) && !hasSectorCenter;
     if (onlyOmittedOutskirts) return false;
   }
