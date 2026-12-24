@@ -93,7 +93,7 @@ function renderDateStrip() {
   }
   holder.innerHTML = days.map((iso, offset) => {
     const date = dateObject(iso);
-    const hasEvents = state.events.some(event => matchesScope(event) && coversDate(event, iso) && !isPastEvent(event, today));
+    const hasEvents = state.events.some(event => matchesOrganizer(event) && coversDate(event, iso) && !isPastEvent(event, today));
     const selected = state.date === iso;
     const todayClass = iso === today ? " today" : "";
     return '<button type="button" class="date-chip' + (hasEvents ? " has-events" : "") +
@@ -271,7 +271,7 @@ function renderEvents() {
 }
 
 function renderArchive() {
-  const past = state.events.filter(event => matchesScope(event) && isPastEvent(event,today) && event.photos.length)
+  const past = state.events.filter(event => matchesOrganizer(event) && isPastEvent(event,today) && event.photos.length)
     .sort((a,b) => (b.endDate || b.date).localeCompare(a.endDate || a.date));
   const section = $("#memories");
   section.hidden = past.length === 0;
