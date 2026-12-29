@@ -100,6 +100,15 @@ export function parseCsv(text) {
   });
 }
 
+export function hasEventsCsvHeader(text) {
+  const firstLine = String(text || "").replace(/^\uFEFF/,"").split(/\r?\n/,1)[0] || "";
+  const headers = firstLine.split(",").map(value =>
+    value.replace(/^"|"$/g,"").trim().toLowerCase().replace(/[\s-]+/g,"_")
+  );
+  return (headers.includes("title") || headers.includes("event")) &&
+    (headers.includes("date") || headers.includes("start_date"));
+}
+
 export function keyName(value) {
   return String(value || "").trim().toLowerCase().replace(/[\s-]+/g, "_");
 }
