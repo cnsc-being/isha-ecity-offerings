@@ -1,5 +1,5 @@
 // Versioned app shell. Bumping CACHE clears previous cached site files on visitor devices.
-const CACHE = "isha-ecity-hub-v15";
+const CACHE = "isha-ecity-hub-v16";
 const FILES = [
   "./",
   "./index.html",
