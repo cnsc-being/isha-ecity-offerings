@@ -27,22 +27,16 @@ function slugCategory(value) {
   return String(value || "Sangha").toLowerCase().replace(/[^a-z0-9]+/g, "-");
 }
 function organizerLabel(organizer) {
-  return ({
-    "Electronic City Sector":"Electronic City Sector",
-    "ECity Center":"ECity Center",
-    "Singasandra Center":"Singasandra Center",
-    "Chandapura Center":"Chandapura Center",
-    "Begur Sub-center":"Begur Sub-center",
-    "Sadhguru Sannidhi Bengaluru (SSB)":"SSB · Bengaluru",
-    "Isha Yoga Center Coimbatore (IYC)":"IYC · Coimbatore",
-    "Other / Joint":"Other / Joint"
-  })[organizer || ""] || "Organiser to be confirmed";
+  if (organizer === "Multiple organisers") return "Multiple organisers";
+  return organizer || "Organiser not specified";
 }
 function modeLabel(mode) {
-  return ({"in-person":"In person",online:"Online",hybrid:"Hybrid"})[mode || "in-person"] || "In person";
+  return ({"in-person":"In person",online:"Online",hybrid:"Online / in-person"})[mode || "in-person"] || "In person";
 }
 function matchesOrganizer(event) {
-  return state.organizer === "all" || event.organizer === state.organizer;
+  return state.organizer === "all" ||
+    event.organizer === state.organizer ||
+    (Array.isArray(event.organizers) && event.organizers.includes(state.organizer));
 }
 const nonUpcomingStatuses = new Set(["cancelled","canceled","complete","completed","closed"]);
 function isEligibleUpcoming(event) {
@@ -79,7 +73,7 @@ function toast(message) {
 function renderStats() {
   const scoped = state.events.filter(matchesOrganizer);
   const upcoming = scoped.filter(isEligibleUpcoming);
-  const organisers = new Set(scoped.map(event => event.organizer).filter(Boolean));
+  const organisers = new Set(scoped.flatMap(event => [event.organizer,...(event.organizers || [])]).filter(Boolean));
   const categories = new Set(scoped.map(event => event.category).filter(Boolean));
   $("#stat-upcoming").textContent = String(upcoming.length);
   $("#stat-centers").textContent = String(organisers.size);
@@ -113,7 +107,7 @@ function renderDateStrip() {
 }
 
 function renderOrganizerFilters() {
-  const present = new Set(state.events.map(event => event.organizer).filter(Boolean));
+  const present = new Set(state.events.flatMap(event => [event.organizer,...(event.organizers || [])]).filter(Boolean));
   const organisers = EVENT_ORGANIZERS.filter(name => present.has(name));
   const holder = $("#organizer-filters");
   holder.innerHTML = ['all',...organisers].map(value => {
@@ -245,7 +239,7 @@ function matchesFilters(event) {
   if (state.venue !== "all" && !event.venues.some(venue => venue.name === state.venue)) return false;
   if (state.date && !coversDate(event, state.date)) return false;
   if (state.query) {
-    const haystack = [event.title,event.category,event.description,event.note,event.language,event.audience,event.organizer,event.mode,
+    const haystack = [event.title,event.category,event.description,event.note,event.language,event.audience,event.organizer,...(event.organizers || []),event.mode,
       ...event.venues.map(venue => venue.name)].join(" ").toLowerCase();
     if (!haystack.includes(state.query.toLowerCase())) return false;
   }
@@ -506,7 +500,7 @@ function bindInteractions() {
 
 async function loadEvents() {
   const status = $("#data-status");
-  const cacheKey = "isha-ecity-events-cache-v3";
+  const cacheKey = "isha-ecity-events-cache-v4";
   try {
     const response = await fetch(CONFIG.eventsCsvUrl,{cache:"no-store"});
     if (!response.ok) throw new Error("The published event sheet returned " + response.status);
@@ -514,7 +508,7 @@ async function loadEvents() {
     if (!hasEventsCsvHeader(csv)) throw new Error("The published source did not return an event CSV.");
     const rows = parseCsv(csv);
     const nextEvents = groupEvents(rows);
-    if (rows.length && !rows.some(row => String(row.title || row.event || "").trim())) throw new Error("The event CSV contains no usable event titles.");
+    if (rows.length && !rows.some(row => String(row.event_title || row.title || row.event || "").trim())) throw new Error("The event CSV contains no usable event titles.");
     state.events = nextEvents;
     try { localStorage.setItem(cacheKey,JSON.stringify(state.events)); } catch (_) {}
     status.innerHTML = "<i></i> Live calendar";
