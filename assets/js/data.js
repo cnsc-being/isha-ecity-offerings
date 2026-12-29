@@ -228,6 +228,14 @@ export const EVENT_ORGANIZERS = [
   "Isha Yoga Center Coimbatore (IYC)"
 ];
 
+// Exact values from the Lists tab. The public UI uses "hybrid" internally,
+// but displays and exports the sheet value "Online/In-person".
+export const EVENT_MODES = [
+  "in-person",
+  "online",
+  "Online/In-person"
+];
+
 const LOCAL_CENTRE_ORGANIZERS = new Set([
   "Electronic City Sector",
   "Isha Electronic City",
