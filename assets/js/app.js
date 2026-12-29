@@ -1,5 +1,5 @@
 import { CONFIG } from "./config.js";
-import { EVENT_CATEGORIES, EVENT_ORGANIZERS, parseCsv, groupEvents, formatDate, isPastEvent, localIsoDate } from "./data.js";
+import { EVENT_CATEGORIES, EVENT_ORGANIZERS, parseCsv, groupEvents, formatDate, isPastEvent, isUpcomingEvent, localIsoDate } from "./data.js";
 
 const $ = selector => document.querySelector(selector);
 const state = {
@@ -74,7 +74,7 @@ function toast(message) {
 
 function renderStats() {
   const scoped = state.events.filter(matchesOrganizer);
-  const upcoming = scoped.filter(event => !isPastEvent(event, today) && !["cancelled","complete","completed"].includes(event.status));
+  const upcoming = scoped.filter(event => isUpcomingEvent(event,today) && !["cancelled","canceled","complete","completed","closed"].includes(event.status));
   const organisers = new Set(scoped.map(event => event.organizer).filter(Boolean));
   const categories = new Set(scoped.map(event => event.category).filter(Boolean));
   $("#stat-upcoming").textContent = String(upcoming.length);
@@ -233,7 +233,7 @@ function eventCard(event) {
 
 function matchesFilters(event) {
   const past = isPastEvent(event, today);
-  if (state.view === "upcoming" && past) return false;
+  if (state.view === "upcoming" && (!isUpcomingEvent(event,today) || ["cancelled","canceled","complete","completed","closed"].includes(event.status))) return false;
   if (!matchesOrganizer(event)) return false;
   if (state.category !== "all" && event.category !== state.category) return false;
   if (state.mode !== "all" && event.mode !== state.mode) return false;
