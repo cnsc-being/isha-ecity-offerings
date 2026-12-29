@@ -344,7 +344,9 @@ function saveDraft() {
 function getDrafts() {
   try {
     const value = JSON.parse(localStorage.getItem(draftsKey) || "[]");
-    return Array.isArray(value) ? value : [];
+    return Array.isArray(value)
+      ? value.filter(item => item && typeof item === "object" && typeof item.id === "string" && typeof item.title === "string")
+      : [];
   } catch (_) { return []; }
 }
 function renderDrafts() {
