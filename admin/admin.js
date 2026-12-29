@@ -262,11 +262,16 @@ function rowFor(event, venue) {
     organizer: event.organizer
   };
 }
+function safeSpreadsheetCell(value) {
+  const text = clean(value);
+  // Prevent spreadsheet formula execution when admins paste or import event text.
+  return /^[=+@-]/.test(text) ? "'" + text : text;
+}
 function toTsv(rows) {
-  return rows.map(row => SHEET_COLUMNS.map(column => clean(row[column])).join("\t")).join("\n");
+  return rows.map(row => SHEET_COLUMNS.map(column => safeSpreadsheetCell(row[column])).join("\t")).join("\n");
 }
 function quoteCsv(value) {
-  const text = String(value == null ? "" : value);
+  const text = safeSpreadsheetCell(value);
   return '"' + text.replace(/"/g,'""') + '"';
 }
 function toCsv(rows) {
@@ -328,7 +333,8 @@ function saveDraft() {
   const existing = drafts.findIndex(item => item.id === event.id);
   event.savedAt = new Date().toISOString();
   if (existing >= 0) drafts[existing] = event; else drafts.unshift(event);
-  localStorage.setItem(draftsKey, JSON.stringify(drafts.slice(0,30)));
+  try { localStorage.setItem(draftsKey, JSON.stringify(drafts.slice(0,30))); }
+  catch (_) { showToast("Could not save this draft. Browser storage may be full or disabled."); return; }
   $("#event-id").value = event.id;
   renderDrafts();
   showToast("Draft saved on this device.");
