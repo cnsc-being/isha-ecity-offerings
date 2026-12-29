@@ -232,7 +232,6 @@ function eventCard(event) {
 }
 
 function matchesFilters(event) {
-  const past = isPastEvent(event, today);
   if (state.view === "upcoming" && (!isUpcomingEvent(event,today) || ["cancelled","canceled","complete","completed","closed"].includes(event.status))) return false;
   if (!matchesOrganizer(event)) return false;
   if (state.category !== "all" && event.category !== state.category) return false;
@@ -503,7 +502,7 @@ function bindInteractions() {
 
 async function loadEvents() {
   const status = $("#data-status");
-  const cacheKey = "isha-ecity-events-cache-v2";
+  const cacheKey = "isha-ecity-events-cache-v3";
   try {
     const response = await fetch(CONFIG.eventsCsvUrl,{cache:"no-store"});
     if (!response.ok) throw new Error("The published event sheet returned " + response.status);
