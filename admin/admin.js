@@ -1,5 +1,5 @@
 import { CONFIG } from "../assets/js/config.js";
-import { SHEET_COLUMNS, normalizeImageUrl, normalizeCategory, normalizeOrganizer, hasEventsCsvHeader, formatDate, parseCsv, groupEvents } from "../assets/js/data.js";
+import { SHEET_COLUMNS, normalizeImageUrl, normalizeCategory, normalizeOrganizer, sanitizeSpreadsheetCell, hasEventsCsvHeader, formatDate, parseCsv, groupEvents } from "../assets/js/data.js";
 
 const $ = selector => document.querySelector(selector);
 const form = $("#event-form");
@@ -264,16 +264,11 @@ function rowFor(event, venue) {
     organizer: event.organizer
   };
 }
-function safeSpreadsheetCell(value) {
-  const text = clean(value);
-  // Prevent spreadsheet formula execution when admins paste or import event text.
-  return /^[=+@-]/.test(text) ? "'" + text : text;
-}
 function toTsv(rows) {
-  return rows.map(row => SHEET_COLUMNS.map(column => safeSpreadsheetCell(row[column])).join("\t")).join("\n");
+  return rows.map(row => SHEET_COLUMNS.map(column => sanitizeSpreadsheetCell(row[column])).join("\t")).join("\n");
 }
 function quoteCsv(value) {
-  const text = safeSpreadsheetCell(value);
+  const text = sanitizeSpreadsheetCell(value);
   return '"' + text.replace(/"/g,'""') + '"';
 }
 function toCsv(rows) {
