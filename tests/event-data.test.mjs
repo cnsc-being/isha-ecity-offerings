@@ -10,6 +10,9 @@ const source = readFileSync(resolve(here, "../assets/js/data.js"), "utf8")
 const data = new Function(source + `
   return {
     SHEET_COLUMNS,
+    EVENT_CATEGORIES,
+    EVENT_ORGANIZERS,
+    EVENT_MODES,
     parseCsv,
     normalizeDate,
     normalizeCategory,
@@ -163,6 +166,33 @@ test("the public feed must have event-like CSV headers", () => {
   assert.equal(data.hasEventsCsvHeader('"event_id","title","date"'), true);
   assert.equal(data.hasEventsCsvHeader("<html><body>Access denied</body></html>"), false);
 });
+test("public filter vocabularies mirror the complete Lists tab values", () => {
+  assert.deepEqual(data.EVENT_ORGANIZERS, [
+    "Electronic City Sector",
+    "Isha Electronic City",
+    "Isha Singasandra",
+    "Isha Chandapura",
+    "Sadhguru Sannidhi Bengaluru (SSB)",
+    "Isha Yoga Center Coimbatore (IYC)"
+  ]);
+  assert.deepEqual(data.EVENT_CATEGORIES, [
+    "Sadhana Support",
+    "Inner Engineering (Program)",
+    "Hatha Yoga (Program)",
+    "Guru Pooja (Program)",
+    "Karma Sadhana (Volunteering)",
+    "Sangha",
+    "Sannidhi Pooja",
+    "Sadhguru Darshan",
+    "Devi Pournami Pooja",
+    "Webinar",
+    "MoM Sessions",
+    "Free Yoga Sessions",
+    "Other"
+  ]);
+  assert.deepEqual(data.EVENT_MODES, ["in-person","online","Online/In-person"]);
+});
+
 test("the public feed accepts the exact 18-column Events sheet headers", () => {
   assert.deepEqual(data.SHEET_COLUMNS, [
     "event_id","event_title","event_category","event_organizer",
