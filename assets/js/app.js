@@ -1,5 +1,5 @@
 import { CONFIG } from "./config.js";
-import { EVENT_CATEGORIES, EVENT_ORGANIZERS, hasEventsCsvHeader, parseCsv, groupEvents, formatDate, isPastEvent, isUpcomingEvent, localIsoDate } from "./data.js";
+import { EVENT_CATEGORIES, EVENT_ORGANIZERS, EVENT_MODES, hasEventsCsvHeader, parseCsv, groupEvents, formatDate, isPastEvent, isUpcomingEvent, localIsoDate } from "./data.js";
 
 const $ = selector => document.querySelector(selector);
 const state = {
@@ -31,7 +31,7 @@ function organizerLabel(organizer) {
   return organizer || "Organiser not specified";
 }
 function modeLabel(mode) {
-  return ({"in-person":"In person",online:"Online",hybrid:"Online / in-person"})[mode || "in-person"] || "In person";
+  return ({"in-person":"in-person",online:"online",hybrid:"Online/In-person"})[mode || "in-person"] || "in-person";
 }
 function matchesOrganizer(event) {
   return state.organizer === "all" ||
@@ -107,8 +107,9 @@ function renderDateStrip() {
 }
 
 function renderOrganizerFilters() {
-  const present = new Set(state.events.flatMap(event => [event.organizer,...(event.organizers || [])]).filter(Boolean));
-  const organisers = EVENT_ORGANIZERS.filter(name => present.has(name));
+  // Show the complete sheet Lists values, even when a category has no current
+  // published event. This keeps the filter vocabulary stable as events change.
+  const organisers = EVENT_ORGANIZERS;
   const holder = $("#organizer-filters");
   holder.innerHTML = ['all',...organisers].map(value => {
     const label = value === "all" ? "All" : organizerLabel(value);
@@ -119,8 +120,7 @@ function renderOrganizerFilters() {
 }
 function renderFilters() {
   const scopedEvents = state.events.filter(matchesOrganizer);
-  const presentCategories = new Set(scopedEvents.map(event => event.category).filter(Boolean));
-  const categories = ["all", ...EVENT_CATEGORIES.filter(category => presentCategories.has(category))];
+  const categories = ["all", ...EVENT_CATEGORIES];
   $("#category-filters").innerHTML = categories.map(category => {
     const label = category === "all" ? "Everything" : category;
     return '<button type="button" class="filter-chip' + (state.category === category ? " active" : "") +
@@ -139,7 +139,12 @@ function renderFilters() {
     return select.value;
   };
   state.venue = fill("#venue-filter",venues,"All venues",state.venue);
-  $("#mode-filter").value = state.mode;
+  const modeSelect = $("#mode-filter");
+  const modeValues = EVENT_MODES.map(value => value === "Online/In-person" ? "hybrid" : value);
+  modeSelect.innerHTML = '<option value="all">Any format</option>' +
+    EVENT_MODES.map((value,index) => '<option value="' + modeValues[index] + '">' + escapeHtml(value) + '</option>').join("");
+  if (!modeValues.includes(state.mode)) state.mode = "all";
+  modeSelect.value = state.mode;
   state.language = fill("#language-filter",languages,"Any language",state.language);
   state.audience = fill("#audience-filter",audiences,"Any audience",state.audience);
   updateFilterCount();
