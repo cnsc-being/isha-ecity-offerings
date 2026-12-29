@@ -1,5 +1,5 @@
 import { CONFIG } from "./config.js";
-import { EVENT_CATEGORIES, EVENT_ORGANIZERS, parseCsv, groupEvents, formatDate, isPastEvent, isUpcomingEvent, localIsoDate } from "./data.js";
+import { EVENT_CATEGORIES, EVENT_ORGANIZERS, hasEventsCsvHeader, parseCsv, groupEvents, formatDate, isPastEvent, isUpcomingEvent, localIsoDate } from "./data.js";
 
 const $ = selector => document.querySelector(selector);
 const state = {
@@ -507,7 +507,11 @@ async function loadEvents() {
     const response = await fetch(CONFIG.eventsCsvUrl,{cache:"no-store"});
     if (!response.ok) throw new Error("The published event sheet returned " + response.status);
     const csv = await response.text();
-    state.events = groupEvents(parseCsv(csv));
+    if (!hasEventsCsvHeader(csv)) throw new Error("The published source did not return an event CSV.");
+    const rows = parseCsv(csv);
+    const nextEvents = groupEvents(rows);
+    if (rows.length && !nextEvents.length) throw new Error("The event CSV contained rows but no valid event records.");
+    state.events = nextEvents;
     try { localStorage.setItem(cacheKey,JSON.stringify(state.events)); } catch (_) {}
     status.innerHTML = "<i></i> Live calendar";
     status.classList.remove("is-error","is-cached","is-loading");
