@@ -1,5 +1,5 @@
 import { CONFIG } from "../assets/js/config.js";
-import { SHEET_COLUMNS, normalizeImageUrl, normalizeCategory, normalizeOrganizer, formatDate, parseCsv, groupEvents } from "../assets/js/data.js";
+import { SHEET_COLUMNS, normalizeImageUrl, normalizeCategory, normalizeOrganizer, hasEventsCsvHeader, formatDate, parseCsv, groupEvents } from "../assets/js/data.js";
 
 const $ = selector => document.querySelector(selector);
 const form = $("#event-form");
@@ -110,7 +110,9 @@ async function loadPublishedTemplates() {
   try {
     const response = await fetch(CONFIG.eventsCsvUrl,{cache:"no-store"});
     if (!response.ok) throw new Error("Event sheet unavailable");
-    publishedEvents = groupEvents(parseCsv(await response.text()));
+    const csv = await response.text();
+    if (!hasEventsCsvHeader(csv)) throw new Error("Published source is not a valid event CSV.");
+    publishedEvents = groupEvents(parseCsv(csv));
     renderPublishedTemplates();
   } catch (_) {
     $("#recent-template-list").innerHTML = '<p class="template-loading">Could not load recent events. You can still start from a template above.</p>';
