@@ -6,7 +6,7 @@ import { dirname, resolve } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(resolve(here, "../assets/js/data.js"), "utf8")
-  .replace(/^export\\s+/gm, "");
+  .replace(/^export\s+/gm, "");
 const data = new Function(source + `
   return {
     normalizeDate,
