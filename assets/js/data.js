@@ -113,6 +113,11 @@ export function keyName(value) {
   return String(value || "").trim().toLowerCase().replace(/[\s-]+/g, "_");
 }
 
+export function sanitizeSpreadsheetCell(value) {
+  const text = String(value == null ? "" : value).replace(/[\t\r\n]+/g," ").trim();
+  return /^[=+@-]/.test(text) ? "'" + text : text;
+}
+
 export function normalizeSheetTime(value) {
   const raw = String(value == null ? "" : value).trim();
   if (!raw) return "";
