@@ -44,6 +44,10 @@ function modeLabel(mode) {
 function matchesOrganizer(event) {
   return state.organizer === "all" || event.organizer === state.organizer;
 }
+const nonUpcomingStatuses = new Set(["cancelled","canceled","complete","completed","closed"]);
+function isEligibleUpcoming(event) {
+  return isUpcomingEvent(event,today) && !nonUpcomingStatuses.has(event.status);
+}
 
 function dateObject(iso) {
   return new Date(iso + "T12:00:00");
@@ -74,7 +78,7 @@ function toast(message) {
 
 function renderStats() {
   const scoped = state.events.filter(matchesOrganizer);
-  const upcoming = scoped.filter(event => isUpcomingEvent(event,today) && !["cancelled","canceled","complete","completed","closed"].includes(event.status));
+  const upcoming = scoped.filter(isEligibleUpcoming);
   const organisers = new Set(scoped.map(event => event.organizer).filter(Boolean));
   const categories = new Set(scoped.map(event => event.category).filter(Boolean));
   $("#stat-upcoming").textContent = String(upcoming.length);
@@ -93,7 +97,7 @@ function renderDateStrip() {
   }
   holder.innerHTML = days.map((iso, offset) => {
     const date = dateObject(iso);
-    const hasEvents = state.events.some(event => matchesOrganizer(event) && coversDate(event, iso) && !isPastEvent(event, today));
+    const hasEvents = state.events.some(event => matchesOrganizer(event) && isEligibleUpcoming(event) && coversDate(event, iso));
     const selected = state.date === iso;
     const todayClass = iso === today ? " today" : "";
     return '<button type="button" class="date-chip' + (hasEvents ? " has-events" : "") +
@@ -232,7 +236,7 @@ function eventCard(event) {
 }
 
 function matchesFilters(event) {
-  if (state.view === "upcoming" && (!isUpcomingEvent(event,today) || ["cancelled","canceled","complete","completed","closed"].includes(event.status))) return false;
+  if (state.view === "upcoming" && !isEligibleUpcoming(event)) return false;
   if (!matchesOrganizer(event)) return false;
   if (state.category !== "all" && event.category !== state.category) return false;
   if (state.mode !== "all" && event.mode !== state.mode) return false;
