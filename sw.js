@@ -33,11 +33,13 @@ self.addEventListener("fetch", event => {
   event.respondWith(
     caches.open(CACHE).then(async cache => {
       const cached = await cache.match(event.request, { ignoreSearch: true });
-      const network = fetch(event.request).then(response => {
-        if (response.ok) cache.put(event.request, response.clone());
+      try {
+        const response = await fetch(event.request, { cache: "no-cache" });
+        if (response.ok) await cache.put(event.request, response.clone());
         return response;
-      }).catch(() => cached);
-      return cached || network;
+      } catch (_) {
+        return cached || Response.error();
+      }
     })
   );
 });
