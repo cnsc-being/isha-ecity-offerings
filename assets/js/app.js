@@ -3,14 +3,13 @@ import { EVENT_CATEGORIES, EVENT_ORGANIZERS, EVENT_MODES, hasEventsCsvHeader, pa
 
 const $ = selector => document.querySelector(selector);
 const state = {
-  events: [], view: "upcoming", category: "all", venue: "all", organizer: "all",
-  mode: "all", language: "all", audience: "all", date: "", query: "",
+  events: [], view: "upcoming", category: "all", organizer: "all",
+  mode: "all", date: "", query: "",
   galleryEvent: null, galleryIndex: 0, dataNotice: ""
 };
 const today = localIsoDate();
 const dialog = $("#event-dialog");
 const lightbox = $("#lightbox");
-const filterDialog = $("#filter-dialog");
 
 function escapeHtml(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, char => ({
@@ -119,35 +118,25 @@ function renderOrganizerFilters() {
   }).join("");
 }
 function renderFilters() {
-  const scopedEvents = state.events.filter(matchesOrganizer);
   const categories = ["all", ...EVENT_CATEGORIES];
   $("#category-filters").innerHTML = categories.map(category => {
     const label = category === "all" ? "Everything" : category;
-    return '<button type="button" class="filter-chip' + (state.category === category ? " active" : "") +
-      '" data-category="' + escapeHtml(category) + '" aria-pressed="' + (state.category === category) + '">' +
+    const active = state.category === category;
+    return '<button type="button" class="filter-chip' + (active ? " active" : "") +
+      '" data-category="' + escapeHtml(category) + '" aria-pressed="' + active + '">' +
       escapeHtml(label) + '</button>';
   }).join("");
 
-  const venues = [...new Set(scopedEvents.flatMap(event => event.venues.map(venue => venue.name).filter(Boolean)))].sort();
-  const languages = [...new Set(scopedEvents.map(event => event.language).filter(Boolean))].sort();
-  const audiences = [...new Set(scopedEvents.map(event => event.audience).filter(Boolean))].sort();
-  const fill = (selector, values, label, selected) => {
-    const select = $(selector);
-    select.innerHTML = '<option value="all">' + label + '</option>' +
-      values.map(value => '<option value="' + escapeHtml(value) + '">' + escapeHtml(value) + '</option>').join("");
-    select.value = values.includes(selected) ? selected : "all";
-    return select.value;
-  };
-  state.venue = fill("#venue-filter",venues,"All venues",state.venue);
-  const modeSelect = $("#mode-filter");
-  const modeValues = EVENT_MODES.map(value => value === "Online/In-person" ? "hybrid" : value);
-  modeSelect.innerHTML = '<option value="all">Any format</option>' +
-    EVENT_MODES.map((value,index) => '<option value="' + modeValues[index] + '">' + escapeHtml(value) + '</option>').join("");
-  if (!modeValues.includes(state.mode)) state.mode = "all";
-  modeSelect.value = state.mode;
-  state.language = fill("#language-filter",languages,"Any language",state.language);
-  state.audience = fill("#audience-filter",audiences,"Any audience",state.audience);
-  updateFilterCount();
+  const modes = ["all", ...EVENT_MODES];
+  $("#mode-filters").innerHTML = modes.map(value => {
+    const modeValue = value === "Online/In-person" ? "hybrid" : value;
+    const label = value === "all" ? "All" : value;
+    const active = state.mode === modeValue;
+    return '<button type="button" class="mode-chip' + (active ? " active" : "") +
+      '" data-mode="' + escapeHtml(modeValue) + '" aria-pressed="' + active + '">' +
+      escapeHtml(label) + '</button>';
+  }).join("");
+
   renderActiveFilters();
 }
 
@@ -156,24 +145,19 @@ function activeFilterItems() {
   if (state.date) items.push({key:"date",label:new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short"}).format(dateObject(state.date))});
   if (state.organizer !== "all") items.push({key:"organizer",label:organizerLabel(state.organizer)});
   if (state.category !== "all") items.push({key:"category",label:state.category});
-  if (state.venue !== "all") items.push({key:"venue",label:state.venue});
   if (state.mode !== "all") items.push({key:"mode",label:modeLabel(state.mode)});
-  if (state.language !== "all") items.push({key:"language",label:state.language});
-  if (state.audience !== "all") items.push({key:"audience",label:state.audience});
   if (state.query) items.push({key:"query",label:'“' + state.query + '”'});
   return items;
 }
-function updateFilterCount() {
-  const count = [state.venue !== "all",state.mode !== "all",state.language !== "all",state.audience !== "all",Boolean(state.query)].filter(Boolean).length;
-  const badge = $("#filter-count");
-  badge.textContent = String(count);
-  badge.hidden = count === 0;
-}
 function renderActiveFilters() {
-  $("#active-filters").innerHTML = activeFilterItems().map(item =>
+  const items = activeFilterItems();
+  $("#active-filters").innerHTML = items.map(item =>
     '<button class="active-filter" type="button" data-clear-filter="' + item.key + '">' +
     escapeHtml(item.label) + ' <span>×</span></button>'
-  ).join("");
+  ).join("") + (items.length > 1
+    ? '<button class="clear-all-filters" type="button" data-clear-filter="all">Clear all</button>'
+    : "");
+  $("#clear-search").hidden = !state.query;
 }
 
 function driveImageFallbacks(source) {
@@ -239,9 +223,6 @@ function matchesFilters(event) {
   if (!matchesOrganizer(event)) return false;
   if (state.category !== "all" && event.category !== state.category) return false;
   if (state.mode !== "all" && event.mode !== state.mode) return false;
-  if (state.language !== "all" && event.language !== state.language) return false;
-  if (state.audience !== "all" && event.audience !== state.audience) return false;
-  if (state.venue !== "all" && !event.venues.some(venue => venue.name === state.venue)) return false;
   if (state.date && !coversDate(event, state.date)) return false;
   if (state.query) {
     const haystack = [event.title,event.category,event.description,event.note,event.language,event.audience,event.organizer,...(event.organizers || []),event.mode,
@@ -365,14 +346,12 @@ function renderAll() {
 }
 function setOrganizer(organizer) {
   state.organizer = organizer;
-  state.category = "all"; state.venue = "all"; state.mode = "all";
-  state.language = "all"; state.audience = "all"; state.date = ""; state.query = "";
+  state.category = "all"; state.mode = "all"; state.date = ""; state.query = "";
   $("#event-search").value = "";
   renderAll();
 }
 function resetFilters() {
-  state.organizer = "all"; state.category = "all"; state.venue = "all"; state.mode = "all";
-  state.language = "all"; state.audience = "all"; state.date = ""; state.query = "";
+  state.organizer = "all"; state.category = "all"; state.mode = "all"; state.date = ""; state.query = "";
   $("#event-search").value = "";
   renderAll();
 }
@@ -380,12 +359,10 @@ function clearOneFilter(key) {
   if (key === "date") state.date = "";
   if (key === "organizer") state.organizer = "all";
   if (key === "category") state.category = "all";
-  if (key === "venue") state.venue = "all";
   if (key === "mode") state.mode = "all";
-  if (key === "language") state.language = "all";
-  if (key === "audience") state.audience = "all";
   if (key === "query") { state.query = ""; $("#event-search").value = ""; }
-  renderAll();
+  if (key === "all") resetFilters();
+  else renderAll();
 }
 
 function openLightbox(event, index) {
@@ -454,19 +431,26 @@ function bindInteractions() {
     state.category = button.dataset.category;
     renderFilters(); renderEvents();
   });
+  $("#mode-filters").addEventListener("click",event => {
+    const button = event.target.closest("[data-mode]");
+    if (!button) return;
+    state.mode = button.dataset.mode;
+    renderFilters(); renderEvents();
+  });
   $("#active-filters").addEventListener("click",event => {
     const button = event.target.closest("[data-clear-filter]");
     if (button) clearOneFilter(button.dataset.clearFilter);
   });
-  $("#filters-open").addEventListener("click",() => filterDialog.showModal());
-  $("#filters-close").addEventListener("click",() => filterDialog.close());
-  $("#filters-done").addEventListener("click",() => filterDialog.close());
-  $("#filters-reset").addEventListener("click",resetFilters);
-  $("#venue-filter").addEventListener("change",event => { state.venue=event.target.value; renderEvents(); renderActiveFilters(); updateFilterCount(); });
-  $("#mode-filter").addEventListener("change",event => { state.mode=event.target.value; renderEvents(); renderActiveFilters(); updateFilterCount(); });
-  $("#language-filter").addEventListener("change",event => { state.language=event.target.value; renderEvents(); renderActiveFilters(); updateFilterCount(); });
-  $("#audience-filter").addEventListener("change",event => { state.audience=event.target.value; renderEvents(); renderActiveFilters(); updateFilterCount(); });
-  $("#event-search").addEventListener("input",event => { state.query=event.target.value.trim(); renderEvents(); renderActiveFilters(); updateFilterCount(); });
+  $("#event-search").addEventListener("input",event => {
+    state.query = event.target.value.trim();
+    renderEvents(); renderActiveFilters();
+  });
+  $("#clear-search").addEventListener("click",() => {
+    state.query = "";
+    $("#event-search").value = "";
+    renderEvents(); renderActiveFilters();
+    $("#event-search").focus();
+  });
   $("#clear-date").addEventListener("click",() => { state.date=""; renderDateStrip(); renderEvents(); renderActiveFilters(); });
   document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click",() => setView(button.dataset.view)));
   $("#events-grid").addEventListener("click",event => {
@@ -495,7 +479,6 @@ function bindInteractions() {
   document.addEventListener("keydown",event => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase()==="k") {
       event.preventDefault();
-      if(!filterDialog.open) filterDialog.showModal();
       $("#event-search").focus();
     } else if(event.key==="Escape" && lightbox.open) lightbox.close();
     else if(lightbox.open && event.key==="ArrowLeft") stepLightbox(-1);
