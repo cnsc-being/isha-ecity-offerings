@@ -122,11 +122,39 @@ export function normalizeSheetTime(value) {
 export function normalizeDate(value) {
   const text = String(value || "").trim();
   if (!text) return "";
-  let match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-  if (match) return match[1] + "-" + match[2].padStart(2, "0") + "-" + match[3].padStart(2, "0");
+
+  const toIso = (year, month, day) => {
+    const y = Number(year), m = Number(month), d = Number(day);
+    if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d) ||
+        y < 1900 || y > 2200 || m < 1 || m > 12 || d < 1 || d > 31) return "";
+    const date = new Date(Date.UTC(y, m - 1, d));
+    if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return "";
+    return String(y).padStart(4,"0") + "-" + String(m).padStart(2,"0") + "-" + String(d).padStart(2,"0");
+  };
+
+  // ISO date or timestamp. Preserve the calendar date rather than shifting it by timezone.
+  let match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:$|[T\s])/);
+  if (match) return toIso(match[1],match[2],match[3]);
+
+  // Google Sheets locale is day/month/year (for example 25/12/2026).
   match = text.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
-  if (match) return match[3] + "-" + match[2].padStart(2, "0") + "-" + match[1].padStart(2, "0");
-  return text;
+  if (match) return toIso(match[3],match[2],match[1]);
+
+  const months = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+  match = text.match(/^(?:[A-Za-z]{3,9},?\s+)?(\d{1,2})\s+([A-Za-z]{3,9}),?\s+(\d{4})$/);
+  if (match) return toIso(match[3],months[match[2].slice(0,3).toLowerCase()],match[1]);
+  match = text.match(/^([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(\d{4})$/);
+  if (match) return toIso(match[3],months[match[1].slice(0,3).toLowerCase()],match[2]);
+
+  // Google Sheets may export a date serial if the cell format is lost.
+  if (/^\d{5}(?:\.0+)?$/.test(text)) {
+    const serial = Number(text);
+    if (serial >= 20000 && serial <= 100000) {
+      const date = new Date(Date.UTC(1899,11,30) + serial * 86400000);
+      return toIso(date.getUTCFullYear(),date.getUTCMonth()+1,date.getUTCDate());
+    }
+  }
+  return "";
 }
 
 export function parseImageList(value) {
@@ -252,15 +280,17 @@ export function groupEvents(rows) {
   rows.forEach(row => {
     const title = row.title || row.event || "";
     if (!title) return;
-    const date = normalizeDate(row.date || row.start_date);
+    const rawDate = row.date || row.start_date || "";
+    const date = normalizeDate(rawDate);
+    const dateWarning = Boolean(String(rawDate).trim()) && !date;
     const id = row.event_id || row.id || (title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + date);
     if (!grouped.has(id)) {
       grouped.set(id, {
         id, title, category: normalizeCategory(row.category || row.cat || "", title),
-        date, endDate: normalizeDate(row.end_date),
+        date, dateWarning, endDate: normalizeDate(row.end_date),
         time: normalizeSheetTime(row.time || ""), language: row.language || row.lang || "",
         note: row.note || "", description: row.description || row.desc || "",
-        ongoing: truthy(row.ongoing), status: (row.status || "published").toLowerCase(),
+        ongoing: truthy(row.ongoing), status: String(row.status || "published").trim().toLowerCase(),
         poster: normalizeImageUrl(row.poster_url || row.poster || ""),
         photos: parseImageList(row.photo_urls || row.photos || row.gallery_photos || ""),
         featured: truthy(row.featured),
@@ -316,12 +346,22 @@ export function groupEvents(rows) {
 }
 
 export function eventEndDate(event) {
-  return event.endDate || event.date || "";
+  if (!event.date) return "";
+  // A malformed end date before the start date must not expire a future event.
+  return event.endDate && event.endDate >= event.date ? event.endDate : event.date;
 }
 
 export function isPastEvent(event, today) {
-  if (event.ongoing || !event.date) return false;
-  return eventEndDate(event) < (today || localIsoDate());
+  const endDate = eventEndDate(event);
+  if (!event.date || event.dateWarning || !endDate) return false;
+  // A fixed start/end date always wins over the ongoing flag.
+  return endDate < (today || localIsoDate());
+}
+
+export function isUpcomingEvent(event, today) {
+  if (event.dateWarning) return false;
+  if (!event.date) return Boolean(event.ongoing);
+  return eventEndDate(event) >= (today || localIsoDate());
 }
 
 export function localIsoDate(date) {
