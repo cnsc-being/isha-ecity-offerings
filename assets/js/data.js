@@ -283,11 +283,14 @@ export function groupEvents(rows) {
     const rawDate = row.date || row.start_date || "";
     const date = normalizeDate(rawDate);
     const dateWarning = Boolean(String(rawDate).trim()) && !date;
+    const rawEndDate = row.end_date || "";
+    const parsedEndDate = normalizeDate(rawEndDate);
+    const endDate = parsedEndDate && date && parsedEndDate >= date ? parsedEndDate : "";
     const id = row.event_id || row.id || (title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + date);
     if (!grouped.has(id)) {
       grouped.set(id, {
         id, title, category: normalizeCategory(row.category || row.cat || "", title),
-        date, dateWarning, endDate: normalizeDate(row.end_date),
+        date, dateWarning, endDate,
         time: normalizeSheetTime(row.time || ""), language: row.language || row.lang || "",
         note: row.note || "", description: row.description || row.desc || "",
         ongoing: truthy(row.ongoing), status: String(row.status || "published").trim().toLowerCase(),
@@ -295,7 +298,7 @@ export function groupEvents(rows) {
         photos: parseImageList(row.photo_urls || row.photos || row.gallery_photos || ""),
         featured: truthy(row.featured),
         organizer: "Other / Joint",
-        _organizerExplicit: false,
+        _explicitOrganizers: new Set(),
         _legacyOrganizers: new Set(),
         scope: normalizeScope(row.scope || row.reach || row.region, row),
         mode: normalizeMode(row.mode || row.format, normalizeScope(row.scope || row.reach || row.region, row), row),
@@ -305,10 +308,9 @@ export function groupEvents(rows) {
     }
     const event = grouped.get(id);
     const explicitOrganizer = row.organizer || row.organiser;
-    if (explicitOrganizer && !event._organizerExplicit) {
-      event.organizer = normalizeOrganizer(explicitOrganizer, row);
-      event._organizerExplicit = true;
-    } else if (!explicitOrganizer && !event._organizerExplicit) {
+    if (explicitOrganizer) {
+      event._explicitOrganizers.add(normalizeOrganizer(explicitOrganizer, row));
+    } else if (!event._explicitOrganizers.size) {
       event._legacyOrganizers.add(normalizeOrganizer("", row));
     }
 
@@ -327,18 +329,23 @@ export function groupEvents(rows) {
   return [...grouped.values()]
     .filter(event => !["draft", "hidden", "private", "unpublished", "cancelled", "canceled"].includes(event.status))
     .map(event => {
-      if (!event._organizerExplicit) {
+      const explicitOrganizers = [...event._explicitOrganizers];
+      if (explicitOrganizers.length === 1) {
+        event.organizer = explicitOrganizers[0];
+      } else if (explicitOrganizers.length > 1) {
+        event.organizer = "Other / Joint";
+        event.organizerConflict = true;
+      } else {
         const legacy = [...event._legacyOrganizers];
         const sectorCenters = new Set([
           "Electronic City Sector","ECity Center","Singasandra Center",
           "Chandapura Center","Begur Sub-center"
         ]);
-        const localOrganizers = new Set(legacy.filter(value => sectorCenters.has(value)));
-        event.organizer = localOrganizers.size > 1
+        event.organizer = legacy.length > 1 && legacy.every(value => sectorCenters.has(value))
           ? "Electronic City Sector"
-          : (legacy[0] || "Other / Joint");
+          : (legacy.length === 1 ? legacy[0] : "Other / Joint");
       }
-      delete event._organizerExplicit;
+      delete event._explicitOrganizers;
       delete event._legacyOrganizers;
       if (!event.venues.length && event.mode !== "online") event.venues.push({ name: "", registerLink: "", mapLink: "" });
       return event;
