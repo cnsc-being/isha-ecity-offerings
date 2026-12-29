@@ -370,7 +370,8 @@ export function localIsoDate(date) {
 }
 
 export function formatDate(event, options) {
-  if (event.ongoing) return "Ongoing";
+  if (event.dateWarning) return "Date needs checking";
+  if (event.ongoing && !event.date) return "Ongoing";
   if (!event.date) return "Date to be announced";
   const start = new Date(event.date + "T12:00:00");
   if (!Number.isFinite(start.getTime())) return event.date;
