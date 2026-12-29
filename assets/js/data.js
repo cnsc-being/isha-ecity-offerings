@@ -6,6 +6,7 @@ export const EVENT_CATEGORIES = [
   "Karma Sadhana (Volunteering)",
   "Sangha",
   "Sannidhi Pooja",
+  "Sadhguru Darshan",
   "Devi Pournami Pooja",
   "Webinar",
   "MoM Sessions",
@@ -37,6 +38,7 @@ export function normalizeCategory(value, title = "") {
     "celebration":"Sangha",
     "sannidhi pooja":"Sannidhi Pooja",
     "sannidhi puja":"Sannidhi Pooja",
+    "sadhguru darshan":"Sadhguru Darshan",
     "devi pournami pooja":"Devi Pournami Pooja",
     "devi pournami puja":"Devi Pournami Pooja",
     "webinar":"Webinar",
@@ -68,10 +70,24 @@ export function normalizeCategory(value, title = "") {
 }
 
 export const SHEET_COLUMNS = [
-  "event_id", "title", "category", "date", "end_date", "time", "language",
-  "note", "description", "ongoing", "venue_name", "area", "center",
-  "register_link", "map_link", "status", "poster_url", "photo_urls", "featured",
-  "scope", "mode", "audience", "organizer"
+  "event_id",
+  "event_title",
+  "event_category",
+  "event_organizer",
+  "event_start_date",
+  "event_end_date",
+  "event_timings",
+  "event_language",
+  "event_audience",
+  "event_description",
+  "note",
+  "mode",
+  "status",
+  "poster_url",
+  "featured",
+  "venue",
+  "register_link",
+  "map_link"
 ];
 
 export function parseCsv(text) {
@@ -105,8 +121,9 @@ export function hasEventsCsvHeader(text) {
   const headers = firstLine.split(",").map(value =>
     value.replace(/^"|"$/g,"").trim().toLowerCase().replace(/[\s-]+/g,"_")
   );
-  return (headers.includes("title") || headers.includes("event")) &&
-    (headers.includes("date") || headers.includes("start_date"));
+  const hasTitle = headers.includes("event_title") || headers.includes("title") || headers.includes("event");
+  const hasStartDate = headers.includes("event_start_date") || headers.includes("start_date") || headers.includes("date");
+  return hasTitle && hasStartDate;
 }
 
 export function keyName(value) {
@@ -150,9 +167,12 @@ export function normalizeDate(value) {
   let match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:$|[T\s])/);
   if (match) return toIso(match[1],match[2],match[3]);
 
-  // Google Sheets locale is day/month/year (for example 25/12/2026).
-  match = text.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
-  if (match) return toIso(match[3],match[2],match[1]);
+  // Google Sheets locale is day/month/year (for example 03/01/27 or 25/12/2026).
+  match = text.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})$/);
+  if (match) {
+    const year = match[3].length === 2 ? (Number(match[3]) <= 69 ? 2000 + Number(match[3]) : 1900 + Number(match[3])) : Number(match[3]);
+    return toIso(year,match[2],match[1]);
+  }
 
   const months = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
   match = text.match(/^(?:[A-Za-z]{3,9},?\s+)?(\d{1,2})\s+([A-Za-z]{3,9}),?\s+(\d{4})$/);
@@ -199,38 +219,20 @@ function truthy(value) {
   return /^(yes|true|1|y|on)$/i.test(String(value || "").trim());
 }
 
-export function normalizeScope(value, row = {}) {
-  const text = String(value || "").trim().toLowerCase();
-  const place = [row.venue_name,row.venue,row.area,row.center,row.location].filter(Boolean).join(" ").toLowerCase();
-
-  // The two ashrams are both ashram destinations, even when older rows say Bengaluru.
-  if (/sadhguru\s*sannidhi|\bssb\b|isha yoga center|\biyc\b|coimbatore/.test(place)) return "ashram";
-  if (/online|webinar|virtual|zoom|livestream|live stream/.test(place)) return "online";
-
-  const aliases = {
-    local:"local", ecity:"local", "e-city":"local", "electronic city":"local", "electronic city sector":"local", sector:"local",
-    bengaluru:"bengaluru", bangalore:"bengaluru", city:"bengaluru",
-    ashram:"ashram", coimbatore:"ashram", "sadhguru sannidhi":"ashram", ssb:"ashram", iyc:"ashram",
-    online:"online", webinar:"online", virtual:"online",
-    global:"global", national:"global", "india-wide":"global", "isha-wide":"global"
-  };
-  if (aliases[text]) return aliases[text];
-  if (/electronic city|ecity|singasandra|chandapura|begur/.test(place)) return "local";
-  if (/bengaluru|bangalore/.test(place)) return "bengaluru";
-  if (/national|india-wide|international|global/.test(place)) return "global";
-  return "local";
-}
-
 export const EVENT_ORGANIZERS = [
   "Electronic City Sector",
-  "ECity Center",
-  "Singasandra Center",
-  "Chandapura Center",
-  "Begur Sub-center",
+  "Isha Electronic City",
+  "Isha Singasandra",
+  "Isha Chandapura",
   "Sadhguru Sannidhi Bengaluru (SSB)",
-  "Isha Yoga Center Coimbatore (IYC)",
-  "Other / Joint"
+  "Isha Yoga Center Coimbatore (IYC)"
 ];
+
+const LOCAL_CENTRE_ORGANIZERS = new Set([
+  "Isha Electronic City",
+  "Isha Singasandra",
+  "Isha Chandapura"
+]);
 
 export function normalizeOrganizer(value, row = {}) {
   const raw = String(value || "").trim();
@@ -239,15 +241,16 @@ export function normalizeOrganizer(value, row = {}) {
     "electronic city sector":"Electronic City Sector",
     "sector":"Electronic City Sector",
     "ecity sector":"Electronic City Sector",
-    "electronic city":"ECity Center",
-    "ecity":"ECity Center",
-    "ecity center":"ECity Center",
-    "singasandra":"Singasandra Center",
-    "singasandra center":"Singasandra Center",
-    "chandapura":"Chandapura Center",
-    "chandapura center":"Chandapura Center",
-    "begur":"Begur Sub-center",
-    "begur sub center":"Begur Sub-center",
+    "electronic city":"Isha Electronic City",
+    "ecity":"Isha Electronic City",
+    "ecity center":"Isha Electronic City",
+    "isha electronic city":"Isha Electronic City",
+    "singasandra":"Isha Singasandra",
+    "singasandra center":"Isha Singasandra",
+    "isha singasandra":"Isha Singasandra",
+    "chandapura":"Isha Chandapura",
+    "chandapura center":"Isha Chandapura",
+    "isha chandapura":"Isha Chandapura",
     "sadhguru sannidhi":"Sadhguru Sannidhi Bengaluru (SSB)",
     "sadhguru sannidhi bengaluru":"Sadhguru Sannidhi Bengaluru (SSB)",
     "ssb":"Sadhguru Sannidhi Bengaluru (SSB)",
@@ -255,68 +258,70 @@ export function normalizeOrganizer(value, row = {}) {
     "isha yoga center":"Isha Yoga Center Coimbatore (IYC)",
     "isha yoga center coimbatore":"Isha Yoga Center Coimbatore (IYC)",
     "iyc":"Isha Yoga Center Coimbatore (IYC)",
-    "isha yoga center coimbatore iyc":"Isha Yoga Center Coimbatore (IYC)",
-    "other":"Other / Joint",
-    "joint":"Other / Joint",
-    "other / joint":"Other / Joint"
+    "isha yoga center coimbatore iyc":"Isha Yoga Center Coimbatore (IYC)"
   };
   if (EVENT_ORGANIZERS.includes(raw)) return raw;
   if (aliases[key]) return aliases[key];
 
-  // Backward compatibility: only the old centre field represented the organiser.
-  // Venue names are deliberately never used to infer who organised an event.
+  // Older feeds used centre names in a separate centre column.
   const oldCenter = String(row.center || "").toLowerCase().trim();
   if (/sadhguru\s*sannidhi|\bssb\b/.test(oldCenter)) return "Sadhguru Sannidhi Bengaluru (SSB)";
   if (/isha\s*yoga\s*center|\biyc\b|coimbatore/.test(oldCenter)) return "Isha Yoga Center Coimbatore (IYC)";
-  if (/begur/.test(oldCenter)) return "Begur Sub-center";
-  if (/singasandra/.test(oldCenter)) return "Singasandra Center";
-  if (/chandapura/.test(oldCenter)) return "Chandapura Center";
+  if (/singasandra/.test(oldCenter)) return "Isha Singasandra";
+  if (/chandapura/.test(oldCenter)) return "Isha Chandapura";
   if (/electronic\s*city\s*sector/.test(oldCenter)) return "Electronic City Sector";
-  if (/electronic\s*city|\becity\b/.test(oldCenter)) return "ECity Center";
-  if (/^(other|joint|other \/ joint)$/.test(oldCenter)) return "Other / Joint";
-
-  // Legacy local scope was used for the Electronic City Sector as a whole.
+  if (/electronic\s*city|\becity\b/.test(oldCenter)) return "Isha Electronic City";
+  if (/begur/.test(oldCenter)) return "Electronic City Sector";
   if (String(row.scope || "").toLowerCase() === "local") return "Electronic City Sector";
-  return "Other / Joint";
+  return raw;
 }
 
-export function normalizeMode(value, scope, row = {}) {
-  const text = String(value || "").trim().toLowerCase().replace(/_/g, "-");
+export function normalizeMode(value, _scope, row = {}) {
+  const text = String(value || "").trim().toLowerCase().replace(/_/g, "-").replace(/\s+/g, "");
   if (["online","virtual"].includes(text)) return "online";
-  if (["hybrid","both"].includes(text)) return "hybrid";
-  if (["in-person","in person","onsite","on-site"].includes(text)) return "in-person";
-  const place = [row.venue_name,row.venue,row.area,row.center,row.location].filter(Boolean).join(" ").toLowerCase();
-  return scope === "online" || /online|webinar|virtual|zoom|livestream|live stream/.test(place) ? "online" : "in-person";
+  if (["hybrid","both","online/in-person","in-person/online","online+in-person"].includes(text)) return "hybrid";
+  if (["in-person","inperson","onsite","on-site"].includes(text)) return "in-person";
+  const category = String(row.event_category || row.category || "").toLowerCase();
+  const title = String(row.event_title || row.title || "").toLowerCase();
+  return /webinar|livestream|live stream/.test(category + " " + title) ? "online" : "in-person";
 }
 
 export function groupEvents(rows) {
   const grouped = new Map();
   rows.forEach(row => {
-    const title = row.title || row.event || "";
+    const title = row.event_title || row.title || row.event || "";
     if (!title) return;
-    const rawDate = row.date || row.start_date || "";
+    const rawDate = row.event_start_date || row.date || row.start_date || "";
     const date = normalizeDate(rawDate);
     const dateWarning = Boolean(String(rawDate).trim()) && !date;
-    const rawEndDate = row.end_date || "";
+    const rawEndDate = row.event_end_date || row.end_date || "";
     const parsedEndDate = normalizeDate(rawEndDate);
     const endDate = parsedEndDate && date && parsedEndDate >= date ? parsedEndDate : "";
     const id = row.event_id || row.id || (title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + date);
+    const rawMode = row.mode || row.format || "";
     if (!grouped.has(id)) {
       grouped.set(id, {
-        id, title, category: normalizeCategory(row.category || row.cat || "", title),
-        date, dateWarning, endDate,
-        time: normalizeSheetTime(row.time || ""), language: row.language || row.lang || "",
-        note: row.note || "", description: row.description || row.desc || "",
-        ongoing: truthy(row.ongoing), status: String(row.status || "published").trim().toLowerCase(),
+        id,
+        title,
+        category: normalizeCategory(row.event_category || row.category || row.cat || "", title),
+        date,
+        dateWarning,
+        endDate,
+        time: normalizeSheetTime(row.event_timings || row.time || ""),
+        language: row.event_language || row.language || row.lang || "",
+        note: row.note || "",
+        description: row.event_description || row.description || row.desc || "",
+        ongoing: false,
+        status: String(row.status || "published").trim().toLowerCase(),
         poster: normalizeImageUrl(row.poster_url || row.poster || ""),
-        photos: parseImageList(row.photo_urls || row.photos || row.gallery_photos || ""),
+        photos: [],
         featured: truthy(row.featured),
-        organizer: "Other / Joint",
+        organizer: "",
+        organizers: [],
         _explicitOrganizers: new Set(),
         _legacyOrganizers: new Set(),
-        scope: normalizeScope(row.scope || row.reach || row.region, row),
-        mode: normalizeMode(row.mode || row.format, normalizeScope(row.scope || row.reach || row.region, row), row),
-        audience: row.audience || row.eligibility || "Open to all",
+        mode: normalizeMode(rawMode, "", row),
+        audience: row.event_audience || row.audience || row.eligibility || "Open to all",
         venues: []
       });
     }
@@ -330,16 +335,18 @@ export function groupEvents(rows) {
       event.dateWarning = true;
     }
     if (!event.endDate && endDate) event.endDate = endDate;
-    if (!event.time && row.time) event.time = normalizeSheetTime(row.time);
-    if (!event.language && (row.language || row.lang)) event.language = row.language || row.lang;
-    const explicitOrganizer = row.organizer || row.organiser;
+    if (!event.time && (row.event_timings || row.time)) event.time = normalizeSheetTime(row.event_timings || row.time);
+    if (!event.language && (row.event_language || row.language || row.lang)) event.language = row.event_language || row.language || row.lang;
+    if (!event.description && (row.event_description || row.description || row.desc)) event.description = row.event_description || row.description || row.desc;
+    const explicitOrganizer = row.event_organizer || row.organizer || row.organiser;
     if (explicitOrganizer) {
       event._explicitOrganizers.add(normalizeOrganizer(explicitOrganizer, row));
     } else if (!event._explicitOrganizers.size) {
-      event._legacyOrganizers.add(normalizeOrganizer("", row));
+      const legacyOrganizer = normalizeOrganizer("", row);
+      if (legacyOrganizer) event._legacyOrganizers.add(legacyOrganizer);
     }
 
-    const venueName = row.venue_name || row.venue || "";
+    const venueName = row.venue || row.venue_name || "";
     const registerLink = row.register_link || row.link || "";
     const mapLink = row.map_link || row.map || "";
     if (venueName || registerLink || mapLink) {
@@ -348,27 +355,29 @@ export function groupEvents(rows) {
       if (!duplicate) event.venues.push(venue);
     }
     if (!event.poster && row.poster_url) event.poster = normalizeImageUrl(row.poster_url);
-    if (!event.photos.length && (row.photo_urls || row.photos)) event.photos = parseImageList(row.photo_urls || row.photos);
     if (truthy(row.featured)) event.featured = true;
+    if (rawMode) {
+      const nextMode = normalizeMode(rawMode, "", row);
+      if (nextMode !== event.mode) event.mode = "hybrid";
+    }
   });
+
   return [...grouped.values()]
     .filter(event => !["draft", "hidden", "private", "unpublished", "cancelled", "canceled"].includes(event.status))
     .map(event => {
-      const explicitOrganizers = [...event._explicitOrganizers];
-      if (explicitOrganizers.length === 1) {
-        event.organizer = explicitOrganizers[0];
-      } else if (explicitOrganizers.length > 1) {
-        event.organizer = "Other / Joint";
+      const explicitOrganizers = [...event._explicitOrganizers].filter(Boolean);
+      const legacyOrganizers = [...event._legacyOrganizers].filter(Boolean);
+      event.organizers = explicitOrganizers.length ? explicitOrganizers : legacyOrganizers;
+      if (event.organizers.length === 1) {
+        event.organizer = event.organizers[0];
+      } else if (event.organizers.length > 1 && event.organizers.every(value => LOCAL_CENTRE_ORGANIZERS.has(value))) {
+        // A multi-centre local offering belongs to the Electronic City Sector as a whole.
+        event.organizer = "Electronic City Sector";
+      } else if (event.organizers.length > 1) {
+        event.organizer = "Multiple organisers";
         event.organizerConflict = true;
       } else {
-        const legacy = [...event._legacyOrganizers];
-        const sectorCenters = new Set([
-          "Electronic City Sector","ECity Center","Singasandra Center",
-          "Chandapura Center","Begur Sub-center"
-        ]);
-        event.organizer = legacy.length > 1 && legacy.every(value => sectorCenters.has(value))
-          ? "Electronic City Sector"
-          : (legacy.length === 1 ? legacy[0] : "Other / Joint");
+        event.organizer = "";
       }
       delete event._explicitOrganizers;
       delete event._legacyOrganizers;
