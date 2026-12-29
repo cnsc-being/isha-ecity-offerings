@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
+const homepage = readFileSync(resolve(here, "../index.html"), "utf8");
+const appScript = readFileSync(resolve(here, "../assets/js/app.js"), "utf8");
 const source = readFileSync(resolve(here, "../assets/js/data.js"), "utf8")
   .replace(/^export\s+/gm, "");
 const data = new Function(source + `
@@ -166,6 +168,20 @@ test("the public feed must have event-like CSV headers", () => {
   assert.equal(data.hasEventsCsvHeader('"event_id","title","date"'), true);
   assert.equal(data.hasEventsCsvHeader("<html><body>Access denied</body></html>"), false);
 });
+test("visitor filters live on the homepage with no secondary filter dialog", () => {
+  for (const id of ["organizer-filters","category-filters","mode-filters","event-search","clear-search"]) {
+    assert.match(homepage, new RegExp('id="' + id + '"'));
+  }
+  for (const id of ["filter-dialog","filters-open","filters-close","filters-done","venue-filter","mode-filter","language-filter","audience-filter"]) {
+    assert.doesNotMatch(homepage, new RegExp('id="' + id + '"'));
+  }
+  assert.match(appScript, /#mode-filters/);
+  assert.match(appScript, /#event-search/);
+  for (const obsolete of ["#filter-dialog","#venue-filter","#language-filter","#audience-filter"]) {
+    assert.equal(appScript.includes(obsolete), false);
+  }
+});
+
 test("public filter vocabularies mirror the complete Lists tab values", () => {
   assert.deepEqual(data.EVENT_ORGANIZERS, [
     "Electronic City Sector",
