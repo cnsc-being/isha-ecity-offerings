@@ -50,8 +50,21 @@
     </div>
 
     <div class="discovery-tools">
-      <div class="category-lane"><span class="rail-label">BY INTEREST</span><div class="category-filters" id="category-filters" aria-label="Filter by category"></div></div>
-      <button class="filter-open" id="filters-open" type="button" aria-haspopup="dialog" aria-controls="filter-dialog"><span class="filter-icon" aria-hidden="true">☷</span><span>Filters</span><span class="filter-count" id="filter-count" hidden>0</span></button>
+      <div class="discovery-filter-row category-lane">
+        <span class="rail-label">BY INTEREST</span>
+        <div class="category-filters" id="category-filters" role="group" aria-label="Filter by category"></div>
+      </div>
+      <div class="discovery-filter-row mode-search-row">
+        <div class="mode-lane">
+          <span class="rail-label">HOW TO JOIN</span>
+          <div class="mode-filters" id="mode-filters" role="group" aria-label="Filter by mode"></div>
+        </div>
+        <label class="home-search">
+          <span class="search-symbol" aria-hidden="true">⌕</span>
+          <input id="event-search" type="search" placeholder="Search offerings, places or practices…" autocomplete="off" aria-label="Search offerings">
+          <button id="clear-search" type="button" aria-label="Clear search" hidden>×</button>
+        </label>
+      </div>
     </div>
     <div class="active-filters" id="active-filters" aria-live="polite"></div>
   </section>
@@ -92,17 +105,6 @@
   <div class="footer-meta"><span>ISHA ECITY · COMMUNITY CALENDAR</span><span>WITH CARE, BY VOLUNTEERS</span></div>
 </footer>
 
-<dialog class="filter-dialog" id="filter-dialog" aria-labelledby="filter-title">
-  <div class="dialog-top"><div><span class="eyebrow">NARROW YOUR SEARCH</span><h2 id="filter-title">Find what fits.</h2></div><button class="filter-close" id="filters-close" type="button" aria-label="Close filters">×</button></div>
-  <div class="filter-form">
-    <label class="filter-field filter-search"><span>Search</span><input id="event-search" type="search" placeholder="A program, place or practice…" autocomplete="off"><small>Tip: press ⌘ K (or Ctrl K) anytime.</small></label>
-    <label class="filter-field"><span>Venue</span><select id="venue-filter"><option value="all">All venues</option></select></label>
-    <label class="filter-field"><span>How would you like to join?</span><select id="mode-filter"><option value="all">Any format</option><option value="in-person">in-person</option><option value="online">online</option><option value="hybrid">Online/In-person</option></select></label>
-    <label class="filter-field"><span>Language</span><select id="language-filter"><option value="all">Any language</option></select></label>
-    <label class="filter-field"><span>Who is it for?</span><select id="audience-filter"><option value="all">Everyone / any audience</option></select></label>
-  </div>
-  <div class="dialog-actions"><button class="filter-reset" id="filters-reset" type="button">Reset filters</button><button class="filter-done" id="filters-done" type="button">Show offerings <span>↗</span></button></div>
-</dialog>
 
   <dialog class="event-dialog" id="event-dialog" aria-labelledby="dialog-title">
     <button class="dialog-close" type="button" aria-label="Close event details">×</button>
