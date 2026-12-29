@@ -165,5 +165,5 @@ test("spreadsheet exports neutralize formula-leading event text", () => {
   assert.equal(data.sanitizeSpreadsheetCell("=HYPERLINK(\"https://example.com\")"), "'=HYPERLINK(\"https://example.com\")");
   assert.equal(data.sanitizeSpreadsheetCell("  @SUM(A1:A2)"), "'@SUM(A1:A2)");
   assert.equal(data.sanitizeSpreadsheetCell("Normal event title"), "Normal event title");
-  assert.equal(data.sanitizeSpreadsheetCell("Venue\\twith\\tseparators"), "Venue with separators");
+  assert.equal(data.sanitizeSpreadsheetCell("Venue\twith\tseparators"), "Venue with separators");
 });
