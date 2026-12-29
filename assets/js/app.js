@@ -510,7 +510,7 @@ async function loadEvents() {
     if (!hasEventsCsvHeader(csv)) throw new Error("The published source did not return an event CSV.");
     const rows = parseCsv(csv);
     const nextEvents = groupEvents(rows);
-    if (rows.length && !nextEvents.length) throw new Error("The event CSV contained rows but no valid event records.");
+    if (rows.length && !rows.some(row => String(row.title || row.event || "").trim())) throw new Error("The event CSV contains no usable event titles.");
     state.events = nextEvents;
     try { localStorage.setItem(cacheKey,JSON.stringify(state.events)); } catch (_) {}
     status.innerHTML = "<i></i> Live calendar";
