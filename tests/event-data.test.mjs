@@ -9,6 +9,8 @@ const source = readFileSync(resolve(here, "../assets/js/data.js"), "utf8")
   .replace(/^export\s+/gm, "");
 const data = new Function(source + `
   return {
+    SHEET_COLUMNS,
+    parseCsv,
     normalizeDate,
     normalizeCategory,
     normalizeOrganizer,
@@ -26,6 +28,7 @@ const TODAY = "2026-12-29";
 
 test("normalizes Google Sheets and common date formats to ISO dates", () => {
   assert.equal(data.normalizeDate("25/12/2026"), "2026-12-25");
+  assert.equal(data.normalizeDate("03/01/27"), "2027-01-03");
   assert.equal(data.normalizeDate("25-12-2026"), "2026-12-25");
   assert.equal(data.normalizeDate("2026-12-25"), "2026-12-25");
   assert.equal(data.normalizeDate("2026-12-25T18:00:00+05:30"), "2026-12-25");
@@ -141,7 +144,7 @@ test("conflicting organiser values are not silently resolved to the first row", 
     { event_id: "conflict", title: "Joint event", organizer: "Isha Yoga Center Coimbatore (IYC)", venue_name: "Venue B" }
   ]);
 
-  assert.equal(event.organizer, "Other / Joint");
+  assert.equal(event.organizer, "Multiple organisers");
   assert.equal(event.organizerConflict, true);
 });
 
@@ -160,6 +163,78 @@ test("the public feed must have event-like CSV headers", () => {
   assert.equal(data.hasEventsCsvHeader('"event_id","title","date"'), true);
   assert.equal(data.hasEventsCsvHeader("<html><body>Access denied</body></html>"), false);
 });
+test("the public feed accepts the exact 18-column Events sheet headers", () => {
+  assert.deepEqual(data.SHEET_COLUMNS, [
+    "event_id","event_title","event_category","event_organizer",
+    "event_start_date","event_end_date","event_timings","event_language",
+    "event_audience","event_description","note","mode","status","poster_url",
+    "featured","venue","register_link","map_link"
+  ]);
+  assert.equal(data.hasEventsCsvHeader('"event_id","event_title","event_start_date"'), true);
+  assert.equal(data.hasEventsCsvHeader('"event_id","event_category","venue"'), false);
+});
+
+test("new sheet rows group into one multi-venue event and retain venue links", () => {
+  const common = {
+    event_id: "evt-monthly-satsang-2027-01-03-3yty",
+    event_title: "In-person Monthly Satsang",
+    event_category: "Sadhana Support",
+    event_start_date: "03/01/27",
+    event_end_date: "2027-01-03",
+    event_timings: "7:30 - 9:45 AM",
+    event_language: "English",
+    event_audience: "Only Shambhavi Initiated",
+    event_description: "Start the New Year with a powerful experience of Shambhavi!",
+    note: "Please be seated at least 10 minutes early.",
+    mode: "in-person",
+    status: "published",
+    poster_url: "https://static.sadhguru.org/d/46272/1711957856-image-5.png",
+    featured: "yes"
+  };
+  const rows = [
+    {...common,event_organizer:"Electronic City",venue:"Incture Technologies, Near Infosys Metro, Electronic City",register_link:"https://isha.sadhguru.org/in/en/program-details?id=1207769",map_link:"https://maps.app.goo.gl/W6hdpzawiumeRycw7"},
+    {...common,event_organizer:"Singasandra",venue:"Salarpuria Cadenza Apartments, Near Kudlu Metro, Kudlu gate",register_link:"http://isha.sadhguru.org/in/en/program-details?id=1207782",map_link:"https://maps.app.goo.gl/wxDNFFdaWz6jSQ2z8"},
+    {...common,event_organizer:"Chandapura",venue:"Little Millennium Preschool, Marsur Gate, Chandapura",register_link:"http://isha.sadhguru.org/in/en/program-details?id=1207781",map_link:"https://maps.app.goo.gl/CwWoL5V78zVsF8vc9"},
+    {...common,event_organizer:"Singasandra",venue:"Prakriti Yoga Studio, Eagle Residential Layout, Begur-Koppa Road",register_link:"https://isha.sadhguru.org/in/en/program-details?id=1207772",map_link:"https://maps.app.goo.gl/UpmzWZ9DpiRE2FHJ6"}
+  ];
+  const [event] = data.groupEvents(rows);
+  assert.equal(event.title, "In-person Monthly Satsang");
+  assert.equal(event.category, "Sadhana Support");
+  assert.equal(event.date, "2027-01-03");
+  assert.equal(event.organizer, "Electronic City Sector");
+  assert.deepEqual(event.organizers, ["Isha Electronic City","Isha Singasandra","Isha Chandapura"]);
+  assert.equal(event.venues.length, 4);
+  assert.equal(event.venues[0].registerLink, rows[0].register_link);
+  assert.equal(event.venues[3].mapLink, rows[3].map_link);
+  assert.equal(event.featured, true);
+});
+
+test("Sadhguru Darshan is a category and Online/In-person maps to the hybrid filter", () => {
+  const [event] = data.groupEvents([{
+    event_id: "sadhguru-darshan",
+    event_title: "Sadhguru Darshan Livestream",
+    event_category: "Sadhguru Darshan",
+    event_organizer: "Electronic City Sector",
+    event_start_date: "25/12/26",
+    mode: "Online/In-person",
+    status: "published",
+    venue: "Incture Technologies, Near Infosys Metro, EC-1"
+  }]);
+  assert.equal(event.category, "Sadhguru Darshan");
+  assert.equal(event.date, "2026-12-25");
+  assert.equal(event.mode, "hybrid");
+});
+
+test("new sheet statuses draft, hidden and cancelled are kept off the public calendar", () => {
+  const events = data.groupEvents([
+    {event_id:"draft",event_title:"Draft event",event_start_date:"2027-01-03",status:"draft"},
+    {event_id:"hidden",event_title:"Hidden event",event_start_date:"2027-01-03",status:"hidden"},
+    {event_id:"cancelled",event_title:"Cancelled event",event_start_date:"2027-01-03",status:"cancelled"},
+    {event_id:"published",event_title:"Published event",event_start_date:"2027-01-03",status:"published"}
+  ]);
+  assert.deepEqual(events.map(event => event.id), ["published"]);
+});
+
 
 test("spreadsheet exports neutralize formula-leading event text", () => {
   assert.equal(data.sanitizeSpreadsheetCell("=HYPERLINK(\"https://example.com\")"), "'=HYPERLINK(\"https://example.com\")");
