@@ -229,6 +229,7 @@ export const EVENT_ORGANIZERS = [
 ];
 
 const LOCAL_CENTRE_ORGANIZERS = new Set([
+  "Electronic City Sector",
   "Isha Electronic City",
   "Isha Singasandra",
   "Isha Chandapura"
