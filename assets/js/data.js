@@ -316,6 +316,17 @@ export function groupEvents(rows) {
       });
     }
     const event = grouped.get(id);
+    if (!event.date && date) {
+      event.date = date;
+      event.dateWarning = false;
+    } else if (event.date && date && event.date !== date) {
+      event.dateWarning = true;
+    } else if (dateWarning) {
+      event.dateWarning = true;
+    }
+    if (!event.endDate && endDate) event.endDate = endDate;
+    if (!event.time && row.time) event.time = normalizeSheetTime(row.time);
+    if (!event.language && (row.language || row.lang)) event.language = row.language || row.lang;
     const explicitOrganizer = row.organizer || row.organiser;
     if (explicitOrganizer) {
       event._explicitOrganizers.add(normalizeOrganizer(explicitOrganizer, row));
