@@ -303,7 +303,7 @@ test("past-event memories are grouped by event with date, venue and photo captio
   assert.match(homepage, /PAST EVENTS/);
   assert.match(homepage, /Moments from our community/);
   assert.match(appScript, /memory-photo-track/);
-  assert.equal(memoryAlbums.length, 1);
+  assert.equal(memoryAlbums.length, 2);
   assert.equal(memoryAlbums[0].id, "world-meditation-day-2026-12-21");
   assert.equal(memoryAlbums[0].title, "World Meditation Day Celebrations");
   assert.equal(memoryAlbums[0].date_label, "21 December 2026");
