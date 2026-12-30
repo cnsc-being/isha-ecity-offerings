@@ -170,8 +170,8 @@ test("the public feed must have event-like CSV headers", () => {
 });
 test("public-facing site branding is Isha Electronic City Sector", () => {
   assert.match(homepage, /<title>Isha Electronic City Sector/);
-  assert.match(homepage, /Isha <em>Electronic City<\/em>/);
-  assert.match(homepage, /SECTOR · SADHANA · SEVA · SANGHA/);
+  assert.match(homepage, /Isha <em>Electronic City Sector<\/em>/);
+  assert.match(homepage, /<small>SADHANA · SEVA · SANGHA<\/small>/);
   assert.doesNotMatch(homepage, /Isha ECity/);
 });
 test("the live homepage keeps the simple calendar layout and app/social links", () => {
