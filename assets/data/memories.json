@@ -1,1 +1,32 @@
-[]
+[
+  {
+    "id": "world-meditation-day-2026-12-21",
+    "label": "WORLD MEDITATION DAY",
+    "title": "World Meditation Day Celebrations",
+    "date_label": "21 December 2026",
+    "location": "The Rameshwaram Cafe, Bommasandra",
+    "caption": "A day of guided meditation, music, games and activities — bringing the community together for moments of stillness.",
+    "photos": [
+      {
+        "image_url": "./assets/memories/world-meditation-day-gallery-1.webp",
+        "alt": "Participants and volunteers at the World Meditation Day celebration, with the event poster in the background.",
+        "caption": "The celebration"
+      },
+      {
+        "image_url": "./assets/memories/world-meditation-day-gallery-2.webp",
+        "alt": "Participants experiencing guided meditation during the World Meditation Day celebration.",
+        "caption": "Moments of meditation"
+      },
+      {
+        "image_url": "./assets/memories/world-meditation-day-gallery-3.webp",
+        "alt": "A volunteer in meditation and a Miracle of Mind outreach display.",
+        "caption": "Miracle of Mind experience"
+      },
+      {
+        "image_url": "./assets/memories/world-meditation-day-gallery-4.webp",
+        "alt": "A participant meditating and the local team at the World Meditation Day celebration.",
+        "caption": "The community team"
+      }
+    ]
+  }
+]

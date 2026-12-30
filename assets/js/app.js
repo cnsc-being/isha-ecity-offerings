@@ -95,12 +95,40 @@ async function shareEvent(id){
  catch(error){if(error&&error.name!=="AbortError")toast("Couldn't share this event. Please try again.");}
 }
 function renderMemories(){
- const section=$("#memories"),track=$("#memory-track");if(memoryTimer){clearInterval(memoryTimer);memoryTimer=null;}
- const items=state.memories.filter(x=>safeUrl(x.image_url));section.hidden=items.length===0;
- track.innerHTML=items.map(x=>'<article class="memory-card"><div class="memory-photo"><img src="'+escapeHtml(safeUrl(x.image_url))+'" alt="'+escapeHtml(x.title||"Isha community moment")+'" loading="lazy"></div><div class="memory-copy">'+(x.label?'<small>'+escapeHtml(x.label)+'</small>':"")+'<strong>'+escapeHtml(x.title||"From our circle")+'</strong>'+(x.caption?'<p>'+escapeHtml(x.caption)+'</p>':"")+'</div></article>').join("");
- if(items.length>2&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-  let pause=false;track.onmouseenter=()=>pause=true;track.onmouseleave=()=>pause=false;track.onfocusin=()=>pause=true;track.onfocusout=()=>pause=false;
-  memoryTimer=setInterval(()=>{if(pause)return;const max=track.scrollWidth-track.clientWidth;if(max<=0)return;if(track.scrollLeft>=max-12)track.scrollTo({left:0,behavior:"smooth"});else track.scrollBy({left:Math.min(300,max-track.scrollLeft),behavior:"smooth"});},4200);
+ const section=$("#memories"),track=$("#memory-track");
+ if(memoryTimer){clearInterval(memoryTimer);memoryTimer=null;}
+ const albums=state.memories.map(item=>Array.isArray(item.photos)?item:{...item,photos:item.image_url?[item]:[]})
+  .map(album=>({...album,photos:album.photos.filter(photo=>safeUrl(photo.image_url))}))
+  .filter(album=>album.photos.length);
+ section.hidden=albums.length===0;
+ track.innerHTML=albums.map(album=>
+  '<article class="memory-album">'+
+   '<div class="memory-album-heading"><div>'+
+    (album.label?'<span class="memory-label">'+escapeHtml(album.label)+'</span>':"")+
+    '<h3>'+escapeHtml(album.title||"Past event")+'</h3>'+
+    '<div class="memory-meta">'+(album.date_label?'<span>'+escapeHtml(album.date_label)+'</span>':"")+
+     (album.location?'<span>'+escapeHtml(album.location)+'</span>':"")+'</div>'+
+   '</div></div>'+
+   (album.caption?'<p class="memory-album-caption">'+escapeHtml(album.caption)+'</p>':"")+
+   '<div class="memory-photo-track" aria-label="Photos from '+escapeHtml(album.title||"past event")+'">'+
+    album.photos.map(photo=>'<figure class="memory-photo-card"><div class="memory-photo"><img src="'+escapeHtml(safeUrl(photo.image_url))+'" alt="'+escapeHtml(photo.alt||album.title||"Isha community moment")+'" loading="lazy"></div>'+
+     (photo.caption?'<figcaption>'+escapeHtml(photo.caption)+'</figcaption>':"")+'</figure>').join("")+
+   '</div></article>'
+ ).join("");
+ const photoTracks=[...track.querySelectorAll(".memory-photo-track")].filter(item=>item.children.length>2);
+ if(photoTracks.length&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  let paused=false;
+  track.onmouseenter=()=>paused=true;track.onmouseleave=()=>paused=false;
+  track.onfocusin=()=>paused=true;track.onfocusout=()=>paused=false;
+  memoryTimer=setInterval(()=>{
+   if(paused)return;
+   photoTracks.forEach(photoTrack=>{
+    const max=photoTrack.scrollWidth-photoTrack.clientWidth;
+    if(max<=0)return;
+    if(photoTrack.scrollLeft>=max-12)photoTrack.scrollTo({left:0,behavior:"smooth"});
+    else photoTrack.scrollBy({left:Math.min(280,max-photoTrack.scrollLeft),behavior:"smooth"});
+   });
+  },4200);
  }
 }
 async function loadMemories(){try{const r=await fetch("./assets/data/memories.json",{cache:"no-store"});if(!r.ok)throw new Error("Gallery unavailable");const j=await r.json();state.memories=Array.isArray(j)?j:[];}catch(_){state.memories=[];}renderMemories();}

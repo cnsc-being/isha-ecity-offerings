@@ -21,3 +21,28 @@
 @media(max-width:560px){.page-shell,.header-inner,.footer-inner{width:calc(100% - 28px)}.header-inner{min-height:66px}.isha-logo{width:41px;height:37px}.brand-copy strong{font-size:16px}.brand-copy small{font-size:7px;letter-spacing:.16em;word-spacing:.08em}.intro{padding:25px 0 16px}.intro h1{font-size:33px}.intro p{font-size:11px}.date-panel{padding:12px 10px 9px}.date-heading{display:block}.date-heading .eyebrow{font-size:7px}.date-heading strong{display:block;margin-top:3px;font-size:17px}.date-chip{flex-basis:47px;min-height:62px}.filters{grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}.filter-control>span:first-child{font-size:7px}.filter-control select,.search-box{height:39px;font-size:9px}.search-box input{font-size:9px}.events-section{padding-top:20px}.results-heading{align-items:end;gap:8px}.results-title-wrap h2{font-size:25px}.results-count{font-size:8px}.view-tab{padding:6px 8px;font-size:8px}.event-card{grid-template-columns:1fr}.event-poster{min-height:150px;height:150px}.event-body{padding:14px}.event-body h3{font-size:23px}.event-desc{font-size:10px;-webkit-line-clamp:3}.event-card-bottom{align-items:flex-end;gap:8px}.event-venue{max-width:54%}.card-register{max-width:48%;min-height:33px;padding:0 10px;font-size:8px;white-space:normal}.memory-section{margin:23px 0 27px;padding-top:17px}.memory-card{flex-basis:78%;min-width:220px}.memory-photo{height:125px}.mom-banner-inner{min-height:119px;width:calc(100% - 28px);gap:11px;padding:15px 0}.mom-banner-logo{width:66px;height:66px;border-radius:9px}.mom-banner-copy>span{font-size:6px;letter-spacing:.1em}.mom-banner-copy strong{font-size:21px}.mom-banner-copy small{font-size:8px}.mom-seven{display:none}.mom-banner-link{right:14px;bottom:7px;padding:4px 7px;font-size:7px}.footer-inner{grid-template-columns:1fr;gap:20px;padding:23px 0 16px}.footer-brand-column{grid-column:auto}.footer-caption{max-width:330px}.footer-inner h2{font-size:16px}.app-card{grid-template-columns:minmax(0,1fr) auto;padding:8px}.app-icon{width:39px;height:39px}.footer-bottom{display:block;padding-top:12px}.footer-bottom>span{display:block;margin-top:7px}.event-dialog{position:fixed;inset:auto 0 0;width:auto;max-width:none;max-height:92vh;margin:0;border-radius:17px 17px 0 0;border-bottom:0}.dialog-content{padding:22px 18px 25px}.dialog-content h2{font-size:29px}.venue-row{align-items:flex-start;padding:10px}.venue-actions{gap:8px}}
 @media(max-width:390px){.brand{gap:8px}.isha-logo{width:36px;height:33px}.brand-divider{height:28px}.brand-copy strong{font-size:15px}.brand-copy small{font-size:6px;letter-spacing:.13em}.results-heading{align-items:start;flex-direction:column}.event-card-bottom{gap:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Past-event albums: one event, one caption, swipeable photo panels. */
+.memory-track{display:grid;gap:16px;overflow:visible;padding:0}
+.memory-album{overflow:hidden;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--white)}
+.memory-album-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.memory-label{color:var(--saffron-dark);font-size:8px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.memory-album-heading h3{margin:4px 0 7px;font:500 24px/1.14 var(--serif);letter-spacing:-.02em}
+.memory-meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:9px}
+.memory-meta span+span:before{content:"·";margin-right:10px;color:var(--saffron)}
+.memory-album-caption{margin:10px 0 12px;color:#6d7068;font-size:10px;line-height:1.65}
+.memory-photo-track{display:flex;gap:10px;overflow-x:auto;padding:2px 0 7px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.memory-photo-track::-webkit-scrollbar{display:none}
+.memory-photo-card{flex:0 0 270px;min-width:0;margin:0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#f1efe8;scroll-snap-align:start}
+.memory-photo{height:180px;overflow:hidden;background:#e3dfd5}
+.memory-photo img{width:100%;height:100%;display:block;object-fit:cover}
+.memory-photo-card figcaption{padding:7px 10px;color:var(--muted);font-size:8px;font-weight:600}
+@media(max-width:560px){
+ .memory-section{margin:23px 0 27px;padding-top:17px}
+ .memory-album{padding:12px}
+ .memory-album-heading h3{font-size:21px}
+ .memory-meta{font-size:8px;gap:5px 9px}
+ .memory-album-caption{font-size:9px}
+ .memory-photo-card{flex-basis:78%;min-width:220px}
+ .memory-photo{height:150px}
+}

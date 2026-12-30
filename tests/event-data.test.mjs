@@ -7,6 +7,7 @@ import { dirname, resolve } from "node:path";
 const here = dirname(fileURLToPath(import.meta.url));
 const homepage = readFileSync(resolve(here, "../index.html"), "utf8");
 const appScript = readFileSync(resolve(here, "../assets/js/app.js"), "utf8");
+const memoryAlbums = JSON.parse(readFileSync(resolve(here, "../assets/data/memories.json"), "utf8"));
 const source = readFileSync(resolve(here, "../assets/js/data.js"), "utf8")
   .replace(/^export\s+/gm, "");
 const data = new Function(source + `
@@ -296,4 +297,17 @@ test("spreadsheet exports neutralize formula-leading event text", () => {
   assert.equal(data.sanitizeSpreadsheetCell("  @SUM(A1:A2)"), "'@SUM(A1:A2)");
   assert.equal(data.sanitizeSpreadsheetCell("Normal event title"), "Normal event title");
   assert.equal(data.sanitizeSpreadsheetCell("Venue\twith\tseparators"), "Venue with separators");
+});
+
+test("past-event memories are grouped by event with date, venue and photo captions", () => {
+  assert.match(homepage, /PAST EVENTS/);
+  assert.match(homepage, /Moments from our community/);
+  assert.match(appScript, /memory-photo-track/);
+  assert.equal(memoryAlbums.length, 1);
+  assert.equal(memoryAlbums[0].id, "world-meditation-day-2026-12-21");
+  assert.equal(memoryAlbums[0].title, "World Meditation Day Celebrations");
+  assert.equal(memoryAlbums[0].date_label, "21 December 2026");
+  assert.equal(memoryAlbums[0].location, "The Rameshwaram Cafe, Bommasandra");
+  assert.equal(memoryAlbums[0].photos.length, 4);
+  for (const photo of memoryAlbums[0].photos) assert.match(photo.image_url, /^\.\/assets\/memories\/world-meditation-day-gallery-/);
 });
