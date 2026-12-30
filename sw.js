@@ -1,5 +1,5 @@
 // Versioned app shell. Bumping CACHE clears previous cached site files on visitor devices.
-const CACHE = "isha-ecity-hub-v21";
+const CACHE = "isha-ecity-hub-v22";
 const FILES = ["./","./index.html","./manifest.webmanifest","./assets/brand-mark.svg","./assets/css/styles.css","./assets/js/config.js","./assets/js/data.js","./assets/js/app.js","./assets/images/isha-logo.webp","./assets/images/miracle-of-mind-icon.webp","./assets/images/app-store-icon.webp","./assets/images/google-play-icon.webp","./assets/images/instagram-icon.webp","./assets/data/memories.json","./admin/","./admin/index.html","./admin/admin.css","./admin/admin.js"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));self.skipWaiting();});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
