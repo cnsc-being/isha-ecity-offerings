@@ -28,5 +28,35 @@
         "caption": "The community team"
       }
     ]
+  },
+  {
+    "id": "electronic-city-weekend-karma-sadhana-2026-12-19",
+    "label": "SADHANA · KARMA SADHANA",
+    "title": "Electronic City Weekend Karma Sadhana",
+    "date_label": "19–20 December 2026",
+    "location": "Sadhguru Sannidhi Bengaluru",
+    "caption": "35+ meditators from Isha Electronic City Sector came together at Sadhguru Sannidhi Bengaluru for a weekend of sadhana and karma sadhana. The team also spread awareness of Miracle of Mind through flash mobs and sessions.",
+    "photos": [
+      {
+        "image_url": "./assets/memories/weekend-karma-sadhana-1.webp",
+        "alt": "Wide view of Adiyogi at Sadhguru Sannidhi Bengaluru.",
+        "caption": "At Sadhguru Sannidhi"
+      },
+      {
+        "image_url": "./assets/memories/weekend-karma-sadhana-2.webp",
+        "alt": "A volunteer taking part in an outreach activity on the grounds of Sadhguru Sannidhi Bengaluru.",
+        "caption": "Karma Sadhana in action"
+      },
+      {
+        "image_url": "./assets/memories/weekend-karma-sadhana-3.webp",
+        "alt": "A group of volunteers in Miracle of Mind and Isha shirts gathered at Adiyogi.",
+        "caption": "Miracle of Mind outreach"
+      },
+      {
+        "image_url": "./assets/memories/weekend-karma-sadhana-4.webp",
+        "alt": "A large gathering of meditators seated together at Sadhguru Sannidhi Bengaluru.",
+        "caption": "A shared space of sadhana"
+      }
+    ]
   }
 ]

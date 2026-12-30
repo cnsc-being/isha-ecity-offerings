@@ -311,3 +311,15 @@ test("past-event memories are grouped by event with date, venue and photo captio
   assert.equal(memoryAlbums[0].photos.length, 4);
   for (const photo of memoryAlbums[0].photos) assert.match(photo.image_url, /^\.\/assets\/memories\/world-meditation-day-gallery-/);
 });
+
+test("Electronic City Weekend Karma Sadhana appears as a separate past-event album", () => {
+  const album = memoryAlbums.find(item => item.id === "electronic-city-weekend-karma-sadhana-2026-12-19");
+  assert.ok(album);
+  assert.equal(album.title, "Electronic City Weekend Karma Sadhana");
+  assert.equal(album.date_label, "19–20 December 2026");
+  assert.equal(album.location, "Sadhguru Sannidhi Bengaluru");
+  assert.match(album.caption, /35\+ meditators/);
+  assert.match(album.caption, /Miracle of Mind/);
+  assert.equal(album.photos.length, 4);
+  for (const photo of album.photos) assert.match(photo.image_url, /^\.\/assets\/memories\/weekend-karma-sadhana-/);
+});
