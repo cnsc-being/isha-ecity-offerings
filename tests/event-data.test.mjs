@@ -168,18 +168,21 @@ test("the public feed must have event-like CSV headers", () => {
   assert.equal(data.hasEventsCsvHeader('"event_id","title","date"'), true);
   assert.equal(data.hasEventsCsvHeader("<html><body>Access denied</body></html>"), false);
 });
-test("visitor filters live on the homepage with no secondary filter dialog", () => {
-  for (const id of ["organizer-filters","category-filters","mode-filters","event-search","clear-search"]) {
+test("the live homepage keeps the simple calendar layout and app/social links", () => {
+  for (const id of ["date-strip","centre-filter","category-filter","mode-filter","search-filter","events-grid","memories","event-dialog"]) {
     assert.match(homepage, new RegExp('id="' + id + '"'));
   }
-  for (const id of ["filter-dialog","filters-open","filters-close","filters-done","venue-filter","mode-filter","language-filter","audience-filter"]) {
+  for (const id of ["organizer-filters","category-filters","mode-filters","filter-dialog","venue-filter","language-filter","audience-filter"]) {
     assert.doesNotMatch(homepage, new RegExp('id="' + id + '"'));
   }
-  assert.match(appScript, /#mode-filters/);
-  assert.match(appScript, /#event-search/);
-  for (const obsolete of ["#filter-dialog","#venue-filter","#language-filter","#audience-filter"]) {
-    assert.equal(appScript.includes(obsolete), false);
-  }
+  for (const handle of ["isha.electronic.city","isha.singasandra","isha.chandapura"]) assert.ok(homepage.includes(handle));
+  assert.ok(homepage.includes("miracleofmind.org"));
+  assert.ok(homepage.includes("apps.apple.com/in/app/sadhguru-yoga-meditation"));
+  assert.ok(homepage.includes("play.google.com/store/apps/details?id=com.ishafoundation.app"));
+  assert.ok(homepage.includes("assets/images/isha-logo.webp"));
+  assert.ok(homepage.includes("assets/images/miracle-of-mind-icon.webp"));
+  assert.ok(appScript.includes("#centre-filter"));
+  assert.ok(appScript.includes("assets/data/memories.json"));
 });
 
 test("public filter vocabularies mirror the complete Lists tab values", () => {
