@@ -168,6 +168,12 @@ test("the public feed must have event-like CSV headers", () => {
   assert.equal(data.hasEventsCsvHeader('"event_id","title","date"'), true);
   assert.equal(data.hasEventsCsvHeader("<html><body>Access denied</body></html>"), false);
 });
+test("public-facing site branding is Isha Electronic City Sector", () => {
+  assert.match(homepage, /<title>Isha Electronic City Sector/);
+  assert.match(homepage, /Isha <em>Electronic City<\/em>/);
+  assert.match(homepage, /SECTOR · SADHANA · SEVA · SANGHA/);
+  assert.doesNotMatch(homepage, /Isha ECity/);
+});
 test("the live homepage keeps the simple calendar layout and app/social links", () => {
   for (const id of ["date-strip","centre-filter","category-filter","mode-filter","search-filter","events-grid","memories","event-dialog"]) {
     assert.match(homepage, new RegExp('id="' + id + '"'));
