@@ -1,7 +1,7 @@
 {
-  "name": "Isha ECity — Community Calendar",
-  "short_name": "Isha ECity",
-  "description": "A volunteer-created calendar of Isha offerings and community gatherings in Electronic City.",
+  "name": "Isha Electronic City Sector — Community Calendar",
+  "short_name": "Isha Electronic City",
+  "description": "A volunteer-created calendar of Isha offerings and community gatherings in Isha Electronic City Sector.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
