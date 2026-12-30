@@ -3,111 +3,238 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f3ec">
-<title>Isha ECity — Design Direction Preview</title>
+<meta name="theme-color" content="#f7f5ef">
+<title>Isha ECity — Simple Design Preview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#f6f3ec;--white:#fffdf8;--ink:#272923;--muted:#716f65;--line:#e7e0d4;--green:#283e34;--green2:#3b5949;--sage:#e3e9df;--saffron:#c96f3f;--gold:#e1b17a;--serif:"Playfair Display",Georgia,serif;--sans:"DM Sans",Arial,sans-serif;--shadow:0 18px 50px rgba(38,39,31,.08)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button{font:inherit}.wrap{width:min(1160px,calc(100% - 56px));margin:auto}.preview-ribbon{background:#2b3f35;color:#f8f4eb;text-align:center;padding:8px 14px;font-size:10px;letter-spacing:.13em;text-transform:uppercase}.header{position:sticky;top:0;z-index:10;background:rgba(246,243,236,.93);backdrop-filter:blur(16px);border-bottom:1px solid rgba(39,41,35,.08)}.header-inner{height:76px;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:12px}.brand img{width:38px;height:38px}.brand-name{font:600 18px var(--serif);letter-spacing:-.03em}.brand-name em{color:var(--saffron);font-style:normal}.brand-tag{font-size:8px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-top:1px}.nav{display:flex;gap:28px;align-items:center;color:#66685f;font-size:11px;font-weight:600}.nav a:hover{color:var(--saffron)}.nav-cta{border:1px solid #bbb8aa;padding:9px 16px;border-radius:100px;color:var(--ink)}
-.hero{padding:46px 0 36px}.hero-panel{min-height:430px;display:grid;grid-template-columns:1.02fr .98fr;background:#e9e6dc;border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}.hero-copy{padding:60px 56px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}.eyebrow{color:var(--saffron);font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}.hero h1{font:500 clamp(42px,5vw,66px)/1.05 var(--serif);letter-spacing:-.045em;margin:18px 0 16px;max-width:540px}.hero h1 em{color:var(--saffron);font-weight:500}.hero-copy p{max-width:415px;color:#67675d;font-size:14px;line-height:1.8;margin:0 0 26px}.actions{display:flex;gap:10px;flex-wrap:wrap}.button{display:inline-flex;align-items:center;gap:15px;padding:13px 19px;border-radius:100px;font-weight:700;font-size:11px}.button-dark{background:var(--green);color:#fff}.button-outline{border:1px solid #aaa99c;color:var(--green)}.hero-image{position:relative;min-height:430px;background:#7a7768;overflow:hidden}.hero-image img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center}.hero-image:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(21,30,25,.22),transparent 60%)}.image-caption{position:absolute;z-index:1;bottom:23px;left:25px;color:white;font-size:9px;letter-spacing:.14em;text-transform:uppercase}
-.section{padding:58px 0}.section-top{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:25px}.section-top h2{font:500 clamp(30px,3vw,42px)/1.1 var(--serif);letter-spacing:-.035em;margin:8px 0 0}.section-top p{max-width:400px;margin:0;color:var(--muted);font-size:12px;line-height:1.7}
-.category-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.category-card{min-height:250px;position:relative;overflow:hidden;border-radius:16px;background:#dedbd0;display:flex;align-items:end;box-shadow:0 8px 24px rgba(30,30,24,.06)}.category-card:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(20,31,26,.83),rgba(25,36,29,.05) 70%)}.category-card:nth-child(2){background:linear-gradient(135deg,#b9ad96,#6c766c)}.category-card:nth-child(3){background:linear-gradient(135deg,#dfc4a9,#988d79)}.category-card:nth-child(4){background:linear-gradient(135deg,#8e9b8d,#35483d)}.category-card:nth-child(5){background:linear-gradient(135deg,#d9c6a5,#8c6d56)}.category-card:nth-child(6){background:linear-gradient(135deg,#9b9888,#4d5b4f)}.category-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75;mix-blend-mode:multiply}.category-content{z-index:1;color:white;padding:23px 24px}.category-index{font-size:8px;letter-spacing:.17em;color:#e7c7a6;text-transform:uppercase}.category-content h3{font:500 25px/1.12 var(--serif);margin:8px 0}.category-content p{max-width:270px;font-size:10px;line-height:1.6;color:rgba(255,255,255,.8);margin:0}.category-link{display:inline-block;margin-top:14px;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.55);padding-bottom:4px}
-.offerings{background:#ebe9e0;padding:58px 0 62px}.filter-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:28px}.filter-pill{padding:8px 13px;border:1px solid #d0cbbb;border-radius:100px;color:#66675d;font-size:9px;font-weight:700}.filter-pill.active{background:var(--green);border-color:var(--green);color:white}.event-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:20px}.event-feature{display:grid;grid-template-columns:.9fr 1.1fr;background:var(--white);border-radius:17px;overflow:hidden;box-shadow:var(--shadow);min-height:310px}.event-poster{background:#ddd8cb;display:flex;align-items:center;justify-content:center;overflow:hidden}.event-poster img{width:100%;height:100%;object-fit:cover}.event-copy{padding:30px 31px;display:flex;flex-direction:column;align-items:flex-start}.event-type{font-size:8px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--saffron)}.event-copy h3{font:500 29px/1.08 var(--serif);margin:12px 0}.event-summary{font-size:11px;line-height:1.7;color:var(--muted);margin:0 0 17px}.event-meta{display:flex;flex-wrap:wrap;gap:7px 13px;font-size:9px;color:#77786e;margin-bottom:20px}.event-meta span:before{content:"•";margin-right:6px;color:var(--saffron)}.event-cta{margin-top:auto;display:inline-flex;padding:11px 15px;border-radius:100px;background:var(--green);color:white;font-size:9px;font-weight:700}.venue-choices{width:100%;margin-top:auto;border-top:1px solid var(--line);padding-top:10px}.venue-choices summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer;background:var(--green);color:white;border-radius:100px;padding:11px 15px;font-size:9px;font-weight:700}.venue-choices summary::-webkit-details-marker{display:none}.venue-choices[open] summary{border-radius:14px 14px 0 0}.venue-choices>a{display:flex;justify-content:space-between;gap:12px;padding:9px 10px;border:1px solid var(--line);border-top:0;background:white;font-size:9px;color:var(--muted)}.venue-choices>a:last-child{border-radius:0 0 12px 12px}.venue-choices>a b{color:var(--saffron);white-space:nowrap}.side-stack{display:grid;grid-template-rows:1fr 1fr;gap:15px}.side-card{border-radius:16px;background:var(--white);padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 25px rgba(38,39,31,.045)}.side-card h3{font:500 23px var(--serif);margin:7px 0}.side-card p{font-size:10px;color:var(--muted);margin:0;line-height:1.6}.small-link{font-size:9px;font-weight:700;color:var(--saffron);margin-top:14px}
-.centres{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.centre-card{border:1px solid var(--line);border-radius:13px;background:rgba(255,253,248,.65);padding:19px 18px}.centre-card span{font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:var(--saffron)}.centre-card h3{font:500 21px var(--serif);margin:7px 0}.centre-card p{font-size:10px;color:var(--muted);margin:0}
-.memory-band{background:#2d4036;color:#f7f4ec;padding:44px 0}.memory-inner{display:flex;align-items:center;justify-content:space-between;gap:26px}.memory-inner h2{font:500 32px var(--serif);margin:0}.memory-inner p{font-size:11px;color:#d4d6cb;margin:7px 0 0;max-width:530px}.memory-slots{display:flex;gap:8px}.memory-slot{width:65px;height:75px;border:1px solid rgba(255,255,255,.28);border-radius:8px;background:linear-gradient(135deg,#6e7e6d,#a68d6d);opacity:.85}.memory-slot:nth-child(2){transform:translateY(-9px);background:linear-gradient(135deg,#b49d7d,#6f7965)}.memory-slot:nth-child(3){background:linear-gradient(135deg,#5d6a5b,#d4b391)}
-.mom-banner{background:#c96f3f;color:#fff7ec;padding:37px 0;position:relative;overflow:hidden}.mom-inner{display:flex;align-items:center;justify-content:space-between;gap:30px}.mom-kicker{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:#ffe0c4}.mom-inner h2{font:500 clamp(30px,3vw,43px)/1.08 var(--serif);margin:7px 0}.mom-inner p{font-size:11px;color:#ffeadc;margin:0;max-width:470px}.mom-button{background:#fff8ed;color:#78432b;padding:14px 20px;border-radius:100px;font-size:10px;font-weight:700;white-space:nowrap}
-.footer{background:#1f3028;color:#f5f1e8;padding:42px 0 22px}.footer-top{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:40px;padding-bottom:35px;border-bottom:1px solid rgba(255,255,255,.16)}.footer h3{font:500 22px var(--serif);margin:0 0 12px}.footer p,.footer a{font-size:10px;color:#ccd1c8}.footer a:hover{color:#f1ba88}.footer-links{display:grid;gap:8px}.app-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.app-links a{border:1px solid rgba(255,255,255,.25);border-radius:100px;padding:8px 11px}.social-placeholder{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(255,255,255,.12);padding:9px 0}.social-placeholder small{color:#aaaFA6;font-size:8px}.footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-top:18px}.footer-bottom span{font-size:8px;letter-spacing:.13em;text-transform:uppercase;color:#9da99f}.footer-note{font-size:8px!important;color:#9da99f!important;max-width:650px}
-@media(max-width:820px){.wrap{width:min(100% - 34px,680px)}.nav{gap:13px}.hero-panel{grid-template-columns:1fr}.hero-copy{padding:40px 32px}.hero-image{min-height:290px;order:-1}.hero{padding-top:24px}.category-grid{grid-template-columns:repeat(2,1fr)}.event-layout{grid-template-columns:1fr}.side-stack{grid-template-columns:1fr 1fr;grid-template-rows:auto}.centres{grid-template-columns:repeat(2,1fr)}.footer-top{grid-template-columns:1fr 1fr}.footer-top>div:first-child{grid-column:1/-1}}
-@media(max-width:560px){.wrap{width:calc(100% - 28px)}.header-inner{height:66px}.nav a:not(.nav-cta){display:none}.hero-copy{padding:34px 24px}.hero h1{font-size:43px}.hero-image{min-height:235px}.section{padding:42px 0}.section-top{display:block}.section-top p{margin-top:11px}.category-grid{grid-template-columns:1fr 1fr;gap:9px}.category-card{min-height:190px}.category-content{padding:15px}.category-content h3{font-size:20px}.category-content p{font-size:9px}.filter-row{gap:6px}.filter-pill{font-size:8px;padding:7px 10px}.event-feature{grid-template-columns:1fr}.event-poster{min-height:205px}.event-copy{padding:24px}.side-stack{grid-template-columns:1fr}.centres{grid-template-columns:1fr 1fr}.memory-inner,.mom-inner{align-items:flex-start;flex-direction:column}.memory-slots{align-self:flex-end}.mom-button{align-self:flex-start}.footer-top{grid-template-columns:1fr}.footer-top>div:first-child{grid-column:auto}.footer-bottom{align-items:flex-start;flex-direction:column}}
+:root{--paper:#f7f5ef;--white:#fffefa;--ink:#252a25;--muted:#73766e;--line:#e5e2d8;--green:#293e34;--green-soft:#e8eee7;--saffron:#be6c40;--serif:"Playfair Display",Georgia,serif;--sans:"DM Sans",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}.wrap{width:min(1120px,calc(100% - 48px));margin:auto}.preview-note{padding:6px 12px;text-align:center;background:#293e34;color:#f8f5ef;font-size:9px;letter-spacing:.15em;text-transform:uppercase}
+.header{position:sticky;top:0;z-index:10;background:rgba(247,245,239,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(37,42,37,.08)}.header-inner{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:10px;min-width:0}.isha-logo{width:43px;height:39px;object-fit:contain;flex:0 0 auto}.brand-divider{height:31px;width:1px;background:#d9d4c9;margin:0 3px}.brand-name{font:600 20px/1 var(--serif);letter-spacing:-.04em;white-space:nowrap}.brand-tagline{display:block;margin-top:6px;color:#75776d;font-size:8px;font-weight:700;letter-spacing:.19em;word-spacing:.18em;text-transform:uppercase;white-space:nowrap}.current-link{flex:0 0 auto;border:1px solid #d7d3c8;border-radius:100px;padding:8px 13px;color:#4e5a50;font-size:10px;font-weight:700}.current-link:hover{background:var(--white)}
+.intro{padding:33px 0 20px}.intro-kicker{font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--saffron)}.intro h1{font:500 clamp(31px,4vw,43px)/1.12 var(--serif);letter-spacing:-.035em;margin:7px 0 6px}.intro p{margin:0;color:var(--muted);font-size:12px}
+.date-panel{padding:15px 17px 12px;border:1px solid var(--line);border-radius:15px;background:rgba(255,254,250,.65)}.date-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:9px}.date-head strong{font:500 19px var(--serif)}.date-head small{color:var(--muted);font-size:9px;letter-spacing:.1em;text-transform:uppercase}.date-actions{display:flex;align-items:center;gap:13px}.date-month{font-size:9px;font-weight:700;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}.today{border:0;background:none;color:var(--saffron);font-size:10px;font-weight:700;padding:4px}.date-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 2px 5px;scroll-snap-type:x proximity}.date-strip::-webkit-scrollbar{display:none}.date-chip{position:relative;flex:0 0 52px;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid transparent;border-radius:10px;background:transparent;color:#77776e;scroll-snap-align:start}.date-chip .dow{font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.date-chip .day{font:500 23px/1.1 var(--serif);color:var(--ink)}.date-chip .mon{font-size:8px;color:var(--muted);text-transform:uppercase}.date-chip.has-event:after{content:"";position:absolute;bottom:4px;width:4px;height:4px;background:var(--saffron);border-radius:50%}.date-chip.active{background:var(--green);color:white}.date-chip.active .day,.date-chip.active .mon{color:white}.date-chip.active:after{background:#f4c69f}
+.filters{display:grid;grid-template-columns:1.15fr 1.25fr .85fr 1.35fr;gap:9px;margin:14px 0 22px}.filter-control{min-width:0}.filter-control label{display:block;margin:0 0 5px 3px;color:#77766c;font-size:8px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}.filter-control select,.search-box{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink);padding:0 11px;font-size:10px;font-weight:600;outline-color:#8e9d8e}.search-box{display:flex;align-items:center;gap:7px;padding:0 10px}.search-box span{color:var(--saffron);font-size:17px}.search-box input{width:100%;min-width:0;border:0;outline:0;background:transparent;font-size:10px;color:var(--ink)}.search-box input::placeholder{color:#929087}.filter-label{display:flex;align-items:center;justify-content:space-between}.clear-filters{border:0;background:none;color:var(--saffron);font-size:9px;font-weight:700;padding:0 2px}
+.events-head{display:flex;align-items:end;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:13px}.events-head h2{font:500 28px/1.05 var(--serif);margin:0;letter-spacing:-.025em}.events-head p{margin:4px 0 0;color:var(--muted);font-size:9px}.view-switch{display:flex;gap:3px;border:1px solid var(--line);border-radius:100px;padding:3px}.view-switch button{border:0;border-radius:100px;background:none;color:var(--muted);font-size:9px;font-weight:700;padding:6px 10px}.view-switch button.active{background:var(--green);color:white}
+.event-list{display:grid;gap:12px}.event-card{display:grid;grid-template-columns:260px minmax(0,1fr);background:var(--white);border:1px solid #e9e5db;border-radius:15px;overflow:hidden;box-shadow:0 8px 28px rgba(39,42,35,.045)}.event-poster{position:relative;min-height:218px;background:#e7e4da;display:flex;align-items:center;justify-content:center;overflow:hidden}.event-poster img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}.poster-tag{position:absolute;left:12px;top:12px;background:rgba(255,254,250,.93);color:var(--green);padding:5px 8px;border-radius:100px;font-size:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.event-content{padding:21px 23px;display:flex;flex-direction:column;align-items:flex-start;min-width:0}.event-kicker{color:var(--saffron);font-size:8px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}.event-content h3{font:500 27px/1.12 var(--serif);margin:7px 0 7px;letter-spacing:-.025em}.event-description{max-width:670px;margin:0 0 12px;color:#6e7168;font-size:10px;line-height:1.65}.event-meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:#696e65;font-size:9px;margin-bottom:14px}.event-meta span{display:inline-flex;align-items:center;gap:5px}.event-meta b{color:#a56b46;font-size:11px;font-weight:600}.venue-select{width:100%;max-width:590px;margin-top:auto}.venue-select summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 13px;border-radius:9px;background:var(--green);color:#fff;font-size:10px;font-weight:700;cursor:pointer}.venue-select summary::-webkit-details-marker{display:none}.venue-select[open] summary{border-radius:9px 9px 0 0}.venue-list{border:1px solid var(--line);border-top:0;border-radius:0 0 9px 9px;overflow:hidden}.venue-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;background:#fffefa;border-bottom:1px solid #eeeae1;font-size:9px}.venue-row:last-child{border-bottom:0}.venue-row small{display:block;color:var(--muted);font-size:8px;margin-top:2px}.venue-row a{color:var(--saffron);font-weight:700;white-space:nowrap}.empty{padding:32px 15px;border:1px dashed #d8d3c7;border-radius:12px;text-align:center;color:var(--muted);font-size:11px}.empty button{margin-top:10px;border:0;background:var(--green);color:white;padding:8px 13px;border-radius:100px;font-size:9px;font-weight:700}
+.memories{padding:35px 0 40px}.memories-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:12px}.memories-head h2{font:500 25px var(--serif);margin:0}.memories-head p{font-size:9px;color:var(--muted);margin:3px 0 0}.memory-track{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;padding:2px 0 8px}.memory-track::-webkit-scrollbar{display:none}.memory-card{flex:0 0 calc((100% - 24px)/3);min-width:210px;scroll-snap-align:start;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--white)}.memory-photo{height:145px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:linear-gradient(135deg,#ded8c9,#a6ab9c)}.memory-photo:before,.memory-photo:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.42);border-radius:50%;width:190px;height:190px}.memory-photo:after{width:135px;height:135px}.memory-photo.alt-one{background:linear-gradient(135deg,#d6d4c8,#7f9486)}.memory-photo.alt-two{background:linear-gradient(135deg,#d9c6a8,#97816b)}.memory-photo.alt-three{background:linear-gradient(135deg,#c6cfc2,#617565)}.camera-mark{position:relative;z-index:1;border:1px solid rgba(255,255,255,.65);border-radius:100px;padding:7px 11px;color:white;font-size:8px;letter-spacing:.1em;text-transform:uppercase;background:rgba(31,44,35,.16)}.memory-copy{padding:11px 13px 13px}.memory-copy small{color:var(--saffron);font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.12em}.memory-copy strong{display:block;margin-top:4px;font:500 17px/1.15 var(--serif)}.memory-copy p{font-size:9px;color:var(--muted);margin:5px 0 0}
+.footer{background:#24382f;color:#f6f3eb;padding:26px 0 15px}.footer-main{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:28px;align-items:start}.footer-brand{display:flex;align-items:center;gap:10px}.footer-brand img{width:48px;height:42px;object-fit:contain;background:#fffefa;border-radius:6px;padding:3px}.footer-brand strong{display:block;font:500 21px var(--serif)}.footer-brand small{display:block;color:#bfc8bf;font-size:8px;letter-spacing:.13em;margin-top:3px}.footer-caption{max-width:250px;color:#c2cbc2;font-size:9px;line-height:1.6;margin:11px 0 0}.footer h3{font:500 16px var(--serif);margin:0 0 10px;color:#fffaf0}.app-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.app-tile{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid rgba(255,255,255,.17);border-radius:10px;padding:8px;background:rgba(255,255,255,.04)}.app-tile img{width:42px;height:42px;flex:0 0 auto;object-fit:contain;border-radius:9px;background:#fff}.app-info{min-width:0}.app-info strong{display:block;font-size:9px;line-height:1.25}.app-info small{display:block;margin-top:4px;color:#bdc7bd;font-size:8px}.store-links{display:flex;gap:8px;margin-top:8px}.store-links a{color:#f3c39e;font-size:8px;font-weight:700}.social-list{display:grid;gap:7px}.social-link{display:flex;align-items:center;gap:8px;color:#d5dcd3;font-size:9px}.ig-icon{width:18px;height:18px;flex:0 0 auto;color:#e7ad84}.social-link small{margin-left:auto;color:#a8b4aa;font-size:8px}.social-link.pending{opacity:.75}.footer-bottom{display:flex;justify-content:space-between;gap:15px;border-top:1px solid rgba(255,255,255,.16);margin-top:20px;padding-top:12px;color:#aebbb0;font-size:8px}.footer-bottom a{color:#f2c09a}
+@media(max-width:780px){.wrap{width:calc(100% - 32px)}.filters{grid-template-columns:1fr 1fr}.event-card{grid-template-columns:205px minmax(0,1fr)}.event-content{padding:17px}.event-content h3{font-size:23px}.footer-main{grid-template-columns:1fr 1.4fr}.footer-brand-column{grid-column:1/-1}.footer-caption{max-width:480px}}
+@media(max-width:560px){.wrap{width:calc(100% - 28px)}.header-inner{min-height:65px}.isha-logo{width:37px;height:34px}.brand-name{font-size:18px}.brand-tagline{font-size:7px;letter-spacing:.15em;word-spacing:.12em}.current-link{font-size:9px;padding:7px 10px}.intro{padding:25px 0 15px}.intro h1{font-size:32px}.date-panel{padding:12px 10px 9px}.date-chip{flex-basis:47px;min-height:61px}.filters{gap:7px;margin:11px 0 18px}.filter-control select,.search-box{height:39px;font-size:9px}.filter-control label{font-size:7px}.events-head h2{font-size:25px}.view-switch button{padding:5px 8px}.event-card{grid-template-columns:1fr}.event-poster{min-height:155px;max-height:175px}.event-content{padding:15px}.event-content h3{font-size:24px}.event-description{font-size:10px}.venue-row{align-items:flex-start}.memories{padding:27px 0 30px}.memories-head h2{font-size:22px}.memory-card{flex-basis:78%;min-width:220px}.memory-photo{height:125px}.footer-main{grid-template-columns:1fr;gap:20px}.footer-brand-column{grid-column:auto}.app-grid{grid-template-columns:1fr 1fr}.footer-bottom{display:block;line-height:1.5}.footer-bottom span{display:block;margin-bottom:6px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.memory-track{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<div class="preview-ribbon">Exploratory design direction · Not the live homepage</div>
-<header class="header"><div class="wrap header-inner">
-  <a class="brand" href="../"><img src="../assets/brand-mark.svg" alt=""><span><span class="brand-name">Isha <em>ECity</em></span><span class="brand-tag">Sadhana · Seva · Sangha</span></span></a>
-  <nav class="nav"><a href="#offerings">Offerings</a><a href="#centres">Centres</a><a href="#community">Community</a><a class="nav-cta" href="../">Current website ↗</a></nav>
-</div></header>
-
-<main>
-<section class="hero"><div class="wrap hero-panel">
-  <div class="hero-copy">
-    <span class="eyebrow">YOUR LOCAL ISHA COMMUNITY</span>
-    <h1>A little closer to <em>what matters within.</em></h1>
-    <p>Explore yoga programs, sadhana support and moments of togetherness across Electronic City and nearby Isha centres.</p>
-    <div class="actions"><a class="button button-dark" href="#offerings">Explore offerings <span>↗</span></a><a class="button button-outline" href="#centres">Find your centre</a></div>
+<div class="preview-note">Simple direction preview · not the live homepage</div>
+<header class="header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../" aria-label="Isha ECity">
+      <img class="isha-logo" src="https://images.sadhguru.org/profiles/isha/themes/ishatheme/logo.png" alt="Isha">
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span><strong class="brand-name">ECity</strong><small class="brand-tagline">Sadhana · Seva · Sangha</small></span>
+    </a>
+    <a class="current-link" href="../">Current website ↗</a>
   </div>
-  <div class="hero-image"><img src="https://static.sadhguru.org/d/46272/1633154928-1633154925305.jpg" alt="People experiencing a guided yoga practice"><span class="image-caption">The journey is inward · Isha Yoga</span></div>
-</div></section>
+</header>
 
-<section class="section" id="offerings"><div class="wrap">
-  <div class="section-top"><div><span class="eyebrow">FIND WHAT SPEAKS TO YOU</span><h2>Explore the offerings</h2></div><p>Different ways to deepen your practice, learn a new tool, participate in a sacred offering or be part of the local community.</p></div>
-  <div class="category-grid">
-    <a class="category-card" href="#upcoming"><div class="category-content"><span class="category-index">01 · Programs</span><h3>Yoga & Meditation</h3><p>Inner Engineering, Hatha Yoga and free yoga sessions.</p><span class="category-link">Explore programs ↗</span></div></a>
-    <a class="category-card" href="#upcoming"><div class="category-content"><span class="category-index">02 · Practice</span><h3>Sadhana Support</h3><p>Space, guidance and support to make your sadhana steady.</p><span class="category-link">Deepen your practice ↗</span></div></a>
-    <a class="category-card" href="#upcoming"><div class="category-content"><span class="category-index">03 · Devotion</span><h3>Pooja & Sacred Offerings</h3><p>Guru Pooja, Sannidhi Pooja and Devi Pournami Pooja.</p><span class="category-link">View offerings ↗</span></div></a>
-    <a class="category-card" href="#upcoming"><div class="category-content"><span class="category-index">04 · Togetherness</span><h3>Sangha & Satsang</h3><p>Come together, reconnect and create a supportive local space.</p><span class="category-link">Find a gathering ↗</span></div></a>
-    <a class="category-card" href="#upcoming"><div class="category-content"><span class="category-index">05 · Contribute</span><h3>Karma Sadhana</h3><p>Offer your time and involvement in service.</p><span class="category-link">Get involved ↗</span></div></a>
-    <a class="category-card" href="#upcoming"><div class="category-content"><span class="category-index">06 · Wellbeing</span><h3>Miracle of Mind</h3><p>A simple seven-minute meditation to bring stillness into the day.</p><span class="category-link">Discover more ↗</span></div></a>
-  </div>
-</div></section>
+<main class="wrap">
+  <section class="intro">
+    <div class="intro-kicker">YOUR LOCAL ISHA COMMUNITY</div>
+    <h1>Find your next offering.</h1>
+    <p>What's happening across Electronic City and nearby centres.</p>
+  </section>
 
-<section class="offerings" id="upcoming"><div class="wrap">
-  <div class="section-top"><div><span class="eyebrow">MAKE A LITTLE SPACE</span><h2>Upcoming offerings</h2></div><p>A clearer, more visual way to browse what is happening next—with the date, centre, format and registration action easy to scan.</p></div>
-  <div class="filter-row"><span class="filter-pill active">All</span><span class="filter-pill">Sadhana Support</span><span class="filter-pill">Programs</span><span class="filter-pill">Pooja</span><span class="filter-pill">Sangha</span><span class="filter-pill">Karma Sadhana</span></div>
-  <div class="event-layout">
-    <article class="event-feature">
-      <div class="event-poster"><img src="https://static.sadhguru.org/d/46272/1711957856-image-5.png" alt="Monthly Satsang poster"></div>
-      <div class="event-copy">
-        <span class="event-type">Sadhana Support · Featured</span>
-        <h3>In-person Monthly Satsang</h3>
-        <p class="event-summary">Begin the New Year with a space to go through Shambhavi in a charged and conducive environment.</p>
-        <div class="event-meta"><span>03 Jan 2027</span><span>7:30 – 9:45 AM</span><span>English</span><span>4 locations</span></div>
-        <details class="venue-choices">
-          <summary>Choose your venue <span>↘</span></summary>
-          <a href="https://isha.sadhguru.org/in/en/program-details?id=1207769" target="_blank" rel="noopener"><span>Incture Technologies · Electronic City</span><b>Register ↗</b></a>
-          <a href="http://isha.sadhguru.org/in/en/program-details?id=1207782" target="_blank" rel="noopener"><span>Salarpuria Cadenza · Kudlu Gate</span><b>Register ↗</b></a>
-          <a href="http://isha.sadhguru.org/in/en/program-details?id=1207781" target="_blank" rel="noopener"><span>Little Millennium · Chandapura</span><b>Register ↗</b></a>
-          <a href="https://isha.sadhguru.org/in/en/program-details?id=1207772" target="_blank" rel="noopener"><span>Prakriti Yoga Studio · Begur</span><b>Register ↗</b></a>
-        </details>
-      </div>
-    </article>
-    <div class="side-stack">
-      <article class="side-card"><div><span class="event-type">Browse by date</span><h3>Find a day that works.</h3><p>A compact calendar ribbon keeps upcoming sessions and gatherings easy to discover.</p></div><a class="small-link" href="../">SEE CURRENT CALENDAR ↗</a></article>
-      <article class="side-card"><div><span class="event-type">Browse by centre</span><h3>Closer to home.</h3><p>Explore programmes and gatherings by Electronic City, Singasandra, Chandapura and beyond.</p></div><a class="small-link" href="#centres">EXPLORE CENTRES ↗</a></article>
+  <section class="date-panel" aria-label="Choose a date">
+    <div class="date-head">
+      <div><small>UPCOMING DATES</small><br><strong id="month-label">January 2027</strong></div>
+      <div class="date-actions"><span class="date-month" id="date-month"></span><button class="today" id="today-button" type="button">Today ↗</button></div>
     </div>
-  </div>
-</div></section>
+    <div class="date-strip" id="date-strip"></div>
+  </section>
 
-<section class="section" id="centres"><div class="wrap">
-  <div class="section-top"><div><span class="eyebrow">AROUND OUR CIRCLE</span><h2>Find your Isha centre</h2></div><p>Make the local centres easier to recognise and navigate without adding another complex filter.</p></div>
-  <div class="centres">
-    <a class="centre-card" href="https://isha.sadhguru.org/en/center/yoga-classes-electronic-city" target="_blank" rel="noopener"><span>Local centre</span><h3>Electronic City</h3><p>Programmes and offerings near you ↗</p></a>
-    <a class="centre-card" href="https://isha.sadhguru.org/en/center/yoga-classes-electronic-city" target="_blank" rel="noopener"><span>Local centre</span><h3>Singasandra</h3><p>Explore the local Isha circle ↗</p></a>
-    <a class="centre-card" href="https://isha.sadhguru.org/en/center/yoga-classes-electronic-city" target="_blank" rel="noopener"><span>Local centre</span><h3>Chandapura</h3><p>Explore the local Isha circle ↗</p></a>
-    <a class="centre-card" href="https://isha.sadhguru.org/en/center/isha-yoga-center-coimbatore" target="_blank" rel="noopener"><span>Main centre</span><h3>Isha Yoga Center</h3><p>Coimbatore · Velliangiri foothills ↗</p></a>
-  </div>
-</div></section>
+  <section class="filters" aria-label="Filter offerings">
+    <div class="filter-control"><label for="centre-filter">Centre / area</label><select id="centre-filter">
+      <option value="all">All centres</option>
+      <option value="Electronic City Sector">Electronic City Sector</option>
+      <option value="Isha Electronic City">Isha Electronic City</option>
+      <option value="Isha Singasandra">Isha Singasandra</option>
+      <option value="Isha Chandapura">Isha Chandapura</option>
+      <option value="Sadhguru Sannidhi Bengaluru (SSB)">Sadhguru Sannidhi Bengaluru (SSB)</option>
+      <option value="Isha Yoga Center Coimbatore (IYC)">Isha Yoga Center Coimbatore (IYC)</option>
+    </select></div>
+    <div class="filter-control"><label for="category-filter">Category</label><select id="category-filter">
+      <option value="all">All categories</option>
+      <option>Sadhana Support</option><option>Inner Engineering (Program)</option><option>Hatha Yoga (Program)</option>
+      <option>Guru Pooja (Program)</option><option>Karma Sadhana (Volunteering)</option><option>Sangha</option>
+      <option>Sannidhi Pooja</option><option>Sadhguru Darshan</option><option>Devi Pournami Pooja</option>
+      <option>Webinar</option><option>MoM Sessions</option><option>Free Yoga Sessions</option><option>Other</option>
+    </select></div>
+    <div class="filter-control"><label for="mode-filter">Format</label><select id="mode-filter">
+      <option value="all">Any format</option><option value="in-person">in-person</option><option value="online">online</option><option value="hybrid">Online/In-person</option>
+    </select></div>
+    <div class="filter-control"><label for="search-filter">Search</label><div class="search-box"><span aria-hidden="true">⌕</span><input id="search-filter" type="search" placeholder="Search offerings…"><button class="clear-filters" id="clear-filters" type="button" hidden>Clear</button></div></div>
+  </section>
 
-<section class="memory-band" id="community"><div class="wrap memory-inner">
-  <div><span class="eyebrow" style="color:#e8b487">A LIVING COMMUNITY</span><h2>Small moments. Shared experiences.</h2><p>A future photo-led section for real moments from classes, gatherings, volunteering and community activity. This would be managed separately from the Events sheet.</p></div>
-  <div class="memory-slots" aria-label="Photo placeholders"><div class="memory-slot"></div><div class="memory-slot"></div><div class="memory-slot"></div></div>
-</div></section>
+  <section class="events" id="events">
+    <div class="events-head"><div><h2 id="events-title">Upcoming offerings</h2><p id="events-count">A few ways to take the next step.</p></div><div class="view-switch" role="group" aria-label="Event range"><button class="active" data-view="upcoming" type="button">Upcoming</button><button data-view="all" type="button">Everything</button></div></div>
+    <div class="event-list" id="event-list">
+      <article class="event-card">
+        <div class="event-poster"><img src="https://static.sadhguru.org/d/46272/1711957856-image-5.png" alt="Monthly Satsang poster"><span class="poster-tag">Featured</span></div>
+        <div class="event-content">
+          <span class="event-kicker">Sadhana Support</span>
+          <h3>In-person Monthly Satsang</h3>
+          <p class="event-description">Begin the New Year with a space to go through Shambhavi in a charged and conducive environment.</p>
+          <div class="event-meta"><span><b>◷</b> 03 Jan 2027</span><span><b>◷</b> 7:30 – 9:45 AM</span><span><b>◎</b> English</span><span><b>⌖</b> 4 venues</span></div>
+          <details class="venue-select">
+            <summary><span>Choose your location</span><span>＋</span></summary>
+            <div class="venue-list">
+              <div class="venue-row"><span>Incture Technologies<small>Electronic City · Near Infosys Metro</small></span><a href="https://isha.sadhguru.org/in/en/program-details?id=1207769" target="_blank" rel="noopener">Register ↗</a></div>
+              <div class="venue-row"><span>Salarpuria Cadenza<small>Singasandra · Near Kudlu Metro</small></span><a href="http://isha.sadhguru.org/in/en/program-details?id=1207782" target="_blank" rel="noopener">Register ↗</a></div>
+              <div class="venue-row"><span>Little Millennium Preschool<small>Chandapura · Marsur Gate</small></span><a href="http://isha.sadhguru.org/in/en/program-details?id=1207781" target="_blank" rel="noopener">Register ↗</a></div>
+              <div class="venue-row"><span>Prakriti Yoga Studio<small>Begur · Eagle Residential Layout</small></span><a href="https://isha.sadhguru.org/in/en/program-details?id=1207772" target="_blank" rel="noopener">Register ↗</a></div>
+            </div>
+          </details>
+        </div>
+      </article>
+    </div>
+  </section>
 
-<section class="mom-banner"><div class="wrap mom-inner">
-  <div><span class="mom-kicker">A small pause can change the day</span><h2>Own your day in just 7 minutes.</h2><p>Discover Miracle of Mind, a free meditation app by Sadhguru, designed to help you establish a simple daily practice.</p></div>
-  <a class="mom-button" href="https://miracleofmind.org" target="_blank" rel="noopener">Explore Miracle of Mind ↗</a>
-</div></section>
+  <section class="memories" aria-label="Community memories">
+    <div class="memories-head"><div><h2>From our circle</h2><p>Small moments from recent offerings and activities.</p></div></div>
+    <div class="memory-track" id="memory-track">
+      <article class="memory-card"><div class="memory-photo"><span class="camera-mark">Community photo</span></div><div class="memory-copy"><small>Miracle of Mind · School outreach</small><strong>A moment of stillness</strong><p>350 students · Doddathogur Government School</p></div></article>
+      <article class="memory-card"><div class="memory-photo alt-one"><span class="camera-mark">Community photo</span></div><div class="memory-copy"><small>Inner Engineering · Kannada</small><strong>Practice, together</strong><p>Seven-day program · Electronic City</p></div></article>
+      <article class="memory-card"><div class="memory-photo alt-two"><span class="camera-mark">Community photo</span></div><div class="memory-copy"><small>Hatha Yoga · Electronic City</small><strong>Making time for sadhana</strong><p>Surya Kriya · Yogasanas · Bhuta Shuddhi</p></div></article>
+      <article class="memory-card"><div class="memory-photo alt-three"><span class="camera-mark">Community photo</span></div><div class="memory-copy"><small>Karma Sadhana · Volunteers</small><strong>Many hands, one intention</strong><p>Moments from our local sangha</p></div></article>
+    </div>
+  </section>
 </main>
 
-<footer class="footer"><div class="wrap">
-  <div class="footer-top">
-    <div><h3>Stay connected to what matters.</h3><p>One place for local offerings, practice support and community happenings across Isha ECity and nearby centres.</p><p>Also explore the wider Isha ecosystem and the tools available to support your practice.</p></div>
-    <div><h3>Apps for wellbeing</h3><p>Sadhguru App · wisdom, guided meditations and tools to deepen your practice.</p><div class="app-links"><a href="https://apps.apple.com/in/app/sadhguru-yoga-meditation/id537568757" target="_blank" rel="noopener">App Store ↗</a><a href="https://play.google.com/store/apps/details?id=com.ishafoundation.app" target="_blank" rel="noopener">Google Play ↗</a></div><p style="margin-top:18px">Miracle of Mind · a free 7-minute meditation.</p><div class="app-links"><a href="https://miracleofmind.org" target="_blank" rel="noopener">miracleofmind.org ↗</a></div></div>
-    <div><h3>Follow the circle</h3><div class="social-placeholder"><a href="https://www.instagram.com/isha.foundation/" target="_blank" rel="noopener">Isha Foundation · Instagram ↗</a><small>Official</small></div><div class="social-placeholder"><span>Isha Electronic City · Instagram</span><small>Link to add</small></div><div class="social-placeholder"><span>Isha Coimbatore · Instagram</span><small>Link to add</small></div><div class="social-placeholder"><span>Isha Chandapura · Instagram</span><small>Link to add</small></div></div>
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-main">
+      <div class="footer-brand-column">
+        <div class="footer-brand"><img src="https://images.sadhguru.org/profiles/isha/themes/ishatheme/logo.png" alt="Isha"><div><strong>Isha ECity</strong><small>SADHANA · SEVA · SANGHA</small></div></div>
+        <p class="footer-caption">A simple community calendar, created by volunteers of Isha Electronic City.</p>
+      </div>
+      <div>
+        <h3>Apps for your journey</h3>
+        <div class="app-grid">
+          <div>
+            <a class="app-tile" href="https://isha.sadhguru.org/in/en/sadhguru-app" target="_blank" rel="noopener"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2d/cd/00/2dcd0024-ba6c-98fb-d553-8e0efd139a1c/AppIcon-0-0-1x_U007emarketing-0-6-85-220.png/1200x630wa.png" alt=""><span class="app-info"><strong>Sadhguru App</strong><small>Wisdom & practices</small></span></a>
+            <div class="store-links"><a href="https://apps.apple.com/in/app/sadhguru-yoga-meditation/id537568757" target="_blank" rel="noopener">iOS ↗</a><a href="https://play.google.com/store/apps/details?id=com.ishafoundation.app" target="_blank" rel="noopener">Android ↗</a></div>
+          </div>
+          <div>
+            <a class="app-tile" href="https://miracleofmind.org" target="_blank" rel="noopener"><img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/9f/d0/47/9fd0475e-7a59-0502-3cbd-8b896b406acf/Placeholder.mill/1200x630wa.jpg" alt=""><span class="app-info"><strong>Miracle of Mind</strong><small>7-minute meditation</small></span></a>
+            <div class="store-links"><a href="https://apps.apple.com/in/app/miracle-of-mind-sadhguru/id6737795677" target="_blank" rel="noopener">iOS ↗</a><a href="https://play.google.com/store/apps/details?id=org.sadhguru.miracleofmind" target="_blank" rel="noopener">Android ↗</a></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3>Follow our centres</h3>
+        <div class="social-list">
+          <a class="social-link" href="https://www.instagram.com/isha.foundation/" target="_blank" rel="noopener"><svg class="ig-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Isha Foundation <small>Official ↗</small></a>
+          <div class="social-link pending"><svg class="ig-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Isha Electronic City <small>Link to add</small></div>
+          <div class="social-link pending"><svg class="ig-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Isha Coimbatore <small>Link to add</small></div>
+          <div class="social-link pending"><svg class="ig-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg> Isha Chandapura <small>Link to add</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom"><span>Unofficial · Volunteer-created community resource</span><a href="https://miracleofmind.org" target="_blank" rel="noopener">Miracle of Mind ↗</a></div>
   </div>
-  <div class="footer-bottom"><span>ISHA ECITY · A LOCAL COMMUNITY RESOURCE</span><p class="footer-note">An unofficial, volunteer-created community resource. Independently maintained by volunteers of Isha Electronic City; not an official Isha Foundation website or communication channel.</p><a href="../">Back to current website ↑</a></div>
-</div></footer>
+</footer>
+
+<script>
+(() => {
+  const eventDate = "2027-01-03";
+  const today = new Date();
+  today.setHours(12,0,0,0);
+  const iso = date => date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+  const strip = document.getElementById("date-strip");
+  const monthLabel = document.getElementById("month-label");
+  let selectedDate = "";
+  let view = "upcoming";
+  const formatMonth = date => new Intl.DateTimeFormat("en-IN",{month:"long",year:"numeric"}).format(date);
+  const renderDates = () => {
+    strip.innerHTML = "";
+    const first = new Date(today);
+    for(let i=0;i<18;i++){
+      const day = new Date(first); day.setDate(first.getDate()+i);
+      const date = iso(day);
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "date-chip"+(date===eventDate?" has-event":"")+(date===selectedDate?" active":"");
+      chip.dataset.date = date;
+      chip.innerHTML = '<span class="dow">'+new Intl.DateTimeFormat("en-IN",{weekday:"short"}).format(day)+'</span><span class="day">'+day.getDate()+'</span><span class="mon">'+new Intl.DateTimeFormat("en-IN",{month:"short"}).format(day)+'</span>';
+      chip.addEventListener("click",()=>{selectedDate=selectedDate===date?"":date;renderDates();filterEvents();});
+      strip.appendChild(chip);
+    }
+    monthLabel.textContent = formatMonth(today);
+    document.getElementById("date-month").textContent = selectedDate ? new Intl.DateTimeFormat("en-IN",{day:"numeric",month:"short"}).format(new Date(selectedDate+"T12:00:00")) : "";
+  };
+  const card = document.querySelector(".event-card");
+  const venueLinks = ["Incture Technologies Electronic City","Salarpuria Cadenza Singasandra","Little Millennium Chandapura","Prakriti Yoga Studio Begur"].join(" ");
+  function filterEvents(){
+    const centre=document.getElementById("centre-filter").value;
+    const category=document.getElementById("category-filter").value;
+    const mode=document.getElementById("mode-filter").value;
+    const search=document.getElementById("search-filter").value.trim().toLowerCase();
+    const categoryMatch=category==="all"||category==="Sadhana Support";
+    const modeMatch=mode==="all"||mode==="in-person";
+    const centreMatch=centre==="all"||centre==="Electronic City Sector"||centre==="Isha Electronic City"||centre==="Isha Singasandra"||centre==="Isha Chandapura";
+    const dateMatch=!selectedDate||selectedDate===eventDate;
+    const searchMatch=!search||("in-person monthly satsang sadhana support "+venueLinks+" shambhavi").toLowerCase().includes(search);
+    const show=(categoryMatch&&modeMatch&&centreMatch&&dateMatch&&searchMatch)&&(view==="all"||eventDate>=iso(today));
+    card.hidden=!show;
+    document.getElementById("events-title").textContent=view==="all"?"All offerings":"Upcoming offerings";
+    document.getElementById("events-count").textContent=show?"1 offering":"No offerings match these filters.";
+    document.getElementById("clear-filters").hidden=!(centre!=="all"||category!=="all"||mode!=="all"||search||selectedDate);
+    let empty=document.getElementById("empty-message");
+    if(!show&&!empty){
+      empty=document.createElement("div");empty.id="empty-message";empty.className="empty";
+      empty.innerHTML='Nothing here for these filters yet.<br><button type="button" id="empty-clear">Clear filters</button>';
+      document.getElementById("event-list").appendChild(empty);
+      empty.querySelector("#empty-clear").addEventListener("click",clearFilters);
+    }
+    if(show&&empty)empty.remove();
+  }
+  function clearFilters(){
+    document.getElementById("centre-filter").value="all";
+    document.getElementById("category-filter").value="all";
+    document.getElementById("mode-filter").value="all";
+    document.getElementById("search-filter").value="";
+    selectedDate="";
+    renderDates();
+    filterEvents();
+  }
+  ["centre-filter","category-filter","mode-filter"].forEach(id=>document.getElementById(id).addEventListener("change",filterEvents));
+  document.getElementById("search-filter").addEventListener("input",filterEvents);
+  document.getElementById("clear-filters").addEventListener("click",clearFilters);
+  document.getElementById("today-button").addEventListener("click",()=>{selectedDate="";renderDates();filterEvents();document.querySelector('.date-chip[data-date="'+iso(today)+'"]')?.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});});
+  document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>{
+    view=button.dataset.view;
+    document.querySelectorAll("[data-view]").forEach(item=>item.classList.toggle("active",item===button));
+    filterEvents();
+  }));
+  renderDates();
+  filterEvents();
+
+  const memoryTrack=document.getElementById("memory-track");
+  if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    let pause=false;
+    memoryTrack.addEventListener("mouseenter",()=>pause=true);
+    memoryTrack.addEventListener("mouseleave",()=>pause=false);
+    memoryTrack.addEventListener("focusin",()=>pause=true);
+    memoryTrack.addEventListener("focusout",()=>pause=false);
+    setInterval(()=>{
+      if(pause)return;
+      const max=memoryTrack.scrollWidth-memoryTrack.clientWidth;
+      if(max<=0)return;
+      if(memoryTrack.scrollLeft>=max-12)memoryTrack.scrollTo({left:0,behavior:"smooth"});
+      else memoryTrack.scrollBy({left:Math.min(295, max-memoryTrack.scrollLeft),behavior:"smooth"});
+    },4200);
+  }
+})();
+</script>
 </body>
 </html>
